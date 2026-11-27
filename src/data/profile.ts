@@ -7,7 +7,7 @@
 export const PROFILE = {
   name: 'Ben Greenberg',
   handle: 'hummusonrails',
-  reviewed: '2026-10-29',
+  reviewed: '2026-11-27',
   canonical: 'https://greenberg.md/',
   site: 'https://bengreenberg.dev',
   email: 'ben@yalladevrel.com',
@@ -28,6 +28,7 @@ export const PROFILE = {
     },
   ],
   recognition: [
+    { name: 'OpenAI Codex Ambassador', current: true },
     { name: 'Docker Captain', current: true },
     { name: 'Agentic AI Foundation Ambassador', current: true },
     { name: 'Ruby Central board member', current: false },

@@ -2,6 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import '../styles/journal.css';
 
 import {SITE_METADATA} from "../consts";
 
@@ -20,8 +21,9 @@ const {title, description, canonicalUrl, image, noindex} = Astro.props;
     <BaseHead title={title} description={description ?? SITE_METADATA.description} canonicalUrl={canonicalUrl} image={image} noindex={noindex} />
     <body>
         <div class="site-shell">
+            <a class="journal-skip" href="#main-content">Skip to content</a>
             <SiteNav />
-            <main class="site-main">
+            <main class="site-main" id="main-content">
                 <slot/>
             </main>
             <SiteFooter />

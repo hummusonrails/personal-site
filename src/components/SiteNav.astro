@@ -1,7 +1,7 @@
 ---
 const links = [
-  { href: '/blog', label: 'Blog' },
-  { href: '/talks', label: 'Talks' },
+  { href: '/blog', label: 'Writing' },
+  { href: '/talks', label: 'Speaking' },
   { href: '/projects', label: 'Workshops' },
   { href: '/book', label: 'Book' },
   { href: '/about', label: 'About' },
@@ -11,7 +11,7 @@ const isCurrent = (href) => path === href || path.startsWith(href + '/');
 ---
 
 <header class="site-nav">
-  <a class="site-wordmark" href="/">Ben<b>*</b>Greenberg</a>
+  <a class="site-wordmark" href="/" aria-label="Ben Greenberg home"><b aria-hidden="true">✳</b> @hummusonrails</a>
   <button class="site-nav-burger" id="site-nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav-links">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
   </button>
@@ -33,10 +33,17 @@ const isCurrent = (href) => path === href || path.startsWith(href + '/');
       const linksEl = document.getElementById('site-nav-links');
       if (!burger || !linksEl || burger.dataset.bound === 'true') return;
       burger.dataset.bound = 'true';
+      const setOpen = (open) => {
+        linksEl.dataset.open = String(open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      };
       burger.addEventListener('click', () => {
         const open = linksEl.dataset.open === 'true';
-        linksEl.dataset.open = open ? 'false' : 'true';
-        burger.setAttribute('aria-expanded', open ? 'false' : 'true');
+        setOpen(!open);
+      });
+      burger.closest('header').addEventListener('keydown', event => {
+        if (event.key === 'Escape' && linksEl.dataset.open === 'true') { setOpen(false); burger.focus(); }
       });
     };
     window.addEventListener('DOMContentLoaded', setup);

@@ -16,118 +16,69 @@ Astro.response.headers.set(
   'public, max-age=0, s-maxage=900, stale-while-revalidate=86400'
 );
 
-const posts = (await getCollection('blog'))
+const [posts, { videos, shorts }, essays] = await Promise.all([
+  getCollection('blog'), fetchChannelVideos(), fetchLatestPosts(3),
+]);
+const latestPosts = posts
   .filter((post) => !post.data.draft)
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
-const latestPosts = posts.slice(0, 3);
-
-const { videos, shorts } = await fetchChannelVideos();
-const essays = await fetchLatestPosts(3);
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
 
 <RootLayout title={SITE_METADATA.title} description={SITE_METADATA.description}>
-  <section class="id-hero" aria-label="Ben Greenberg">
-    <img class="id-hero-bg" src="/static/images/ben.jpeg" alt="" width="1422" height="944" loading="eager" />
-    <div class="id-hero-inner">
-      <h1 class="id-name">Ben Greenberg</h1>
-      <p class="id-tagline">builds developer communities on four continents</p>
-      <div class="id-ctas">
-        <a class="cta cta-primary" href="/blog">Read the blog</a>
-        <a class="cta cta-onphoto" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Book Ben to speak</a>
+  <div class="journal-wrap">
+    <header class="journal-mast">
+      <h1>Ben Greenberg<span>.</span></h1>
+      <p>Developer, author <br />&amp; speaker</p>
+    </header>
+    <section class="journal-feature" aria-labelledby="intro-title">
+      <picture class="lead-portrait">
+        <img
+          src="/static/images/ben-event.webp" srcset="/static/images/ben-event-small.webp 620w, /static/images/ben-event.webp 1240w"
+          sizes="(min-width: 1440px) 670px, (min-width: 760px) 49vw, 92vw"
+          alt="Ben Greenberg in a busy indoor venue" width="1240" height="744"
+          loading="eager" fetchpriority="high"
+        />
+      </picture>
+      <div class="journal-intro">
+        <h2 id="intro-title">I teach what <br /><em>I build.</em></h2>
+        <p>I lead developer relations at Arbitrum. Here I share code, talks, and workshops on vector search, AI agents, and the communities around developer tools.</p>
+        <div class="journal-actions">
+          <a class="journal-button" href="/blog">Read my writing <span aria-hidden="true">→</span></a>
+          <a class="journal-link" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Invite me to speak <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
-    </div>
-    <p class="id-hero-credit">Live from the keynote stage</p>
-  </section>
+    </section>
 
-  <section class="bio" aria-label="About Ben">
-    <figure class="bio-photo">
-      <img src="/static/images/new_home_picture.png" alt="Ben Greenberg mentoring developers at an event" loading="lazy" />
-    </figure>
-    <div class="bio-text">
-      <h2 class="sr-only">About Ben</h2>
-      <fieldset class="bio-length">
-        <legend>About Ben. How long do you have?</legend>
-        <label>
-          Lightning talk
-          <input type="radio" name="bio-length" value="1" />
-        </label>
-        <label>
-          Coffee chat
-          <input type="radio" name="bio-length" value="2" />
-        </label>
-        <label>
-          Conference talk
-          <input type="radio" name="bio-length" value="3" checked />
-        </label>
-        <label>
-          Workshop
-          <input type="radio" name="bio-length" value="4" />
-        </label>
-        <label>
-          Keynote
-          <input type="radio" name="bio-length" value="5" />
-        </label>
-      </fieldset>
-      <div class="bio-copy" aria-live="polite">
-        <p>
-          <span data-length="1">Ben Greenberg leads developer relations at Arbitrum and builds developer communities on four continents.</span>
-          <span data-length="2"> He wrote <a href="/book">Vector Search with JavaScript</a> for The Pragmatic Bookshelf and is based in Israel.</span>
-          <span data-length="3"> Code is his second career. He spent a decade in adult education, community organizing, and non-profit management before shipping his first production code, and he brought all of it with him: communities work the same way whether they gather in a classroom or a terminal.</span>
-          <span data-length="4"> These days that mix looks like hands-on workshops on search engines, AI agents, and payment rails, plus <a href={NEWSLETTER.url} target="_blank" rel="noopener noreferrer">Code and Conduct</a>, a newsletter about what building software does to the people who build it. Along the way he picked up a Docker Captain badge, an Agentic AI Foundation ambassadorship, and a term on the Ruby Central board, now finished.</span>
-          <span data-length="5"> The through line is a belief that developer tools succeed when the people using them feel like they belong somewhere. So he keeps showing up in Nairobi, Denver, and Tel Aviv to teach the workshop and then stay for the hallway track.</span>
-        </p>
-      </div>
-      <p class="bio-more"><a href="/about">More about Ben &rarr;</a></p>
-    </div>
-  </section>
-
-  <section class="bento" aria-label="Explore the site">
-    <a class="tile t-book" href="/book">
-      <span class="tile-eyebrow">The book</span>
-      <div class="tile-cover"><img src="/static/images/book_cover.png" alt="Vector Search with JavaScript book cover" loading="lazy" /></div>
-      <h2 class="tile-title">Vector Search with JavaScript</h2>
-      <p class="tile-body">Build AI-powered search systems with JavaScript. Published by The Pragmatic Bookshelf.</p>
-    </a>
-
-    <div class="tile t-writing">
-      <span class="tile-eyebrow">Latest writing</span>
-      <ul class="tile-list">
-        {latestPosts.map((post) => (
-          <li>
-            <span class="tile-list-date"><FormattedDate date={post.data.date} /></span>
-            <a href={`/blog/${post.id}`}>{post.data.title}</a>
-          </li>
-        ))}
-      </ul>
-      <a class="tile-cta" href="/blog">All posts</a>
+    <div class="journal-desk">
+      <section class="desk-writing" aria-labelledby="latest-writing">
+        <div class="desk-heading"><h2 id="latest-writing">Latest writing</h2><a class="journal-link" href="/blog">All posts <span aria-hidden="true">→</span></a></div>
+        <ol class="desk-posts">
+          {latestPosts.map(post => (
+            <li><a href={`/blog/${post.id}`}>
+              <FormattedDate date={post.data.date} />
+              <span>{post.data.title}</span><b aria-hidden="true">↗</b>
+            </a></li>
+          ))}
+        </ol>
+      </section>
+      <a href="/book" class="desk-book">
+        <div><p class="folio-label">The Pragmatic Bookshelf</p><h2>Vector Search<br /><em>with JavaScript</em></h2><span class="journal-link">Inside the book <span aria-hidden="true">→</span></span></div>
+        <img src="/static/images/vector-book.webp" alt="" width="240" height="288" loading="lazy" />
+      </a>
     </div>
 
-    <a class="tile t-talks" href="/talks">
-      <span class="tile-eyebrow">On stage</span>
-      <h2 class="tile-title">Conference talks</h2>
-      <p class="tile-body">Talks from ETHDenver to PyCon Kenya, recorded and ready to watch.</p>
-    </a>
-
-    <a class="tile t-workshops" href="/projects">
-      <span class="tile-eyebrow">Hands-on</span>
-      <h2 class="tile-title">Workshops</h2>
-      <p class="tile-body">Build-along sessions on search engines, AI agents, and payment rails. Bring a laptop.</p>
-    </a>
-
-    <a class="tile t-about" href="/about">
-      <div class="tile-photo"><img src="/static/images/with_group.jpeg" alt="Ben Greenberg with a developer community group" loading="lazy" /></div>
-      <span class="tile-eyebrow">About</span>
-      <h2 class="tile-title">Meet Ben</h2>
-    </a>
-
-    <a class="tile t-media" href="/media">
-      <div>
-        <span class="tile-eyebrow">Press and organizers</span>
-        <h2 class="tile-title">Media kit</h2>
+    <section class="desk-speaking" aria-labelledby="speaking-title">
+      <div class="speaking-copy">
+        <p class="folio-label"><span aria-hidden="true"></span> Speaking &amp; teaching</p>
+        <h2 id="speaking-title">In front of<br /><em>a room.</em></h2>
+        <p>From ETHDenver to PyCon Kenya, I teach through live code, questions from the room, and workshops where everyone builds something.</p>
+        <div class="journal-actions"><a href="/talks" class="journal-button">Watch a talk <span aria-hidden="true">→</span></a><a href="/projects" class="journal-link">Browse workshops <span aria-hidden="true">↗</span></a></div>
+        <a href="/media" class="organizer-link">Hosting an event? Get my bio and photos →</a>
       </div>
-      <p class="tile-body">Photos, bios, and speaking details for events.</p>
-    </a>
-  </section>
+      <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" alt="Ben presenting a technical talk on stage" />
+    </section>
+  </div>
 
   <section class="cc" aria-label="Code and Conduct newsletter">
     <div class="cc-head">

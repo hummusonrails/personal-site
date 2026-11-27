@@ -1336,11 +1336,11 @@ html[data-theme="light"] .chat-avatar-user {
 }
 @supports selector(:has(*)) {
   .bio-copy [data-length] { display: none; }
-  .bio:has([value="1"]:checked) [data-length="1"] { display: inline; }
-  .bio:has([value="2"]:checked) :is([data-length="1"], [data-length="2"]) { display: inline; }
-  .bio:has([value="3"]:checked) :is([data-length="1"], [data-length="2"], [data-length="3"]) { display: inline; }
-  .bio:has([value="4"]:checked) :is([data-length="1"], [data-length="2"], [data-length="3"], [data-length="4"]) { display: inline; }
-  .bio:has([value="5"]:checked) [data-length] { display: inline; }
+  .bio-text:has([value="1"]:checked) [data-length="1"] { display: inline; }
+  .bio-text:has([value="2"]:checked) :is([data-length="1"], [data-length="2"]) { display: inline; }
+  .bio-text:has([value="3"]:checked) :is([data-length="1"], [data-length="2"], [data-length="3"]) { display: inline; }
+  .bio-text:has([value="4"]:checked) :is([data-length="1"], [data-length="2"], [data-length="3"], [data-length="4"]) { display: inline; }
+  .bio-text:has([value="5"]:checked) [data-length] { display: inline; }
 }
 .bio-more { margin: 1.4rem 0 0; }
 .bio-more a {

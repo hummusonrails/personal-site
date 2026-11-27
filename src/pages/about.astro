@@ -1,91 +1,19 @@
 ---
-import {getEntry} from "astro:content"
 import RootLayout from "@/layouts/RootLayout.astro";
-import MagneticScript from "@/components/MagneticScript.astro";
-import {SITE_METADATA} from '@/consts';
-import AuthorLayout from "@/layouts/AuthorLayout.astro";
-import { ViewTransitions } from "astro:transitions";
-
+import LengthBio from "@/components/LengthBio.astro";
+import { CURRENT_RECOGNITION, PROFILE } from "@/data/profile";
 ---
-
-<RootLayout title={SITE_METADATA.title} description={SITE_METADATA.description}>
-    <div class="section-container animate-fade-in">
-        <div class="max-w-6xl mx-auto">
-            <div class="mb-8">
-                <p class="section-title">About Me</p>
-                <h1 class="text-3xl md:text-4xl font-bold" data-magnetic>
-                    Building Communities, Enabling Developers
-                </h1>
-                <MagneticScript />
-            </div>
-
-            <!-- Image Section -->
-            <div class="space-y-3 mb-10">
-                <div class="overflow-hidden rounded-lg">
-                    <img 
-                        class="w-full h-auto object-cover" 
-                        src="static/images/with_group.jpeg" 
-                        alt="Ben with a developer community group"
-                    />
-                </div>
-                <p class="text-sm text-dark-text-muted text-center font-mono">
-                    Mentoring developers around the world
-                </p>
-            </div>
-
-            <!-- Content Section -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div>
-                    <h2 class="text-2xl font-semibold mb-4">Introduction</h2>
-                    <div class="space-y-4 text-dark-text-secondary">
-                        <p>
-                            Based in Israel, I'm the Developer Relations Lead at Arbitrum and have been recognized as a Docker Captain and an Agentic AI Foundation Ambassador. I'm a former Ruby Central board member and am deeply involved in the open-source community.
-                        </p>
-                        <p>
-                            Before moving into software development, I spent a decade in adult education, community organizing, and non-profit management. I write regularly about the intersection of technology, ethics, and community, and am the author of numerous technical articles and publications, including my latest book, <em>Vector Search with JavaScript</em>.
-                        </p>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <h3 class="text-xl font-semibold mb-3">Current Roles</h3>
-                    <div class="space-y-4 text-dark-text-secondary">
-                        <div>
-                            <p><strong class="text-white">Developer Relations Lead</strong></p>
-                            <p class="text-sm">Arbitrum</p>
-                        </div>
-                        <div>
-                            <p><strong class="text-white">Principal Consultant & Founder</strong></p>
-                            <p class="text-sm">Yalla DevRel LLC - Scaling developer relations programs</p>
-                        </div>
-                        <div class="pt-2 border-t border-dark-border">
-                            <p class="text-sm"><strong class="text-white">Recognition:</strong> Docker Captain, Agentic AI Foundation Ambassador & former Ruby Central Board Member</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div>
-                    <h3 class="text-xl font-semibold mb-4">Connect</h3>
-                    <div class="flex flex-col gap-3">
-                        <a href="https://twitter.com/hummusonrails" 
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="modern-link inline-block">
-                            Twitter
-                        </a>
-                        <a href="https://linkedin.com/in/hummusonrails" 
-                           target="_blank"
-                           rel="noopener noreferrer"
-                           class="modern-link inline-block">
-                            LinkedIn
-                        </a>
-                        <a href="mailto:ben@yalladevrel.com" 
-                           class="modern-link inline-block">
-                            Email
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+<RootLayout title="About Ben Greenberg | Developer, author, and speaker" description={PROFILE.background}>
+  <article class="journal-wrap about-spread">
+    <header class="journal-mast"><h1>About Ben<span>.</span></h1></header>
+    <div class="about-columns">
+      <figure><img src="/static/images/ben-mentoring.webp" width="720" height="711" alt="Ben working through code with a developer at a workshop" /></figure>
+      <div><h2 class="desk-title">From the classroom<br /><em>to the terminal.</em></h2>
+        <div class="bio-text"><LengthBio /></div>
+        <p class="about-affiliations">{CURRENT_RECOGNITION.join(' · ')}</p>
+        <div class="journal-actions"><a class="journal-button" href={`mailto:${PROFILE.email}`}>Email me <span aria-hidden="true">↗</span></a><a class="journal-link" href="/media">Get my media kit →</a></div>
+      </div>
     </div>
+    <div class="desk-roles"><h2>Where I work</h2>{PROFILE.roles.map(role => <a href={role.url}><span>{role.title}</span><strong>{role.org} ↗</strong></a>)}</div>
+  </article>
 </RootLayout>
