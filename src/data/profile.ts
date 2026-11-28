@@ -9,7 +9,7 @@ export const PROFILE = {
   handle: 'hummusonrails',
   reviewed: '2026-11-27',
   canonical: 'https://greenberg.md/',
-  site: 'https://bengreenberg.dev',
+  site: 'https://www.bengreenberg.dev',
   email: 'ben@yalladevrel.com',
   location: 'Israel',
   headline: 'Developer Relations Lead at Arbitrum, author of Vector Search with JavaScript',
@@ -38,7 +38,7 @@ export const PROFILE = {
   openTo: [
     { what: 'Speaking and keynotes', how: 'Email with the event, date, audience and format.' },
     { what: 'Hands-on workshops', how: 'Email with the event, audience size and the topic.' },
-    { what: 'Podcasts and press', how: 'Email; photos and bios are on the media kit.', link: 'https://bengreenberg.dev/media' },
+    { what: 'Podcasts and press', how: 'Email; photos and bios are on the media kit.', link: 'https://www.bengreenberg.dev/media' },
     { what: 'Developer relations consulting', how: 'Through Yalla DevRel LLC; email to start.', link: 'https://yalladevrel.com' },
   ],
   book: {
@@ -49,10 +49,10 @@ export const PROFILE = {
     pages: 128,
     isbn: '9798888651735',
     url: 'https://pragprog.com/titles/bgvector/vector-search-with-javascript/',
-    page: 'https://bengreenberg.dev/book',
+    page: 'https://www.bengreenberg.dev/book',
   },
   profiles: [
-    { name: 'Website', url: 'https://bengreenberg.dev' },
+    { name: 'Website', url: 'https://www.bengreenberg.dev' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/hummusonrails/' },
     { name: 'GitHub', url: 'https://github.com/hummusonrails' },
     { name: 'X', url: 'https://x.com/hummusonrails' },

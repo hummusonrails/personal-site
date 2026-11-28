@@ -3,6 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import '@/styles/global.css';
 import {SITE_METADATA} from "@/consts";
+import {pageMeta} from '@/lib/site-url';
 import GoogleTag from './GoogleTag.astro';
 import Track from './Track.astro';
 import {personJsonLd} from '@/lib/profile';
@@ -16,8 +17,8 @@ interface Props {
     noindex?: boolean;
 }
 
-const {title, description, image = '/static/images/twitter-card.png', canonicalUrl, noindex = false} = Astro.props;
-const canonicalURL = canonicalUrl || new URL(Astro.url.pathname, Astro.site).toString();
+const {title, description, image, canonicalUrl, noindex = false} = Astro.props;
+const meta = pageMeta({pathname: Astro.url.pathname, canonicalUrl, image});
 // The pages about Ben carry the same Person that greenberg.md describes.
 const personSchema = ['/', '/about', '/media'].includes(Astro.url.pathname.replace(/\/$/, '') || '/')
     ? JSON.stringify(personJsonLd()).replace(/</g, '\\u003c')
@@ -34,7 +35,7 @@ const personSchema = ['/', '/about', '/media'].includes(Astro.url.pathname.repla
 <link rel="preload" href="/fonts/Sohne-Buch.otf" as="font" type="font/otf" crossorigin />
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL}/>
+<link rel="canonical" href={meta.canonical}/>
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
@@ -58,17 +59,17 @@ const personSchema = ['/', '/about', '/media'].includes(Astro.url.pathname.repla
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website"/>
-<meta property="og:url" content={Astro.url}/>
+<meta property="og:url" content={meta.url}/>
 <meta property="og:title" content={title}/>
 <meta property="og:description" content={description}/>
-<meta property="og:image" content={new URL(image, Astro.url)}/>
+<meta property="og:image" content={meta.image}/>
 
 <!-- Twitter -->
 <meta property="twitter:card" content="summary_large_image"/>
-<meta property="twitter:url" content={Astro.url}/>
+<meta property="twitter:url" content={meta.url}/>
 <meta property="twitter:title" content={title}/>
 <meta property="twitter:description" content={description}/>
-<meta property="twitter:image" content={new URL(image, Astro.url)}/>
+<meta property="twitter:image" content={meta.image}/>
 
 <!-- Favicons -->
 <link rel="apple-touch-icon" sizes="76x76" href="/static/favicons/apple-touch-icon.png"/>

@@ -9,7 +9,7 @@ export const SITE_METADATA = {
     description: 'Technical writing, conference talks, and hands-on workshops from Ben Greenberg, Developer Relations Lead at Arbitrum and author of Vector Search with JavaScript.',
     language: 'en-us',
     theme: 'system', // Options: system, light, dark, Does not work yet
-    siteUrl: 'https://bengreenberg.dev',
+    siteUrl: 'https://www.bengreenberg.dev',
     siteRepo: 'https://github.com/hummusonrails/personal-site',
     siteLogo: '/static/images/logo.png',
     socialBanner: '/static/images/twitter-card.png',
