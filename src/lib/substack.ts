@@ -40,8 +40,11 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
     const xml = await res.text();
+    // A 200 that is not an RSS channel (an HTML error page, a captcha) is a
+    // failure, not an empty newsletter.
+    if (!/<rss\b[\s\S]*<channel\b/.test(xml)) throw new Error('feed body is not RSS');
 
-    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+    const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
     const posts: SubstackPost[] = items.flatMap((item) => {
       const title = item.match(/<title>([\s\S]*?)<\/title>/)?.[1];
       const url = item.match(/<link>([\s\S]*?)<\/link>/)?.[1];
@@ -64,6 +67,9 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
         cover,
       }];
     });
+
+    // Items that exist but none of which parse mean the feed shape changed.
+    if (items.length > 0 && posts.length === 0) throw new Error('feed items unparseable');
 
     return { items: posts.slice(0, limit), degraded: false };
   } catch (error) {

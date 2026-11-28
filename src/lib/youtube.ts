@@ -76,8 +76,11 @@ export async function fetchChannelVideos(): Promise<ChannelVideos> {
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
     const xml = await res.text();
+    // A 200 that is not an Atom feed (a consent or error page) is a failure,
+    // not a channel with no uploads.
+    if (!/<feed\b/.test(xml)) throw new Error('feed body is not Atom');
 
-    const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+    const entries = [...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
     const all: YtVideo[] = entries.flatMap((entry) => {
       const id = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
       const title = entry.match(/<title>([^<]*)<\/title>/)?.[1];
@@ -91,6 +94,9 @@ export async function fetchChannelVideos(): Promise<ChannelVideos> {
         url: `https://www.youtube.com/watch?v=${id}`,
       }];
     });
+
+    // Entries that exist but none of which parse mean the feed shape changed.
+    if (entries.length > 0 && all.length === 0) throw new Error('feed entries unparseable');
 
     const availability = await Promise.all(all.map((v) => isAvailable(v.id, markDegraded)));
     const live = all.filter((_, i) => availability[i]);

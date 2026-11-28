@@ -1657,6 +1657,15 @@ a.tile:hover { background: var(--dark-bg); border-color: var(--dark-border); }
 @media (max-width: 820px) {
   .cc-posts { grid-template-columns: 1fr; }
 }
+/* Space held for three essay cards while the feed island loads; sized just
+   under the loaded section at each width so the page grows, never gaps.
+   Without scripting the island never loads, so nothing is held. */
+@media (scripting: enabled) {
+  .cc--pending { min-height: clamp(600px, calc(30vw + 300px), 735px); }
+}
+@media (scripting: enabled) and (max-width: 820px) {
+  .cc--pending { min-height: calc(125vw + 980px); }
+}
 
 /* --- YouTube channel section --- */
 .yt {
@@ -1765,4 +1774,12 @@ a.tile:hover { background: var(--dark-bg); border-color: var(--dark-border); }
 }
 @media (max-width: 820px) {
   .yt-videos { grid-template-columns: 1fr; }
+}
+/* Space held for three videos and a shorts row while the feed island loads;
+   sized just under the loaded section at each width. */
+@media (scripting: enabled) {
+  .yt--pending { min-height: clamp(730px, calc(53vw + 250px), 985px); }
+}
+@media (scripting: enabled) and (max-width: 820px) {
+  .yt--pending { min-height: calc(124vw + 930px); }
 }

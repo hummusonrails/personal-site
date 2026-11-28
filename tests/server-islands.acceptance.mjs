@@ -1,48 +1,222 @@
+// Acceptance harness for the homepage feed islands. Run from the repository
+// root after a Node 22 production build:
+//   node tests/server-islands.acceptance.mjs          scenarios
+//   node tests/server-islands.acceptance.mjs cross    build A paths against build B
+// Every outbound fetch is answered by a fixture; an unexpected URL throws.
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {performance} from 'node:perf_hooks';
-// Run from the repository root after a production build. No outbound requests.
-const root=process.cwd();
-fs.mkdirSync('/tmp/site-120', {recursive:true});
-let mode='fast';const events=[];
-const xml='<feed>'+[1,2,3].map(i=>`<entry><yt:videoId>fixture${i}</yt:videoId><title>Video fixture ${i}</title><published>2026-11-28T00:00:00Z</published></entry>`).join('')+'</feed>';
-const rss='<rss><channel><item><title>Essay fixture</title><link>https://example.com/essay</link><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate></item></channel></rss>';
-globalThis.fetch=async(input,opts={})=>{
- const url=String(input);const kind=url.includes('/feeds/videos.xml')?'rss':url.includes('/oembed?')?'oembed':url.includes('/shorts/')?'classification':url.endsWith('/feed')?'substack':null;
- assert(kind,'unexpected outbound '+url);const start=performance.now();const log=outcome=>events.push({kind,outcome,start:+start.toFixed(1),ms:+(performance.now()-start).toFixed(1)});
- log('start');
- if((mode==='yt-slow'&&kind!=='substack')||(mode==='sub-slow'&&kind==='substack')) await new Promise((resolve,reject)=>{
- let timer;const abort=()=>{clearTimeout(timer);log('abort');reject(opts.signal.reason)};opts.signal.addEventListener('abort',abort,{once:true});
- if(kind==='rss')timer=setTimeout(()=>{opts.signal.removeEventListener('abort',abort);resolve()},9900);
- });
- if((mode==='yt-fail'&&kind==='rss')||(mode==='sub-fail'&&kind==='substack')) {log('failure');return new Response('',{status:503})}
- log('response');return new Response(kind==='rss'?xml:kind==='substack'?rss:'{}',{status:kind==='classification'?303:200});
+import { performance } from 'node:perf_hooks';
+
+const root = process.cwd();
+const ARTIFACTS = '/tmp/site-120';
+fs.mkdirSync(ARTIFACTS, { recursive: true });
+
+const CHANNEL_HREF = 'href="https://www.youtube.com/@HummusOnRails"';
+const SUBSCRIBE_HREF = 'href="https://codeplusconduct.substack.com/subscribe"';
+const SUCCESS = 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400';
+const DEGRADED = 'public, max-age=0, s-maxage=60, stale-while-revalidate=60';
+
+const ytFeed = '<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015">'
+  + [1, 2, 3].map((i) => `<entry><yt:videoId>fixture${i}</yt:videoId><title>Video fixture ${i}</title><published>2026-11-28T00:00:00Z</published></entry>`).join('')
+  + '</feed>';
+const ytEmpty = '<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"><title>Learn with Ben</title></feed>';
+const ytGarbled = '<?xml version="1.0"?><feed><entry><title>No id or date</title></entry></feed>';
+const subFeed = '<?xml version="1.0"?><rss version="2.0"><channel><title>Code and Conduct</title><item><title>Essay fixture</title><link>https://example.com/essay</link><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate></item></channel></rss>';
+const subEmpty = '<?xml version="1.0"?><rss version="2.0"><channel><title>Code and Conduct</title></channel></rss>';
+const subGarbled = '<?xml version="1.0"?><rss version="2.0"><channel><item><description>No title, link or date</description></item></channel></rss>';
+const htmlPage = '<!doctype html><html><body>Before you continue</body></html>';
+
+// Each scenario names how each feed behaves and what each island must show.
+//   yt/sub: ok | slow | fail503 | html200 | garbled200 | empty200
+const SCENARIOS = [
+  { name: 'fast', yt: 'ok', sub: 'ok' },
+  { name: 'yt-slow', yt: 'slow', sub: 'ok' },
+  { name: 'sub-slow', yt: 'ok', sub: 'slow' },
+  { name: 'yt-fail', yt: 'fail503', sub: 'ok' },
+  { name: 'sub-fail', yt: 'ok', sub: 'fail503' },
+  { name: 'yt-html200', yt: 'html200', sub: 'ok' },
+  { name: 'sub-html200', yt: 'ok', sub: 'html200' },
+  { name: 'yt-garbled200', yt: 'garbled200', sub: 'ok' },
+  { name: 'sub-garbled200', yt: 'ok', sub: 'garbled200' },
+  { name: 'yt-empty200', yt: 'empty200', sub: 'ok' },
+  { name: 'sub-empty200', yt: 'ok', sub: 'empty200' },
+  { name: 'recovered', yt: 'ok', sub: 'ok' },
+];
+const DEGRADED_BEHAVIORS = new Set(['slow', 'fail503', 'html200', 'garbled200']);
+const CONTENT_BEHAVIORS = new Set(['ok']);
+
+let scenario = SCENARIOS[0];
+const events = [];
+const t0 = performance.now();
+const now = () => +(performance.now() - t0).toFixed(1);
+
+function classify(url) {
+  if (url.includes('/feeds/videos.xml')) return 'rss';
+  if (url.includes('/oembed?')) return 'oembed';
+  if (url.includes('/shorts/')) return 'classification';
+  if (url === 'https://codeplusconduct.substack.com/feed') return 'substack';
+  return null;
+}
+
+function holdUntilAbort(kind, signal, resolveAfterMs) {
+  return new Promise((resolve, reject) => {
+    let timer;
+    const abort = () => { clearTimeout(timer); events.push({ kind, outcome: 'abort', at: now() }); reject(signal.reason); };
+    signal.addEventListener('abort', abort, { once: true });
+    if (resolveAfterMs) timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, resolveAfterMs);
+  });
+}
+
+globalThis.fetch = async (input, opts = {}) => {
+  const url = String(input);
+  const kind = classify(url);
+  assert(kind, `unexpected outbound ${url}`);
+  events.push({ kind, outcome: 'start', at: now() });
+  const behavior = kind === 'substack' ? scenario.sub : scenario.yt;
+
+  // Slow YouTube: RSS answers just inside its 10s deadline, then every oEmbed
+  // and classification request is held until its own 8s timeout fires.
+  if (behavior === 'slow') await holdUntilAbort(kind, opts.signal, kind === 'rss' ? 9900 : 0);
+
+  let status = 200;
+  let body = '{}';
+  if (kind === 'classification') status = 303;
+  if (kind === 'rss' || kind === 'substack') {
+    const feeds = kind === 'rss'
+      ? { ok: ytFeed, slow: ytFeed, html200: htmlPage, garbled200: ytGarbled, empty200: ytEmpty }
+      : { ok: subFeed, html200: htmlPage, garbled200: subGarbled, empty200: subEmpty };
+    if (behavior === 'fail503') { status = 503; body = ''; } else body = feeds[behavior];
+  }
+  events.push({ kind, outcome: status === 503 ? 'failure' : 'response', at: now() });
+  return new Response(body, { status });
 };
-const {default:app}=await import(root+'/.vercel/output/functions/_render.func/dist/server/entry.mjs');
-const server=http.createServer(async(req,res)=>{try{const r=await app.fetch(new Request('http://localhost'+req.url));res.writeHead(r.status,Object.fromEntries(r.headers));for await(const c of r.body??[])res.write(c);res.end()}catch(e){res.writeHead(500);res.end(String(e))}});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const get=path=>new Promise((resolve,reject)=>{const t=performance.now();let first,body='';http.get({host:'127.0.0.1',port:server.address().port,path},r=>{r.on('data',b=>{first??=performance.now();body+=b});r.on('end',()=>resolve({body,status:r.statusCode,cache:r.headers['cache-control'],first:+(first-t).toFixed(2),total:+(performance.now()-t).toFixed(2)}))}).on('error',reject)});
-const success='public, max-age=0, s-maxage=900, stale-while-revalidate=86400', degraded='public, max-age=0, s-maxage=60, stale-while-revalidate=60';
-try{
- const shell=await get('/');assert.equal(shell.status,200);assert(shell.first<200);assert(shell.body.includes('href="https://www.youtube.com/@HummusOnRails"'));assert(shell.body.includes('/subscribe"'));assert.equal(events.length,0);
- fs.writeFileSync('/tmp/site-120/shell-A.html',shell.body);
- const paths=[...new Set([...shell.body.matchAll(/\/_server-islands\/[^"'\s<]+/g)].map(m=>m[0].replaceAll('&amp;','&')))];assert.equal(paths.length,2);fs.writeFileSync('/tmp/site-120/paths-A.json',JSON.stringify(paths));
- const sub=paths.find(p=>p.includes('Substack')),yt=paths.find(p=>p.includes('YouTube'));assert(sub&&yt);for(const p of paths){assert.equal(new URL(p,'http://localhost').searchParams.get('p'),'')}
- console.log('shell',JSON.stringify({status:shell.status,firstChunkMs:shell.first,bytes:shell.body.length,cache:shell.cache,links:true,noFeedFetches:true}));
- if(process.argv[2]==='cross') {const old=JSON.parse(fs.readFileSync('/tmp/site-120/saved-paths-A.json'));for(const p of old){const r=await get(p);console.log('cross-build',JSON.stringify({path:p.split('?')[0],status:r.status}));assert(r.status>=400)};process.exitCode=0;}
- else for(mode of ['fast','yt-slow','sub-slow','yt-fail','sub-fail','fast']){
- events.length=0;
- const currentShell=await get('/');assert(currentShell.first<200);assert(currentShell.body.includes('href="https://www.youtube.com/@HummusOnRails"'));assert(currentShell.body.includes('/subscribe"'));assert.equal(events.length,0);
- console.log('scenario-shell', mode, currentShell.first);
- let ydone=false,sdone=false;const order=[];
- const yp=get(yt).then(r=>{ydone=true;order.push('youtube');return r}),sp=get(sub).then(r=>{sdone=true;order.push('substack');return r});
- if(mode==='yt-slow'){await sp;assert(!ydone)} if(mode==='sub-slow'){await yp;assert(!sdone)}
- const [y,s]=await Promise.all([yp,sp]);assert.equal(y.status,200);assert.equal(s.status,200);
- assert(y.body.includes('href="https://www.youtube.com/@HummusOnRails"'));assert(s.body.includes('/subscribe"'));
- assert.equal(y.cache,['yt-slow','yt-fail'].includes(mode)?degraded:success);assert.equal(s.cache,['sub-slow','sub-fail'].includes(mode)?degraded:success);
- assert.equal(y.body.includes('Video fixture'),mode!=='yt-fail');assert.equal(s.body.includes('Essay fixture'),!['sub-fail','sub-slow'].includes(mode));
- if(mode==='yt-slow'){assert.equal(events.filter(e=>e.kind==='oembed'&&e.outcome==='abort').length,3);assert.equal(events.filter(e=>e.kind==='classification'&&e.outcome==='abort').length,3);assert(events.some(e=>e.kind==='rss'&&e.outcome==='response'&&e.ms>=9800));}
- console.log(JSON.stringify({mode,order,y:{ms:y.total,cache:y.cache},s:{ms:s.total,cache:s.cache},events}));
- }
-}finally{server.close()}
+
+const { default: app } = await import(`${root}/.vercel/output/functions/_render.func/dist/server/entry.mjs`);
+const server = http.createServer(async (req, res) => {
+  try {
+    const r = await app.fetch(new Request(`http://localhost${req.url}`));
+    res.writeHead(r.status, Object.fromEntries(r.headers));
+    for await (const chunk of r.body ?? []) res.write(chunk);
+    res.end();
+  } catch (e) {
+    res.writeHead(500);
+    res.end(String(e));
+  }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+
+// Loopback time to the first response-body chunk: uncached origin render
+// cost, not edge TTFB.
+const get = (path) => new Promise((resolve, reject) => {
+  const start = performance.now();
+  let first;
+  let body = '';
+  http.get({ host: '127.0.0.1', port: server.address().port, path }, (r) => {
+    r.on('data', (b) => { first ??= performance.now(); body += b; });
+    r.on('end', () => resolve({
+      body, status: r.statusCode, cache: r.headers['cache-control'],
+      firstChunkMs: +((first ?? performance.now()) - start).toFixed(2),
+      totalMs: +(performance.now() - start).toFixed(2),
+    }));
+  }).on('error', reject);
+});
+
+function assertShell(shell) {
+  assert.equal(shell.status, 200);
+  assert(shell.firstChunkMs < 200, `shell first chunk ${shell.firstChunkMs}ms`);
+  assert(shell.body.includes(CHANNEL_HREF), 'shell channel link');
+  assert(shell.body.includes(SUBSCRIBE_HREF), 'shell subscribe link');
+  assert.equal(events.length, 0, 'shell must not fetch feeds');
+}
+
+function islandPaths(html) {
+  const paths = [...new Set([...html.matchAll(/\/_server-islands\/[^"'\s<]+/g)].map((m) => m[0].replaceAll('&amp;', '&')))];
+  assert.equal(paths.length, 2);
+  const sub = paths.find((p) => p.startsWith('/_server-islands/SubstackFeed?'));
+  const yt = paths.find((p) => p.startsWith('/_server-islands/YouTubeFeed?'));
+  assert(sub && yt);
+  for (const p of paths) assert.equal(new URL(p, 'http://localhost').searchParams.get('p'), '');
+  return { paths, sub, yt };
+}
+
+const of = (kind, outcome) => events.filter((e) => e.kind === kind && e.outcome === outcome).map((e) => e.at);
+
+// Phases run RSS, then all oEmbed checks together, then all classifications
+// together. Serial fetching or a moved phase boundary breaks these.
+function assertSlowYouTubeTrace() {
+  const [rssResponse] = of('rss', 'response');
+  const [rssStart] = of('rss', 'start');
+  const oStart = of('oembed', 'start'), oAbort = of('oembed', 'abort');
+  const cStart = of('classification', 'start'), cAbort = of('classification', 'abort');
+  assert(rssResponse - rssStart >= 9800, 'RSS returns near its deadline');
+  assert.equal(oStart.length, 3); assert.equal(oAbort.length, 3);
+  assert.equal(cStart.length, 3); assert.equal(cAbort.length, 3);
+  assert(Math.min(...oStart) >= rssResponse, 'oEmbed starts after RSS');
+  assert(Math.max(...oStart) < Math.min(...oAbort), 'oEmbed checks overlap');
+  assert(Math.max(...oStart) - Math.min(...oStart) < 100, 'oEmbed checks start together');
+  assert(Math.min(...oAbort) - Math.min(...oStart) >= 7900, 'oEmbed held to its 8s timeout');
+  assert(Math.min(...cStart) >= Math.max(...oAbort), 'classification starts after oEmbed');
+  assert(Math.max(...cStart) < Math.min(...cAbort), 'classifications overlap');
+  assert(Math.max(...cStart) - Math.min(...cStart) < 100, 'classifications start together');
+  assert(Math.min(...cAbort) - Math.min(...cStart) >= 7900, 'classification held to its 8s timeout');
+}
+
+try {
+  events.length = 0;
+  const shell = await get('/');
+  assertShell(shell);
+  fs.writeFileSync(`${ARTIFACTS}/shell.html`, shell.body);
+  const { paths, sub, yt } = islandPaths(shell.body);
+  console.log('shell', JSON.stringify({ status: shell.status, firstChunkMs: shell.firstChunkMs, bytes: shell.body.length, cache: shell.cache }));
+
+  if (process.argv[2] === 'cross') {
+    for (const p of paths) {
+      const r = await get(p);
+      console.log('same-build', JSON.stringify({ path: p.split('?')[0], status: r.status }));
+      assert.equal(r.status, 200, 'same-build control');
+    }
+    const old = JSON.parse(fs.readFileSync(`${ARTIFACTS}/saved-paths-A.json`, 'utf8'));
+    assert.equal(old.length, 2);
+    for (const p of old) {
+      assert(!paths.includes(p), 'build B must not reuse build A island URLs');
+      const r = await get(p);
+      console.log('cross-build', JSON.stringify({ path: p.split('?')[0], status: r.status, bytes: r.body.length }));
+      assert.equal(r.status, 400);
+    }
+  } else {
+    fs.writeFileSync(`${ARTIFACTS}/paths-A.json`, JSON.stringify(paths));
+    for (scenario of SCENARIOS) {
+      events.length = 0;
+      const pageShell = await get('/');
+      assertShell(pageShell);
+
+      let ytDone = false, subDone = false;
+      const order = [];
+      const yp = get(yt).then((r) => { ytDone = true; order.push('youtube'); return r; });
+      const sp = get(sub).then((r) => { subDone = true; order.push('substack'); return r; });
+      if (scenario.yt === 'slow') { await sp; assert(!ytDone, 'Substack completes while YouTube pending'); }
+      if (scenario.sub === 'slow') { await yp; assert(!subDone, 'YouTube completes while Substack pending'); }
+      const [y, s] = await Promise.all([yp, sp]);
+
+      assert.equal(y.status, 200);
+      assert.equal(s.status, 200);
+      assert(y.body.includes(CHANNEL_HREF), 'terminal channel link');
+      assert(s.body.includes(SUBSCRIBE_HREF), 'terminal subscribe link');
+      assert.equal(y.cache, DEGRADED_BEHAVIORS.has(scenario.yt) ? DEGRADED : SUCCESS, 'YouTube Cache-Control');
+      assert.equal(s.cache, DEGRADED_BEHAVIORS.has(scenario.sub) ? DEGRADED : SUCCESS, 'Substack Cache-Control');
+      assert.equal(y.body.includes('Video fixture'), CONTENT_BEHAVIORS.has(scenario.yt) || scenario.yt === 'slow', 'YouTube content');
+      assert.equal(s.body.includes('Essay fixture'), CONTENT_BEHAVIORS.has(scenario.sub), 'Substack content');
+      if (scenario.yt === 'slow') assertSlowYouTubeTrace();
+
+      console.log(JSON.stringify({
+        scenario: scenario.name, shellFirstChunkMs: pageShell.firstChunkMs, order,
+        youtube: { ms: y.totalMs, cache: y.cache === SUCCESS ? 'success' : 'degraded' },
+        substack: { ms: s.totalMs, cache: s.cache === SUCCESS ? 'success' : 'degraded' },
+        ...(scenario.yt === 'slow' ? { events } : {}),
+      }));
+    }
+  }
+} finally {
+  server.close();
+}
