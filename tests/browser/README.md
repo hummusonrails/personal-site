@@ -12,6 +12,7 @@ Use Node 22 and install dependencies plus Chromium:
 npm ci
 npx playwright install chromium
 ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS="--import $PWD/tests/browser/server-preload.mjs" npm run dev -- --host 127.0.0.1 --port 4356
+curl --fail http://127.0.0.1:4356/ > /dev/null # wait for a successful readiness response
 node tests/browser/journeys.mjs
 npm run astro -- dev stop
 ```
