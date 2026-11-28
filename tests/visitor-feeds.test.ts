@@ -1,5 +1,7 @@
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { setImmediate } from 'node:timers/promises';
+import { readdirSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 // Exercise the compiled real Astro application. Build this baseline before running.
@@ -8,9 +10,20 @@ import { pathToFileURL } from 'node:url';
 // test-only adapter records the real requested duration and uses the controlled clock.
 let app: { fetch: (request: Request) => Promise<Response> };
 beforeAll(async () => {
+  const entry = process.cwd() + '/.vercel/output/functions/_render.func/dist/server/entry.mjs';
+  const latest = (path:string):number => statSync(path).isDirectory() ? Math.max(...readdirSync(path).map(n=>latest(resolve(path,n)))) : statSync(path).mtimeMs;
+  expect(statSync(entry).mtimeMs, 'Run npm run build in this checkout before feed tests').toBeGreaterThanOrEqual(Math.max(latest('src'),latest('astro.config.mjs')));
   app = (await import(/* @vite-ignore */ pathToFileURL(process.cwd() + '/.vercel/output/functions/_render.func/dist/server/entry.mjs').href)).default;
 });
-afterEach(() => { vi.clearAllTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+let activeResult: Promise<unknown> | undefined;
+let controllers: AbortController[] = [];
+afterEach(async () => {
+  for (const c of controllers) c.abort(new DOMException('test cleanup','AbortError'));
+  await vi.runAllTimersAsync();
+  await activeResult?.catch(() => {});
+  activeResult = undefined; controllers = [];
+  vi.clearAllTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers();
+});
 const yt = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC3Ug3f0ZZEBl8RQoFI6YNNQ';
 const sub = 'https://codeplusconduct.substack.com/feed';
 const channel = 'https://www.youtube.com/@HummusOnRails';
@@ -22,8 +35,11 @@ const cases: [Mode,Mode][] = [['ok','ok'],['timeout','ok'],['ok','timeout'],['ti
 for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=${sm}`, async () => {
   vi.useFakeTimers({ toFake: ['setTimeout','clearTimeout'] });
   const deadlines: number[] = [];
+  const duration = new WeakMap<AbortSignal,number>();
+  const stalled: {kind:string;id:string;reason:string}[] = [];
+  const started: {kind:string;id:string}[] = [];
   vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
-    deadlines.push(ms); const controller = new AbortController();
+    deadlines.push(ms); const controller = new AbortController(); controllers.push(controller); duration.set(controller.signal, ms);
     setTimeout(() => controller.abort(new DOMException('fixture deadline','TimeoutError')), ms);
     return controller.signal;
   });
@@ -33,10 +49,15 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     const kind = url === yt ? 'youtube' : url === sub ? 'newsletter' : /^https:\/\/www.youtube.com\/oembed\?/.test(url) ? 'oembed' : /^https:\/\/www.youtube.com\/shorts\/fixture[123]$/.test(url) ? 'shorts' : 'unknown';
     if (kind === 'unknown') { unexpected.push(url); throw new Error('unexpected outbound '+url); }
     events.push(kind+':start');
+    const parsed = new URL(url);
+    const id = kind === 'oembed' ? new URL(parsed.searchParams.get('url')!).searchParams.get('v')! : kind === 'shorts' ? parsed.pathname.split('/').pop()! : kind;
+    started.push({kind,id});
+    expect(duration.get(init.signal!)).toBe(kind === 'youtube' || kind === 'newsletter' ? 10000 : 8000);
     const mode = (ym === 'oembed-timeout' && kind === 'oembed') || (ym === 'shorts-timeout' && kind === 'shorts') ? 'timeout' : kind === 'youtube' ? (ym.endsWith('-timeout') ? 'ok' : ym) : kind === 'newsletter' ? sm : 'ok';
     if (mode === 'timeout') await new Promise((_,reject) => {
       expect(init.signal).toBeTruthy();
-      init.signal!.addEventListener('abort', () => {events.push(kind+':timeout');reject(init.signal!.reason)}, {once:true});
+      const abort = () => { events.push(kind+':timeout'); stalled.push({kind,id,reason:init.signal!.reason.name}); reject(init.signal!.reason); };
+      if (init.signal!.aborted) abort(); else init.signal!.addEventListener('abort', abort, {once:true});
     });
     if (mode === 'abort') { events.push(kind+':abort'); throw new DOMException('fixture abort','AbortError'); }
     events.push(kind+':resolved');
@@ -46,6 +67,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   const result = app.fetch(new Request('http://localhost/')).then(async response => {
     const body = await response.text(); settled = true; return {response,body};
   });
+  activeResult = result;
   const until = performance.now()+3000;
   while (!events.includes('newsletter:start') && performance.now()<until) await setImmediate();
   await vi.advanceTimersByTimeAsync(0);
@@ -54,6 +76,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     const untilPhase = performance.now()+3000;
     while (!events.includes(phase+':start') && performance.now()<untilPhase) await setImmediate();
     expect(events).toContain(phase+':start');
+    expect(started.filter(r => r.kind===phase).map(r=>r.id).sort()).toEqual(['fixture1','fixture2','fixture3']);
   }
   expect(events).toContain('youtube:start'); expect(events).toContain('newsletter:start');
   if (ym === 'timeout' || sm === 'timeout' || ym.endsWith('-timeout')) {
@@ -61,8 +84,10 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     if (!(ym === 'timeout' && sm === 'timeout')) expect(events).toContain(fast+':resolved');
     expect(settled).toBe(false);
     const deadline = ym.endsWith('-timeout') ? 8000 : 10000;
-    await vi.advanceTimersByTimeAsync(deadline-1); expect(settled).toBe(false);
+    await vi.advanceTimersByTimeAsync(deadline-1); expect(settled).toBe(false); expect(stalled).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
+    expect(stalled.every(r=>r.reason==='TimeoutError')).toBe(true);
+    expect(stalled).toHaveLength(ym.endsWith('-timeout') ? 3 : ym==='timeout' && sm==='timeout' ? 2 : 1);
   }
   const {response,body} = await result;
   if (ym === 'timeout' && sm === 'ok') expect(events.indexOf('newsletter:resolved')).toBeLessThan(events.indexOf('youtube:timeout'));
@@ -71,7 +96,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   expect(response.status).toBe(200); expect(unexpected).toEqual([]);
   expect(deadlines.filter(ms=>ms===10000)).toHaveLength(2);
   if (ym === 'ok' || ym.endsWith('-timeout')) { expect(deadlines.filter(ms=>ms===8000)).toHaveLength(6); expect(events.filter(e=>e==='oembed:start')).toHaveLength(3); expect(events.filter(e=>e==='shorts:start')).toHaveLength(3); }
-  expect(body.includes('Fixture video 1')).toBe(ym==='ok' || ym.endsWith('-timeout'));
+  for (const i of [1,2,3]) expect(body.includes('Fixture video '+i)).toBe(ym==='ok' || ym.endsWith('-timeout'));
   expect(body.includes('Fixture essay')).toBe(sm==='ok');
   for (const href of [channel,subscribe]) expect(body).toContain(`href="${href}"`);
   for (const href of ['/blog','/talks','/projects','/book','/about']) expect(body).toContain(`href="${href}"`);
