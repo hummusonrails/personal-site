@@ -12,6 +12,7 @@
  */
 
 import { SITE_METADATA } from '@/consts';
+import { countOpeners, elements, feedXml, find, hasStructure } from '@/lib/feed-xml';
 
 const BASE_URL = SITE_METADATA.substack.replace(/\/$/, '');
 
@@ -39,23 +40,23 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
   try {
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
-    const xml = await res.text();
+    const xml = feedXml(await res.text());
     // A 200 that is not a complete RSS channel (an HTML error page, a captcha,
     // a body cut off mid-transfer) is a failure, not an empty newsletter.
-    if (!/<rss\b[\s\S]*<channel\b[\s\S]*<\/channel>\s*<\/rss>\s*$/.test(xml)) throw new Error('feed body is not a complete RSS channel');
+    if (!hasStructure(xml, /<rss\b[\s\S]*<channel\b[\s\S]*<\/channel>\s*<\/rss>\s*$/)) throw new Error('feed body is not a complete RSS channel');
 
-    const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
-    if ((xml.match(/<item\b/g) ?? []).length !== items.length) throw new Error('feed has unclosed items');
+    const items = elements(xml, 'item');
+    if (countOpeners(xml, 'item') !== items.length) throw new Error('feed has unclosed items');
     const posts: SubstackPost[] = items.flatMap((item) => {
-      const title = item.match(/<title>([\s\S]*?)<\/title>/)?.[1];
-      const url = item.match(/<link>([\s\S]*?)<\/link>/)?.[1];
-      const published = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1];
+      const title = find(item, /<title>([\s\S]*?)<\/title>/);
+      const url = find(item, /<link>([\s\S]*?)<\/link>/);
+      const published = find(item, /<pubDate>([\s\S]*?)<\/pubDate>/);
       if (!title || !url || !published) return [];
 
-      const subtitle = item.match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? '';
+      const subtitle = find(item, /<description>([\s\S]*?)<\/description>/) ?? '';
       // Attribute order inside <enclosure> is not guaranteed, so pull
       // url and type out of the tag independently.
-      const enclosureTag = item.match(/<enclosure\b[^>]*>/)?.[0];
+      const enclosureTag = find(item, /<enclosure\b[^>]*>/);
       const enclosureUrl = enclosureTag?.match(/url="([^"]+)"/)?.[1];
       const enclosureType = enclosureTag?.match(/type="([^"]+)"/)?.[1];
       const cover = enclosureUrl && enclosureType?.startsWith('image/') ? enclosureUrl : null;

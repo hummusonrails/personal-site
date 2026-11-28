@@ -35,6 +35,15 @@ const subCut = subFeed.slice(0, subFeed.lastIndexOf('<link>'));
 // Root closed, but one entry is never closed.
 const ytUnclosed = ytFeed.replace(/<\/entry><\/feed>$/, '</feed>');
 const subUnclosed = subFeed.replace('</item></channel>', '</channel>');
+// Valid feeds whose CDATA and comments quote feed markup. The quoted tags are
+// text, not structure: every entry still renders with the success policy.
+const ytLiteral = ytFeed
+  .replace('</entry>', '<media:description><![CDATA[Literal XML example: <entry id="example"> and </entry>]]></media:description></entry><!-- Literal XML example: <entry id="example"> -->');
+const subLiteral = subFeed
+  .replace('</pubDate>', '</pubDate><description><![CDATA[Literal XML example: <item id="example"> and </item>]]></description><!-- <item id="example"> -->');
+// Bodies cut off inside a CDATA section: the root closer is never reached.
+const ytOpenCdata = ytLiteral.slice(0, ytLiteral.indexOf(' and </entry>'));
+const subOpenCdata = subLiteral.slice(0, subLiteral.indexOf(' and </item>'));
 
 // Each scenario names how each feed behaves and what each island must show.
 //   yt/sub: ok | slow | fail503 | html200 | garbled200 | empty200
@@ -54,12 +63,16 @@ const SCENARIOS = [
   { name: 'sub-cut200', yt: 'ok', sub: 'cut200' },
   { name: 'yt-unclosed200', yt: 'unclosed200', sub: 'ok' },
   { name: 'sub-unclosed200', yt: 'ok', sub: 'unclosed200' },
+  { name: 'yt-opencdata200', yt: 'opencdata200', sub: 'ok' },
+  { name: 'sub-opencdata200', yt: 'ok', sub: 'opencdata200' },
+  { name: 'yt-literal200', yt: 'literal200', sub: 'ok' },
+  { name: 'sub-literal200', yt: 'ok', sub: 'literal200' },
   { name: 'yt-empty200', yt: 'empty200', sub: 'ok' },
   { name: 'sub-empty200', yt: 'ok', sub: 'empty200' },
   { name: 'recovered', yt: 'ok', sub: 'ok' },
 ];
-const DEGRADED_BEHAVIORS = new Set(['slow', 'fail503', 'html200', 'garbled200', 'truncated200', 'cut200', 'unclosed200']);
-const CONTENT_BEHAVIORS = new Set(['ok']);
+const DEGRADED_BEHAVIORS = new Set(['slow', 'fail503', 'html200', 'garbled200', 'truncated200', 'cut200', 'unclosed200', 'opencdata200']);
+const CONTENT_BEHAVIORS = new Set(['ok', 'literal200']);
 
 let scenario = SCENARIOS[0];
 const events = [];
@@ -99,8 +112,8 @@ globalThis.fetch = async (input, opts = {}) => {
   if (kind === 'classification') status = 303;
   if (kind === 'rss' || kind === 'substack') {
     const feeds = kind === 'rss'
-      ? { ok: ytFeed, slow: ytFeed, html200: htmlPage, garbled200: ytGarbled, truncated200: ytTruncated, cut200: ytCut, unclosed200: ytUnclosed, empty200: ytEmpty }
-      : { ok: subFeed, html200: htmlPage, garbled200: subGarbled, truncated200: subTruncated, cut200: subCut, unclosed200: subUnclosed, empty200: subEmpty };
+      ? { ok: ytFeed, slow: ytFeed, html200: htmlPage, garbled200: ytGarbled, truncated200: ytTruncated, cut200: ytCut, unclosed200: ytUnclosed, opencdata200: ytOpenCdata, literal200: ytLiteral, empty200: ytEmpty }
+      : { ok: subFeed, html200: htmlPage, garbled200: subGarbled, truncated200: subTruncated, cut200: subCut, unclosed200: subUnclosed, opencdata200: subOpenCdata, literal200: subLiteral, empty200: subEmpty };
     if (behavior === 'fail503') { status = 503; body = ''; } else body = feeds[behavior];
   }
   events.push({ kind, outcome: status === 503 ? 'failure' : 'response', at: now() });
@@ -223,6 +236,12 @@ try {
       assert.equal(y.body.includes('Video fixture'), CONTENT_BEHAVIORS.has(scenario.yt) || scenario.yt === 'slow', 'YouTube content');
       assert.equal(s.body.includes('Essay fixture'), CONTENT_BEHAVIORS.has(scenario.sub), 'Substack content');
       if (scenario.yt === 'slow') assertSlowYouTubeTrace();
+      if (scenario.yt === 'literal200') {
+        for (const i of [1, 2, 3]) assert(y.body.includes(`Video fixture ${i}`), `literal feed keeps video ${i}`);
+      }
+      if (scenario.sub === 'literal200') {
+        assert(s.body.includes('Literal XML example: &lt;item'), 'literal feed keeps the original CDATA text as the subtitle');
+      }
 
       console.log(JSON.stringify({
         scenario: scenario.name, shellFirstChunkMs: pageShell.firstChunkMs, order,
