@@ -4,8 +4,10 @@ import ChatWidget from "@/components/ChatWidget.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { SITE_METADATA } from '@/consts';
 import { getCollection } from 'astro:content';
-import { CHANNEL, fetchChannelVideos } from '@/lib/youtube';
-import { NEWSLETTER, fetchLatestPosts } from '@/lib/substack';
+import YouTubeFeed from "@/components/YouTubeFeed.astro";
+import YouTubeFeedFallback from "@/components/YouTubeFeedFallback.astro";
+import SubstackFeed from "@/components/SubstackFeed.astro";
+import SubstackFeedFallback from "@/components/SubstackFeedFallback.astro";
 
 // Rendered on request behind the CDN cache, not at build time: a build-time
 // homepage froze the YouTube and Substack lists at the last deploy, so new
@@ -16,9 +18,7 @@ Astro.response.headers.set(
   'public, max-age=0, s-maxage=900, stale-while-revalidate=86400'
 );
 
-const [posts, { videos, shorts }, essays] = await Promise.all([
-  getCollection('blog'), fetchChannelVideos(), fetchLatestPosts(3),
-]);
+const posts = await getCollection('blog');
 const latestPosts = posts
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
@@ -80,69 +80,13 @@ const latestPosts = posts
     </section>
   </div>
 
-  <section class="cc" aria-label="Code and Conduct newsletter">
-    <div class="cc-head">
-      <div>
-        <p class="page-eyebrow">The newsletter</p>
-        <h2 class="cc-title">Code and Conduct</h2>
-        <p class="cc-lede">Essays on technology, ethics, and the people caught between them. New writing lands on Substack first.</p>
-      </div>
-      <a class="cta cta-primary" href={NEWSLETTER.subscribeUrl} target="_blank" rel="noopener noreferrer">Subscribe free</a>
-    </div>
+  <SubstackFeed server:defer>
+    <SubstackFeedFallback slot="fallback" />
+  </SubstackFeed>
 
-    {essays.length > 0 && (
-      <div class="cc-posts">
-        {essays.map((post, i) => (
-          <a class="cc-card" href={post.url} target="_blank" rel="noopener noreferrer">
-            {post.cover && <span class="cc-cover"><img src={post.cover} alt="" loading="lazy" /></span>}
-            <span class="cc-card-body">
-              {i === 0 && <span class="cc-kicker">Latest essay</span>}
-              <span class="cc-card-title">{post.title}</span>
-              {post.subtitle && <span class="cc-card-sub">{post.subtitle}</span>}
-              <span class="cc-card-date"><FormattedDate date={new Date(post.published)} /></span>
-            </span>
-          </a>
-        ))}
-      </div>
-    )}
-  </section>
-
-  <section class="yt" aria-label="Learn with Ben on YouTube">
-    <div class="yt-head">
-      <div>
-        <p class="page-eyebrow">On air</p>
-        <h2 class="yt-title">Learn with Ben</h2>
-        <p class="yt-lede">Videos and shorts on AI, developer tools, and building in public.</p>
-      </div>
-      <a class="cta cta-primary" href={CHANNEL.url} target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a>
-    </div>
-
-    {videos.length > 0 && (
-      <div class="yt-videos">
-        {videos.map((video) => (
-          <a class="yt-card" href={video.url} target="_blank" rel="noopener noreferrer">
-            <span class="yt-thumb"><img src={video.thumbnail} alt="" loading="lazy" /><span class="yt-play" aria-hidden="true">▶</span></span>
-            <span class="yt-card-title">{video.title}</span>
-            <span class="yt-card-date"><FormattedDate date={new Date(video.published)} /></span>
-          </a>
-        ))}
-      </div>
-    )}
-
-    {shorts.length > 0 && (
-      <div class="yt-shorts-wrap">
-        <p class="yt-shorts-label">Recent shorts</p>
-        <div class="yt-shorts">
-          {shorts.map((short) => (
-            <a class="yt-short" href={short.url} target="_blank" rel="noopener noreferrer">
-              <img src={short.thumbnail} alt="" loading="lazy" />
-              <span class="yt-short-title">{short.title.replace(/#\S+/g, '').trim()}</span>
-            </a>
-          ))}
-        </div>
-      </div>
-    )}
-  </section>
+  <YouTubeFeed server:defer>
+    <YouTubeFeedFallback slot="fallback" />
+  </YouTubeFeed>
 
   <ChatWidget />
 

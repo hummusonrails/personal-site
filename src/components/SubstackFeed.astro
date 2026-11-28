@@ -1,0 +1,34 @@
+---
+import FormattedDate from "./FormattedDate.astro";
+import { NEWSLETTER, fetchLatestPostsResult } from "@/lib/substack";
+const { items: essays, degraded } = await fetchLatestPostsResult(3);
+Astro.response.headers.set("Cache-Control", degraded
+  ? "public, max-age=0, s-maxage=60, stale-while-revalidate=60"
+  : "public, max-age=0, s-maxage=900, stale-while-revalidate=86400");
+---
+  <section class="cc" style="min-height:24rem" aria-label="Code and Conduct newsletter">
+    <div class="cc-head">
+      <div>
+        <p class="page-eyebrow">The newsletter</p>
+        <h2 class="cc-title">Code and Conduct</h2>
+        <p class="cc-lede">Essays on technology, ethics, and the people caught between them. New writing lands on Substack first.</p>
+      </div>
+      <a class="cta cta-primary" href={NEWSLETTER.subscribeUrl} target="_blank" rel="noopener noreferrer">Subscribe free</a>
+    </div>
+
+    {essays.length > 0 && (
+      <div class="cc-posts">
+        {essays.map((post, i) => (
+          <a class="cc-card" href={post.url} target="_blank" rel="noopener noreferrer">
+            {post.cover && <span class="cc-cover"><img src={post.cover} alt="" loading="lazy" /></span>}
+            <span class="cc-card-body">
+              {i === 0 && <span class="cc-kicker">Latest essay</span>}
+              <span class="cc-card-title">{post.title}</span>
+              {post.subtitle && <span class="cc-card-sub">{post.subtitle}</span>}
+              <span class="cc-card-date"><FormattedDate date={new Date(post.published)} /></span>
+            </span>
+          </a>
+        ))}
+      </div>
+    )}
+  </section>

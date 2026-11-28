@@ -35,7 +35,7 @@ function unwrapCdata(value: string): string {
   return value.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim();
 }
 
-export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
+export async function fetchLatestPostsResult(limit = 3): Promise<{ items: SubstackPost[]; degraded: boolean }> {
   try {
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
@@ -65,9 +65,14 @@ export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
       }];
     });
 
-    return posts.slice(0, limit);
+    return { items: posts.slice(0, limit), degraded: false };
   } catch (error) {
     console.warn('[substack] feed unavailable, rendering subscribe card only:', (error as Error).message);
-    return [];
+    return { items: [], degraded: true };
   }
+}
+
+// Preserve the profile reader API.
+export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
+  return (await fetchLatestPostsResult(limit)).items;
 }
