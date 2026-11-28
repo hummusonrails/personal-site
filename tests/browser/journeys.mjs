@@ -96,7 +96,8 @@ await run('organizer and all shared navigation pairs', async ctx => {
   await page.getByRole('link', { name: 'Speaker bio & photos' }).click(); assert.equal(new URL(page.url()).pathname, '/media');
   for (const [, source] of sections) for (const [label, target] of sections) {
     await go(page, source); const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label, exact: true });
-    assert.equal(await link.getAttribute('href'), target); await link.click();
+    assert.equal(await link.getAttribute('href'), target);
+    await Promise.all([page.waitForURL(url => url.pathname.replace(/\/$/, '') === target), link.click()]);
     assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), target);
     assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), headings[target]);
   }
