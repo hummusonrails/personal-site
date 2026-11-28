@@ -26,6 +26,15 @@ const subFeed = '<?xml version="1.0"?><rss version="2.0"><channel><title>Code an
 const subEmpty = '<?xml version="1.0"?><rss version="2.0"><channel><title>Code and Conduct</title></channel></rss>';
 const subGarbled = '<?xml version="1.0"?><rss version="2.0"><channel><item><description>No title, link or date</description></item></channel></rss>';
 const htmlPage = '<!doctype html><html><body>Before you continue</body></html>';
+// Bodies cut off mid-transfer: the bare openers, and a full feed sliced
+// partway through its last entry.
+const ytTruncated = '<feed><entry>';
+const subTruncated = '<rss><channel><item>';
+const ytCut = ytFeed.slice(0, ytFeed.lastIndexOf('<title>'));
+const subCut = subFeed.slice(0, subFeed.lastIndexOf('<link>'));
+// Root closed, but one entry is never closed.
+const ytUnclosed = ytFeed.replace(/<\/entry><\/feed>$/, '</feed>');
+const subUnclosed = subFeed.replace('</item></channel>', '</channel>');
 
 // Each scenario names how each feed behaves and what each island must show.
 //   yt/sub: ok | slow | fail503 | html200 | garbled200 | empty200
@@ -39,11 +48,17 @@ const SCENARIOS = [
   { name: 'sub-html200', yt: 'ok', sub: 'html200' },
   { name: 'yt-garbled200', yt: 'garbled200', sub: 'ok' },
   { name: 'sub-garbled200', yt: 'ok', sub: 'garbled200' },
+  { name: 'yt-truncated200', yt: 'truncated200', sub: 'ok' },
+  { name: 'sub-truncated200', yt: 'ok', sub: 'truncated200' },
+  { name: 'yt-cut200', yt: 'cut200', sub: 'ok' },
+  { name: 'sub-cut200', yt: 'ok', sub: 'cut200' },
+  { name: 'yt-unclosed200', yt: 'unclosed200', sub: 'ok' },
+  { name: 'sub-unclosed200', yt: 'ok', sub: 'unclosed200' },
   { name: 'yt-empty200', yt: 'empty200', sub: 'ok' },
   { name: 'sub-empty200', yt: 'ok', sub: 'empty200' },
   { name: 'recovered', yt: 'ok', sub: 'ok' },
 ];
-const DEGRADED_BEHAVIORS = new Set(['slow', 'fail503', 'html200', 'garbled200']);
+const DEGRADED_BEHAVIORS = new Set(['slow', 'fail503', 'html200', 'garbled200', 'truncated200', 'cut200', 'unclosed200']);
 const CONTENT_BEHAVIORS = new Set(['ok']);
 
 let scenario = SCENARIOS[0];
@@ -84,8 +99,8 @@ globalThis.fetch = async (input, opts = {}) => {
   if (kind === 'classification') status = 303;
   if (kind === 'rss' || kind === 'substack') {
     const feeds = kind === 'rss'
-      ? { ok: ytFeed, slow: ytFeed, html200: htmlPage, garbled200: ytGarbled, empty200: ytEmpty }
-      : { ok: subFeed, html200: htmlPage, garbled200: subGarbled, empty200: subEmpty };
+      ? { ok: ytFeed, slow: ytFeed, html200: htmlPage, garbled200: ytGarbled, truncated200: ytTruncated, cut200: ytCut, unclosed200: ytUnclosed, empty200: ytEmpty }
+      : { ok: subFeed, html200: htmlPage, garbled200: subGarbled, truncated200: subTruncated, cut200: subCut, unclosed200: subUnclosed, empty200: subEmpty };
     if (behavior === 'fail503') { status = 503; body = ''; } else body = feeds[behavior];
   }
   events.push({ kind, outcome: status === 503 ? 'failure' : 'response', at: now() });

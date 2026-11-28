@@ -40,11 +40,12 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
     const xml = await res.text();
-    // A 200 that is not an RSS channel (an HTML error page, a captcha) is a
-    // failure, not an empty newsletter.
-    if (!/<rss\b[\s\S]*<channel\b/.test(xml)) throw new Error('feed body is not RSS');
+    // A 200 that is not a complete RSS channel (an HTML error page, a captcha,
+    // a body cut off mid-transfer) is a failure, not an empty newsletter.
+    if (!/<rss\b[\s\S]*<channel\b[\s\S]*<\/channel>\s*<\/rss>\s*$/.test(xml)) throw new Error('feed body is not a complete RSS channel');
 
     const items = [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+    if ((xml.match(/<item\b/g) ?? []).length !== items.length) throw new Error('feed has unclosed items');
     const posts: SubstackPost[] = items.flatMap((item) => {
       const title = item.match(/<title>([\s\S]*?)<\/title>/)?.[1];
       const url = item.match(/<link>([\s\S]*?)<\/link>/)?.[1];

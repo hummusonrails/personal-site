@@ -76,11 +76,12 @@ export async function fetchChannelVideos(): Promise<ChannelVideos> {
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
     const xml = await res.text();
-    // A 200 that is not an Atom feed (a consent or error page) is a failure,
-    // not a channel with no uploads.
-    if (!/<feed\b/.test(xml)) throw new Error('feed body is not Atom');
+    // A 200 that is not a complete Atom feed (a consent or error page, a body
+    // cut off mid-transfer) is a failure, not a channel with no uploads.
+    if (!/<feed\b[\s\S]*<\/feed>\s*$/.test(xml)) throw new Error('feed body is not a complete Atom feed');
 
     const entries = [...xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+    if ((xml.match(/<entry\b/g) ?? []).length !== entries.length) throw new Error('feed has unclosed entries');
     const all: YtVideo[] = entries.flatMap((entry) => {
       const id = entry.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
       const title = entry.match(/<title>([^<]*)<\/title>/)?.[1];
