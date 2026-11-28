@@ -42,12 +42,11 @@ async function checkArticle(page, article) {
   const anchor = page.locator('.desk-posts a').filter({ hasText: article.title });
   const href = await anchor.getAttribute('href');
   assert.ok(href?.trim(), `${article.title}: missing/empty href`);
-  const destination = await page.context().newPage();
-  try {
-    const res = await destination.goto(base + href);
-    assert.equal(res.status(), 200, `${article.title}: HTTP ${res.status()}`);
-    return res;
-  } finally { await destination.close(); }
+  const [res] = await Promise.all([page.waitForNavigation(), anchor.click()]);
+  assert.equal(res.status(), 200, `${article.title}: HTTP ${res.status()}`);
+  assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), article.href);
+  assert.ok((await page.locator('h1').textContent()).replace(/\s+/g, ' ').includes(article.title));
+  return res;
 }
 await run('reader journey: three dated articles and published book', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
@@ -58,8 +57,7 @@ await run('reader journey: three dated articles and published book', async ctx =
     const anchor = page.locator('.desk-posts a').filter({ hasText: article.title });
     assert.equal(await anchor.getAttribute('href'), article.href);
     assert.ok((await anchor.locator('time').getAttribute('datetime')).startsWith(article.date));
-    await anchor.click(); assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), article.href);
-    assert.ok((await page.locator('h1').textContent()).replace(/\s+/g, ' ').includes(article.title));
+    await checkArticle(page, article);
     await go(page, '/');
   }
   await page.locator('.desk-book').click(); assert.equal(new URL(page.url()).pathname, '/book');
@@ -75,7 +73,7 @@ for (const fault of ['404', 'absent', 'empty']) await run(`negative article diag
   const reason = fault === '404' ? 'HTTP 404' : 'missing/empty href';
   await assert.rejects(() => checkArticle(page, article), error => error.message.includes(`${article.title}: ${reason}`));
   console.log(`${article.title}: ${reason} (expected diagnostic)`);
-  for (const other of posts.slice(1)) await checkArticle(page, other);
+  for (const other of posts.slice(1)) { await go(page, '/'); await checkArticle(page, other); }
   assert.equal((await page.request.get(base + '/book')).status(), 200);
 });
 await run('feed fallback destinations and general contact exact href', async ctx => {
@@ -158,10 +156,12 @@ for (const width of [1280, 375]) await run(`keyboard tab and reverse order, menu
     await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
     const frame = page.locator('#video-player'); await frame.focus();
     await page.keyboard.press('Tab'); // enters controlled iframe control
+    assert.equal(await page.frameLocator('#video-player').getByRole('button', {name:'Fixture player control'}).evaluate(el=>el===el.ownerDocument.activeElement), true);
     await page.keyboard.press('Tab'); // leaves iframe into real next talk control
     assert.equal(await page.locator(':focus').evaluate(el => el.classList.contains('talk-card')), true);
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'video-player');
+    assert.equal(await page.frameLocator('#video-player').getByRole('button', {name:'Fixture player control'}).evaluate(el=>el===el.ownerDocument.activeElement), true);
   } finally { await ctx.close(); }
 });
 for (const width of [1280, 375]) for (const theme of ['light', 'dark']) await run(`iframe five-point hit test ${width} ${theme}`, async () => {

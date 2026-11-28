@@ -37,7 +37,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   const deadlines: number[] = [];
   const duration = new WeakMap<AbortSignal,number>();
   const stalled: {kind:string;id:string;reason:string}[] = [];
-  const started: {kind:string;id:string}[] = [];
+  const started: {kind:string;id:string;signal:AbortSignal | null | undefined;ms:number | undefined}[] = [];
   vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
     deadlines.push(ms); const controller = new AbortController(); controllers.push(controller); duration.set(controller.signal, ms);
     setTimeout(() => controller.abort(new DOMException('fixture deadline','TimeoutError')), ms);
@@ -51,8 +51,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     events.push(kind+':start');
     const parsed = new URL(url);
     const id = kind === 'oembed' ? new URL(parsed.searchParams.get('url')!).searchParams.get('v')! : kind === 'shorts' ? parsed.pathname.split('/').pop()! : kind;
-    started.push({kind,id});
-    expect(duration.get(init.signal!)).toBe(kind === 'youtube' || kind === 'newsletter' ? 10000 : 8000);
+    started.push({kind,id,signal:init.signal,ms:duration.get(init.signal!)});
     const mode = (ym === 'oembed-timeout' && kind === 'oembed') || (ym === 'shorts-timeout' && kind === 'shorts') ? 'timeout' : kind === 'youtube' ? (ym.endsWith('-timeout') ? 'ok' : ym) : kind === 'newsletter' ? sm : 'ok';
     if (mode === 'timeout') await new Promise((_,reject) => {
       expect(init.signal).toBeTruthy();
@@ -86,10 +85,16 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     const deadline = ym.endsWith('-timeout') ? 8000 : 10000;
     await vi.advanceTimersByTimeAsync(deadline-1); expect(settled).toBe(false); expect(stalled).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(stalled.every(r=>r.reason==='TimeoutError')).toBe(true);
-    expect(stalled).toHaveLength(ym.endsWith('-timeout') ? 3 : ym==='timeout' && sm==='timeout' ? 2 : 1);
+    const expected = ym.endsWith('-timeout') ? [1,2,3].map(i=>({kind:ym.split('-')[0],id:'fixture'+i,reason:'TimeoutError'})) : [...(ym==='timeout' ? [{kind:'youtube',id:'youtube',reason:'TimeoutError'}] : []), ...(sm==='timeout' ? [{kind:'newsletter',id:'newsletter',reason:'TimeoutError'}] : [])];
+    expect(stalled).toEqual(expect.arrayContaining(expected)); expect(stalled).toHaveLength(expected.length);
   }
   const {response,body} = await result;
+  // Assertions live outside fetch so application fallback catches cannot swallow them.
+  for (const r of started) {
+    expect(r.ms, `${r.kind}/${r.id} deadline`).toBe(r.kind==='youtube' || r.kind==='newsletter' ? 10000 : 8000);
+    expect(controllers.some(c=>c.signal===r.signal), `${r.kind}/${r.id} owned signal`).toBe(true);
+  }
+  expect(new Set(started.map(r=>r.signal)).size).toBe(started.length);
   if (ym === 'timeout' && sm === 'ok') expect(events.indexOf('newsletter:resolved')).toBeLessThan(events.indexOf('youtube:timeout'));
   if (sm === 'timeout' && ym === 'ok') expect(events.indexOf('youtube:resolved')).toBeLessThan(events.indexOf('newsletter:timeout'));
   expect(deadlines.every(ms => ms === 10000 || ms === 8000)).toBe(true);
