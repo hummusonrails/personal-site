@@ -48,6 +48,19 @@ async function checkArticle(page, article) {
   assert.ok((await page.locator('h1').textContent()).replace(/\s+/g, ' ').includes(article.title));
   return res;
 }
+async function checkBook(page, ctx) {
+  const book = page.locator('.desk-book');
+  assert.equal(await book.getAttribute('href'), '/book');
+  const [response] = await Promise.all([page.waitForNavigation(), book.click()]);
+  assert.equal(response.status(), 200, 'Book: HTTP '+response.status());
+  assert.equal(new URL(page.url()).pathname, '/book');
+  const buy = page.locator('a[href="https://pragprog.com/titles/bgvector/vector-search-with-javascript/"]').first();
+  assert.ok(await buy.isVisible());
+  const [popup] = await Promise.all([ctx.waitForEvent('page'), buy.click()]);
+  await popup.waitForLoadState(); assert.equal(await popup.title(), 'Controlled external destination');
+  assert.equal(popup.url(), 'https://pragprog.com/titles/bgvector/vector-search-with-javascript/');
+  await popup.close();
+}
 await run('reader journey: three dated articles and published book', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
   assert.equal(await page.locator('.desk-posts a').count(), 3);
@@ -60,11 +73,7 @@ await run('reader journey: three dated articles and published book', async ctx =
     await checkArticle(page, article);
     await go(page, '/');
   }
-  await page.locator('.desk-book').click(); assert.equal(new URL(page.url()).pathname, '/book');
-  const buy = page.locator('a[href="https://pragprog.com/titles/bgvector/vector-search-with-javascript/"]').first();
-  assert.ok(await buy.isVisible());
-  const [popup] = await Promise.all([ctx.waitForEvent('page'), buy.click()]);
-  await popup.waitForLoadState(); assert.equal(await popup.title(), 'Controlled external destination');
+  await checkBook(page, ctx);
 });
 for (const fault of ['404', 'absent', 'empty']) await run(`negative article diagnostic: ${fault}`, async ctx => {
   const page = await ctx.newPage(); await go(page, '/'); const article = posts[0];
@@ -74,7 +83,7 @@ for (const fault of ['404', 'absent', 'empty']) await run(`negative article diag
   await assert.rejects(() => checkArticle(page, article), error => error.message.includes(`${article.title}: ${reason}`));
   console.log(`${article.title}: ${reason} (expected diagnostic)`);
   for (const other of posts.slice(1)) { await go(page, '/'); await checkArticle(page, other); }
-  assert.equal((await page.request.get(base + '/book')).status(), 200);
+  await go(page, '/'); await checkBook(page, ctx);
 });
 await run('feed fallback destinations and general contact exact href', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
@@ -91,7 +100,10 @@ await run('organizer and all shared navigation pairs', async ctx => {
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Speaking', exact: true }).click();
   assert.equal(await page.locator('#video-player').getAttribute('title'), `${recording.presentation} - ${recording.conference}`);
   assert.equal(await page.locator('a').filter({ hasText: 'Invite me to speak' }).getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
-  await page.getByRole('link', { name: 'Speaker bio & photos' }).click(); assert.equal(new URL(page.url()).pathname, '/media');
+  const [media] = await Promise.all([page.waitForNavigation(), page.getByRole('link', { name: 'Speaker bio & photos' }).click()]);
+  assert.equal(media.status(), 200, 'Media kit: HTTP '+media.status());
+  assert.equal(new URL(page.url()).pathname, '/media');
+  assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), 'Media kit');
   for (const [, source] of sections) for (const [label, target] of sections) {
     await go(page, source); const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label, exact: true });
     assert.equal(await link.getAttribute('href'), target);
@@ -104,19 +116,25 @@ const expectedColors = {
   light: { body: ['rgb(20, 20, 23)', 'rgb(255, 255, 255)'], nav: ['rgb(25, 29, 27)', 'rgb(246, 248, 247)'] },
   dark: { body: ['rgb(245, 239, 230)', 'rgb(20, 19, 17)'], nav: ['rgb(245, 247, 244)', 'rgb(25, 28, 27)'] },
 };
+async function checkTheme(page, theme, phase) {
+  assert.equal(await page.locator('html').getAttribute('data-theme'), theme, phase);
+  const colors = await page.evaluate(() => Object.fromEntries([['body','body'],['nav','.site-nav']].map(([name,sel]) => {
+    const style = getComputedStyle(document.querySelector(sel)); return [name,[style.color,style.backgroundColor]];
+  })));
+  console.log('COLORS', theme, new URL(page.url()).pathname, phase, JSON.stringify(colors));
+  assert.deepEqual(colors, expectedColors[theme], phase);
+}
 for (const theme of ['dark', 'light']) await run(`theme persistence and computed colours: ${theme}`, async () => {
   const ctx = await context({ colorScheme: theme === 'dark' ? 'light' : 'dark' });
   try {
     const page = await ctx.newPage(); await go(page, '/'); await page.locator('#theme-toggle').click();
+    await checkTheme(page, theme, 'immediately after toggle');
     for (const [label, target] of sections) {
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label, exact: true }).click();
-      assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), target); await page.reload();
-      assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-      const colors = await page.evaluate(() => Object.fromEntries([['body', 'body'], ['nav', '.site-nav']].map(([name, sel]) => {
-        const style = getComputedStyle(document.querySelector(sel)); return [name, [style.color, style.backgroundColor]];
-      })));
-      console.log('COLORS', theme, target, JSON.stringify(colors));
-      assert.deepEqual(colors, expectedColors[theme]);
+      await Promise.all([page.waitForURL(url => url.pathname.replace(/\/$/, '')===target), page.getByRole('navigation', { name:'Main' }).getByRole('link', {name:label,exact:true}).click()]);
+      assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), target);
+      await checkTheme(page, theme, 'after navigation');
+      await page.reload();
+      await checkTheme(page, theme, 'after reload');
     }
   } finally { await ctx.close(); }
 });
