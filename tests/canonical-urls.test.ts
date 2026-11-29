@@ -25,6 +25,7 @@ describe('page canonical and social URLs', () => {
     ['protocol-relative own host moves to www', { pathname: '/x/', canonicalUrl: '//bengreenberg.dev/blog/a/' }, `${WWW}/blog/a/`, `${WWW}/x/`],
     ['own-host override drops a nondefault port', { pathname: '/x/', canonicalUrl: 'http://bengreenberg.dev:8080/blog/a/?q=1#top' }, `${WWW}/blog/a/?q=1#top`, `${WWW}/x/`],
     ['www override drops port and credentials', { pathname: '/x/', canonicalUrl: 'https://u:p@www.bengreenberg.dev:8443/blog/a/' }, `${WWW}/blog/a/`, `${WWW}/x/`],
+    ['own-host override path cannot name another host', { pathname: '/x/', canonicalUrl: 'https://www.bengreenberg.dev//attacker.example/x?q=1#f' }, `${WWW}//attacker.example/x?q=1#f`, `${WWW}/x/`],
     ['protocol-relative foreign host is verbatim', { pathname: '/x/', canonicalUrl: '//dev.to/a' }, '//dev.to/a', `${WWW}/x/`],
   ])('%s', (_name, input, canonical, url) => {
     const meta = pageMeta(input);
@@ -36,6 +37,7 @@ describe('page canonical and social URLs', () => {
     expect(pageMeta({ pathname: '/' }).image).toBe(`${WWW}/static/images/twitter-card.png`);
     expect(pageMeta({ pathname: '/', image: 'https://res.cloudinary.com/a.png' }).image).toBe('https://res.cloudinary.com/a.png');
     expect(pageMeta({ pathname: '/', image: 'http://bengreenberg.dev:8080/static/images/a.png' }).image).toBe(`${WWW}/static/images/a.png`);
+    expect(pageMeta({ pathname: '/', image: 'https://bengreenberg.dev//attacker.example/a.png' }).image).toBe(`${WWW}//attacker.example/a.png`);
   });
 });
 

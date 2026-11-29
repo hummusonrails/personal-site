@@ -35,8 +35,13 @@ function resolveConfigured(value: string): string {
     return value;
   }
   if (url.hostname !== SITE_HOST && url.hostname !== BARE_HOST) return value;
-  // Keep only the path, query and fragment so a stray scheme, port or credential never reaches the output.
-  return new URL(`${url.pathname}${url.search}${url.hash}`, SITE_ORIGIN).toString();
+  // Start from the production origin and copy only the path, query and fragment, so a stray
+  // scheme, port or credential never reaches the output and a path like //host stays on this host.
+  const out = new URL(SITE_ORIGIN);
+  out.pathname = url.pathname;
+  out.search = url.search;
+  out.hash = url.hash;
+  return out.toString();
 }
 
 /** Canonical for a page: an external syndication original wins unchanged. */
