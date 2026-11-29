@@ -62,9 +62,18 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     events.push(kind+':resolved');
     return new Response(kind === 'youtube' ? xml : kind === 'newsletter' ? rss : '{}', { status: mode === '500' ? 500 : kind === 'shorts' ? 303 : 200 });
   });
+  // The homepage shell renders without waiting on either feed; each feed renders in its own server island.
+  const shell = await app.fetch(new Request('http://localhost/'));
+  const shellBody = await shell.text();
+  expect(shell.status).toBe(200); expect(events).toEqual([]);
+  const islands = ['SubstackFeed','YouTubeFeed'].map(name => [...shellBody.matchAll(/\/_server-islands\/[^"'\s<]+/g)].map(m => m[0].replaceAll('&amp;','&')).find(p => p.startsWith(`/_server-islands/${name}?`)));
+  expect(islands.every(Boolean), 'both island paths in the shell').toBe(true);
   let settled = false;
-  const result = app.fetch(new Request('http://localhost/')).then(async response => {
-    const body = await response.text(); settled = true; return {response,body};
+  const result = Promise.all(islands.map(async path => {
+    const response = await app.fetch(new Request('http://localhost'+path)); return {response, body: await response.text()};
+  })).then(parts => {
+    settled = true;
+    return {response: parts.find(p => p.response.status !== 200)?.response ?? parts[0].response, body: shellBody + parts.map(p => p.body).join('')};
   });
   activeResult = result;
   const until = performance.now()+3000;
