@@ -35,9 +35,8 @@ function resolveConfigured(value: string): string {
     return value;
   }
   if (url.hostname !== SITE_HOST && url.hostname !== BARE_HOST) return value;
-  url.protocol = 'https:';
-  url.host = SITE_HOST;
-  return url.toString();
+  // Keep only the path, query and fragment so a stray scheme, port or credential never reaches the output.
+  return new URL(`${url.pathname}${url.search}${url.hash}`, SITE_ORIGIN).toString();
 }
 
 /** Canonical for a page: an external syndication original wins unchanged. */

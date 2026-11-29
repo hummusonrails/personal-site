@@ -23,6 +23,8 @@ describe('page canonical and social URLs', () => {
     ['syndicated original stays canonical', { pathname: '/blog/a/', canonicalUrl: 'https://dev.to/bengreenberg/a-1abc' }, 'https://dev.to/bengreenberg/a-1abc', `${WWW}/blog/a/`],
     ['bare-host override moves to www', { pathname: '/x/', canonicalUrl: 'http://bengreenberg.dev/blog/a/' }, `${WWW}/blog/a/`, `${WWW}/x/`],
     ['protocol-relative own host moves to www', { pathname: '/x/', canonicalUrl: '//bengreenberg.dev/blog/a/' }, `${WWW}/blog/a/`, `${WWW}/x/`],
+    ['own-host override drops a nondefault port', { pathname: '/x/', canonicalUrl: 'http://bengreenberg.dev:8080/blog/a/?q=1#top' }, `${WWW}/blog/a/?q=1#top`, `${WWW}/x/`],
+    ['www override drops port and credentials', { pathname: '/x/', canonicalUrl: 'https://u:p@www.bengreenberg.dev:8443/blog/a/' }, `${WWW}/blog/a/`, `${WWW}/x/`],
     ['protocol-relative foreign host is verbatim', { pathname: '/x/', canonicalUrl: '//dev.to/a' }, '//dev.to/a', `${WWW}/x/`],
   ])('%s', (_name, input, canonical, url) => {
     const meta = pageMeta(input);
@@ -33,6 +35,7 @@ describe('page canonical and social URLs', () => {
   it('resolves local images on www and leaves foreign images alone', () => {
     expect(pageMeta({ pathname: '/' }).image).toBe(`${WWW}/static/images/twitter-card.png`);
     expect(pageMeta({ pathname: '/', image: 'https://res.cloudinary.com/a.png' }).image).toBe('https://res.cloudinary.com/a.png');
+    expect(pageMeta({ pathname: '/', image: 'http://bengreenberg.dev:8080/static/images/a.png' }).image).toBe(`${WWW}/static/images/a.png`);
   });
 });
 
@@ -40,7 +43,8 @@ describe('page canonical and social URLs', () => {
 describe('RSS feed', () => {
   it('links to www and keeps exactly one bare-host permalink guid per item', async () => {
     const xml = await (await GET({ site: new URL(WWW) })).text();
-    expect(xml.match(/<channel>.*?<link>([^<]*)<\/link>/s)?.[1]).toBe(`${WWW}/`);
+    const header = xml.match(/<channel>(.*?)(?:<item>|<\/channel>)/s)?.[1] ?? '';
+    expect([...header.matchAll(/<link>([^<]*)<\/link>/g)].map((m) => m[1])).toEqual([`${WWW}/`]);
     const items = [...xml.matchAll(/<item>(.*?)<\/item>/gs)].map((m) => m[1]);
     expect(items.map((i) => [i.match(/<link>([^<]*)/)?.[1], i.match(/<guid[^>]*>[^<]*<\/guid>/g)])).toEqual([
       [`${WWW}/blog/hello-world/`, ['<guid isPermaLink="true">https://bengreenberg.dev/blog/hello-world/</guid>']],
