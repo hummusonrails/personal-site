@@ -12,7 +12,8 @@
 // Key values are never printed, and build diagnostics are redacted before
 // they reach the terminal. The server bundles embed the key, so on exit, on
 // failure and on SIGINT, SIGTERM or SIGHUP the harness stops every child
-// process group, waits for each to exit, then deletes the whole build root.
+// process group, waits until no process in any group is left, then deletes
+// the whole build root.
 // SIGKILL cannot be caught; after one, delete $TMPDIR/skew-* by hand.
 import { spawn, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -30,8 +31,11 @@ const secrets = [];
 // Every child process, tracked from the moment it is spawned, mapped to a
 // promise that settles when it exits.
 const children = new Map();
+// Process group ids still holding at least one process.
+const groups = new Set();
 // Set once a signal handler has started cleanup.
 let stopping = false;
+let cleaning;
 const NODE_MODULES_CACHES = new Set(['.astro', '.vite', '.vite-temp', '.vitest-cache', '.cache']);
 const CHANNEL_HREF = 'href="https://www.youtube.com/@HummusOnRails"';
 const SUBSCRIBE_HREF = 'href="https://codeplusconduct.substack.com/subscribe"';
@@ -100,12 +104,14 @@ function removeBuildRoot() {
 }
 
 // Each child runs in its own process group, so esbuild and any other
-// grandchildren are stopped with it.
+// descendants are stopped with it. The group id stays in `groups` after the
+// leader exits, until no process in the group is left.
 // Refuses once shutdown has begun, so no child can start after cleanup has
 // taken its list. A child that fails to spawn settles with status null.
 function launch(args, opts) {
   if (stopping) throw new Error('shutting down');
   const child = spawn(process.execPath, args, { ...opts, detached: true });
+  if (child.pid) groups.add(child.pid);
   const exited = new Promise((resolve) => {
     child.once('exit', (code) => resolve(code));
     child.once('error', () => resolve(null));
@@ -114,23 +120,48 @@ function launch(args, opts) {
   return child;
 }
 
-function signalGroup(child, sig) {
-  try { process.kill(-child.pid, sig); } catch { /* group already gone */ }
+function signalGroup(pgid, sig) {
+  try { process.kill(-pgid, sig); } catch { /* group already gone */ }
 }
 
-// Stops every child and resolves only once each has exited, so nothing can
-// write into the build root after it is removed.
+// True while any process, leader or descendant, remains in the group.
+function groupAlive(pgid) {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch (e) {
+    return e.code !== 'ESRCH';
+  }
+}
+
+// Stops every child process group and resolves only once each leader has
+// exited and each group is empty, so nothing can write into the build root
+// after it is removed. Groups still alive after 5s get SIGKILL; if any member
+// outlives that by another 5s, cleanup throws and leaves the root in place.
 async function stopChildren() {
-  const pending = [...children];
-  for (const [child] of pending) signalGroup(child, 'SIGTERM');
-  const timer = setTimeout(() => { for (const [child] of pending) signalGroup(child, 'SIGKILL'); }, 5000);
-  await Promise.all(pending.map(([, exited]) => exited));
-  clearTimeout(timer);
+  const leaders = [...children.values()];
+  const pgids = [...groups];
+  for (const pgid of pgids) signalGroup(pgid, 'SIGTERM');
+  const started = Date.now();
+  let killed = false;
+  await Promise.all(leaders);
+  for (;;) {
+    for (const pgid of pgids) if (!groupAlive(pgid)) groups.delete(pgid);
+    if (!pgids.some((pgid) => groups.has(pgid))) return;
+    const elapsed = Date.now() - started;
+    if (!killed && elapsed >= 5000) {
+      killed = true;
+      for (const pgid of pgids) if (groups.has(pgid)) signalGroup(pgid, 'SIGKILL');
+    }
+    if (elapsed >= 10000) throw new Error('child process group outlived SIGKILL; build root left in place');
+    await new Promise((r) => setTimeout(r, 50));
+  }
 }
 
-async function cleanup() {
-  await stopChildren();
-  removeBuildRoot();
+// One cleanup per run, shared by the signal handler and main's finally.
+function cleanup() {
+  cleaning ??= stopChildren().then(removeBuildRoot);
+  return cleaning;
 }
 
 // The repository's tracked and unignored files, so .env files, build output
@@ -274,10 +305,10 @@ function checkoutOutputState() {
   }));
 }
 
-// Asset URLs in a shell, with every `dpl` query value in any position.
-function dplValues(html) {
+// The `dpl` query values of each asset URL in a shell, in any position.
+function assetDpl(html) {
   const urls = [...html.matchAll(/["'(\s](\/_astro\/[^"'\s>)]+)/g)].map((m) => m[1].replaceAll('&amp;', '&'));
-  return { assets: urls.length, values: urls.flatMap((u) => new URL(u, 'http://localhost').searchParams.getAll('dpl')) };
+  return urls.map((u) => new URL(u, 'http://localhost').searchParams.getAll('dpl'));
 }
 
 async function main() {
@@ -286,7 +317,11 @@ async function main() {
     process.on(sig, async () => {
       if (stopping) return;
       stopping = true;
-      await cleanup();
+      try {
+        await cleanup();
+      } catch (e) {
+        process.stderr.write(`${redact(String(e?.message ?? e))}\n`);
+      }
       process.exit(128 + os.constants.signals[sig]);
     });
   }
@@ -384,19 +419,19 @@ async function main() {
         replays[which] = await get(b[name].port, call.url, call.headers);
       }
       assertContent(`${name} replay`, replays.yt, replays.sub);
-      const dpl = dplValues(b[name].shell);
+      const perAsset = assetDpl(b[name].shell);
+      const taggedOnce = perAsset.filter((v) => v.length === 1 && v[0] === SYNTHETIC_ID).length;
+      const untagged = perAsset.filter((v) => v.length === 0).length;
       log('deployment-id', {
         build: name,
         islandFetchHeaders: calls.map((c) => Object.fromEntries(Object.entries(c.headers).map(([k, v]) => [k, shown(v)]))),
         replay: { youtube: summary(replays.yt), substack: summary(replays.sub) },
-        assetUrls: dpl.assets, assetUrlsWithDpl: dpl.values.length, dplValues: [...new Set(dpl.values.map(shown))],
+        assetUrls: perAsset.length, assetsWithOneSyntheticDpl: taggedOnce, assetsWithoutDpl: untagged,
+        otherAssets: perAsset.length - taggedOnce - untagged,
       });
-      assert(dpl.assets > 0, `${name} shell references /_astro assets`);
-      if (!expectId) assert(dpl.values.length === 0, `${name} assets carry no dpl`);
-      else {
-        assert(dpl.values.length > 0, `${name} assets carry dpl`);
-        assert(dpl.values.every((v) => v === SYNTHETIC_ID), `${name} dpl matches the synthetic ID`);
-      }
+      assert(perAsset.length > 0, `${name} shell references /_astro assets`);
+      if (expectId) assert(taggedOnce === perAsset.length, `${name} every asset carries exactly one dpl equal to the synthetic ID`);
+      else assert(untagged === perAsset.length, `${name} no asset carries dpl`);
     }
     assert.deepEqual(checkoutOutputState(), checkoutBefore, 'checkout .vercel, dist and .astro untouched');
     log('checkout', { outputDirsUntouched: true });
