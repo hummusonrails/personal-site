@@ -136,24 +136,26 @@ function groupAlive(pgid) {
 
 // Stops every child process group and resolves only once each leader has
 // exited and each group is empty, so nothing can write into the build root
-// after it is removed. Groups still alive after 5s get SIGKILL; if any member
-// outlives that by another 5s, cleanup throws and leaves the root in place.
+// after it is removed. Escalation runs on a clock while leaders are still
+// pending: groups still alive after 5s get SIGKILL, and if any leader or
+// group member outlives that by another 5s, cleanup throws and leaves the
+// root in place.
 async function stopChildren() {
-  const leaders = [...children.values()];
   const pgids = [...groups];
+  let pending = children.size;
+  for (const exited of children.values()) exited.then(() => { pending -= 1; });
   for (const pgid of pgids) signalGroup(pgid, 'SIGTERM');
   const started = Date.now();
   let killed = false;
-  await Promise.all(leaders);
   for (;;) {
     for (const pgid of pgids) if (!groupAlive(pgid)) groups.delete(pgid);
-    if (!pgids.some((pgid) => groups.has(pgid))) return;
+    if (pending === 0 && !pgids.some((pgid) => groups.has(pgid))) return;
     const elapsed = Date.now() - started;
     if (!killed && elapsed >= 5000) {
       killed = true;
       for (const pgid of pgids) if (groups.has(pgid)) signalGroup(pgid, 'SIGKILL');
     }
-    if (elapsed >= 10000) throw new Error('child process group outlived SIGKILL; build root left in place');
+    if (elapsed >= 10000) throw new Error('child process outlived SIGKILL; build root left in place');
     await new Promise((r) => setTimeout(r, 50));
   }
 }
