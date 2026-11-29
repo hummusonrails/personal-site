@@ -29,7 +29,10 @@ Cases cover success, either feed held until timeout with the other succeeding,
 both timing out, separate HTTP 500/network abort for either feed, and YouTube
 availability/classification timeouts across three entries. RSS deadlines are
 10,000 ms each; each secondary YouTube phase requests 8,000 ms per entry.
-Every request must carry its own deadline signal. The island content, fallback
-hrefs and the shell's shared navigation are checked. Real browser destination
+Every request must carry its own deadline signal. When one feed is held, the
+healthy island's rendered response must complete before the held one does and
+before the deadline. Each feed's content and subscribe link are checked in its
+own island response, the subscribe links are checked separately in the shell
+fallbacks, and the shell's shared navigation is checked. Real browser destination
 following, themes, keyboard and iframe behavior belong to the companion browser
 suite. Live playback and deployment are separate gates.

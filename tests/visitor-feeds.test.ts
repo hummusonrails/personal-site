@@ -4,7 +4,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// Exercise the compiled real Astro application. Build this baseline before running.
+// Exercise the compiled real Astro application. Build this checkout before running.
 // No module mocks: only outbound fetch and the native deadline factory are replaced.
 // AbortSignal.timeout uses native internal timers, not Vitest's clock; this explicit
 // test-only adapter records the real requested duration and uses the controlled clock.
@@ -69,11 +69,14 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   const islands = ['SubstackFeed','YouTubeFeed'].map(name => [...shellBody.matchAll(/\/_server-islands\/[^"'\s<]+/g)].map(m => m[0].replaceAll('&amp;','&')).find(p => p.startsWith(`/_server-islands/${name}?`)));
   expect(islands.every(Boolean), 'both island paths in the shell').toBe(true);
   let settled = false;
-  const result = Promise.all(islands.map(async path => {
-    const response = await app.fetch(new Request('http://localhost'+path)); return {response, body: await response.text()};
-  })).then(parts => {
+  const done = {SubstackFeed: false, YouTubeFeed: false};
+  const result = Promise.all(islands.map(async (path, i) => {
+    const response = await app.fetch(new Request('http://localhost'+path)); const body = await response.text();
+    done[i === 0 ? 'SubstackFeed' : 'YouTubeFeed'] = true;
+    return {response, body};
+  })).then(([newsletter, youtube]) => {
     settled = true;
-    return {response: parts.find(p => p.response.status !== 200)?.response ?? parts[0].response, body: shellBody + parts.map(p => p.body).join('')};
+    return {newsletter, youtube, body: shellBody + newsletter.body + youtube.body};
   });
   activeResult = result;
   const until = performance.now()+3000;
@@ -88,8 +91,18 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   }
   expect(events).toContain('youtube:start'); expect(events).toContain('newsletter:start');
   if (ym === 'timeout' || sm === 'timeout' || ym.endsWith('-timeout')) {
-    const fast = ym === 'timeout' ? 'newsletter' : 'youtube';
-    if (!(ym === 'timeout' && sm === 'timeout')) expect(events).toContain(fast+':resolved');
+    const fast = ym === 'timeout' || ym.endsWith('-timeout') ? 'newsletter' : 'youtube';
+    if (!(ym === 'timeout' && sm === 'timeout')) {
+      expect(events).toContain(fast+':resolved');
+      if (ym.endsWith('-timeout')) expect(events).toContain('youtube:resolved');
+      // The healthy island's rendered response completes while its peer is still held before the deadline.
+      const healthy = fast === 'newsletter' ? 'SubstackFeed' : 'YouTubeFeed';
+      const held = healthy === 'SubstackFeed' ? 'YouTubeFeed' : 'SubstackFeed';
+      const untilHealthy = performance.now()+3000;
+      while (!done[healthy] && performance.now()<untilHealthy) { await vi.advanceTimersByTimeAsync(0); await setImmediate(); }
+      expect(done[healthy], `${healthy} response completes while ${held} is held`).toBe(true);
+      expect(done[held], `${held} still held`).toBe(false);
+    } else expect(done).toEqual({SubstackFeed: false, YouTubeFeed: false});
     expect(settled).toBe(false);
     const deadline = ym.endsWith('-timeout') ? 8000 : 10000;
     await vi.advanceTimersByTimeAsync(deadline-1); expect(settled).toBe(false); expect(stalled).toEqual([]);
@@ -97,7 +110,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
     const expected = ym.endsWith('-timeout') ? [1,2,3].map(i=>({kind:ym.split('-')[0],id:'fixture'+i,reason:'TimeoutError'})) : [...(ym==='timeout' ? [{kind:'youtube',id:'youtube',reason:'TimeoutError'}] : []), ...(sm==='timeout' ? [{kind:'newsletter',id:'newsletter',reason:'TimeoutError'}] : [])];
     expect(stalled).toEqual(expect.arrayContaining(expected)); expect(stalled).toHaveLength(expected.length);
   }
-  const {response,body} = await result;
+  const {newsletter,youtube,body} = await result;
   // Assertions live outside fetch so application fallback catches cannot swallow them.
   for (const r of started) {
     expect(r.ms, `${r.kind}/${r.id} deadline`).toBe(r.kind==='youtube' || r.kind==='newsletter' ? 10000 : 8000);
@@ -107,12 +120,16 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   if (ym === 'timeout' && sm === 'ok') expect(events.indexOf('newsletter:resolved')).toBeLessThan(events.indexOf('youtube:timeout'));
   if (sm === 'timeout' && ym === 'ok') expect(events.indexOf('youtube:resolved')).toBeLessThan(events.indexOf('newsletter:timeout'));
   expect(deadlines.every(ms => ms === 10000 || ms === 8000)).toBe(true);
-  expect(response.status).toBe(200); expect(unexpected).toEqual([]);
+  expect(newsletter.response.status).toBe(200); expect(youtube.response.status).toBe(200); expect(unexpected).toEqual([]);
   expect(deadlines.filter(ms=>ms===10000)).toHaveLength(2);
   if (ym === 'ok' || ym.endsWith('-timeout')) { expect(deadlines.filter(ms=>ms===8000)).toHaveLength(6); expect(events.filter(e=>e==='oembed:start')).toHaveLength(3); expect(events.filter(e=>e==='shorts:start')).toHaveLength(3); }
-  for (const i of [1,2,3]) expect(body.includes('Fixture video '+i)).toBe(ym==='ok' || ym.endsWith('-timeout'));
-  expect(body.includes('Fixture essay')).toBe(sm==='ok');
-  for (const href of [channel,subscribe]) expect(body).toContain(`href="${href}"`);
+  for (const i of [1,2,3]) expect(youtube.body.includes('Fixture video '+i)).toBe(ym==='ok' || ym.endsWith('-timeout'));
+  expect(newsletter.body.includes('Fixture essay')).toBe(sm==='ok');
+  expect(shellBody.includes('Fixture video') || shellBody.includes('Fixture essay')).toBe(false);
+  // Each CTA must be in the shell fallback and, separately, in the island response that replaces it.
+  for (const href of [channel,subscribe]) expect(shellBody).toContain(`href="${href}"`);
+  expect(youtube.body).toContain(`href="${channel}"`);
+  expect(newsletter.body).toContain(`href="${subscribe}"`);
   for (const href of ['/blog','/talks','/projects','/book','/about']) expect(body).toContain(`href="${href}"`);
   // Destination navigation is exercised by the browser suite, not fabricated here.
 });

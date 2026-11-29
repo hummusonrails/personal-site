@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import matter from 'gray-matter';
+import { execFileSync } from 'node:child_process';
 
 const base = process.env.BROWSER_BASE_URL ?? 'http://127.0.0.1:4356';
 const browser = await chromium.launch({ headless: true });
@@ -198,5 +199,7 @@ for (const width of [1280, 375]) for (const theme of ['light', 'dark']) await ru
     }
   } finally { await ctx.close(); }
 });
-await browser.close(); console.log(JSON.stringify({ baseline: '79874e4d4fce9a439767708c8ef945974e799fd9', results }, null, 2));
+const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const tested = { sha: git(['rev-parse', 'HEAD']), clean: git(['status', '--porcelain']) === '', comparisonBaseline: '79874e4d4fce9a439767708c8ef945974e799fd9' };
+await browser.close(); console.log(JSON.stringify({ tested, results }, null, 2));
 if (results.some(r => r.status === 'FAIL')) process.exitCode = 1;

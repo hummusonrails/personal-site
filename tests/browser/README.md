@@ -1,6 +1,8 @@
 # Visitor journey browser regression
 
-Scope: baseline `79874e4`, real Astro app with deterministic outbound feed responses.
+Scope: the checked-out commit, real Astro app with deterministic outbound feed responses.
+The runner prints `tested.sha` and `tested.clean` for the run and names production
+`79874e4` separately as `comparisonBaseline`.
 No `src/` fixture flags, no live external browser navigation, and no mail client launch.
 External documents, including the player iframe, are controlled dependency fixtures.
 Iframe boundary traversal and hit tests are not evidence of real YouTube playback.
