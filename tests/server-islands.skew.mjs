@@ -3,14 +3,17 @@
 //   node tests/server-islands.skew.mjs
 //
 // Copies the repository's source files into a private (0700) build root in
-// the system temp directory, with node_modules linked in, and builds the site
-// there several times with disposable keys from `astro create-key`. The
-// checkout's own .vercel, dist and .astro are never read or written. Every
+// the system temp directory, with each installed package linked in but the
+// Astro and Vite caches kept private, and builds the site there several times
+// with disposable keys from `astro create-key`. The checkout's own .vercel,
+// dist, .astro and node_modules caches are never read or written. Every
 // build is snapshotted inside the build root, served on loopback with fixture
 // feeds, and each build's island requests are replayed against the others.
 // Key values are never printed, and build diagnostics are redacted before
-// they reach the terminal. The server bundles embed the key, so the whole
-// build root is deleted on exit, on failure and on SIGINT, SIGTERM or SIGHUP.
+// they reach the terminal. The server bundles embed the key, so on exit, on
+// failure and on SIGINT, SIGTERM or SIGHUP the harness stops every child
+// process group, waits for each to exit, then deletes the whole build root.
+// SIGKILL cannot be caught; after one, delete $TMPDIR/skew-* by hand.
 import { spawn, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -24,8 +27,12 @@ const repo = process.cwd();
 let buildRoot;
 let ASTRO_BIN;
 const secrets = [];
-// Every child process, tracked from the moment it is spawned.
-const children = new Set();
+// Every child process, tracked from the moment it is spawned, mapped to a
+// promise that settles when it exits.
+const children = new Map();
+// Set once a signal handler has started cleanup.
+let stopping = false;
+const NODE_MODULES_CACHES = new Set(['.astro', '.vite', '.vite-temp', '.vitest-cache', '.cache']);
 const CHANNEL_HREF = 'href="https://www.youtube.com/@HummusOnRails"';
 const SUBSCRIBE_HREF = 'href="https://codeplusconduct.substack.com/subscribe"';
 const SUCCESS = 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400';
@@ -61,7 +68,12 @@ if (process.argv[2] === 'serve') {
   });
   server.listen(0, '127.0.0.1', () => console.log(JSON.stringify({ port: server.address().port })));
 } else {
-  await main();
+  try {
+    await main();
+  } catch (e) {
+    // After a signal, the handler finishes cleanup and sets the exit code.
+    if (!stopping) throw e;
+  }
 }
 
 function redact(text) {
@@ -72,6 +84,33 @@ function redact(text) {
 
 function removeBuildRoot() {
   if (buildRoot) fs.rmSync(buildRoot, { recursive: true, force: true });
+}
+
+// Each child runs in its own process group, so esbuild and any other
+// grandchildren are stopped with it.
+function track(child) {
+  children.set(child, new Promise((resolve) => child.once('exit', resolve)));
+  child.once('exit', () => children.delete(child));
+  return child;
+}
+
+function signalGroup(child, sig) {
+  try { process.kill(-child.pid, sig); } catch { /* group already gone */ }
+}
+
+// Stops every child and resolves only once each has exited, so nothing can
+// write into the build root after it is removed.
+async function stopChildren() {
+  const pending = [...children];
+  for (const [child] of pending) signalGroup(child, 'SIGTERM');
+  const timer = setTimeout(() => { for (const [child] of pending) signalGroup(child, 'SIGKILL'); }, 5000);
+  await Promise.all(pending.map(([, exited]) => exited));
+  clearTimeout(timer);
+}
+
+async function cleanup() {
+  await stopChildren();
+  removeBuildRoot();
 }
 
 // The repository's tracked and unignored files, so .env files, build output
@@ -89,7 +128,13 @@ function makeBuildRoot() {
     fs.mkdirSync(path.dirname(path.join(buildRoot, f)), { recursive: true });
     fs.cpSync(src, path.join(buildRoot, f), { verbatimSymlinks: true });
   }
-  fs.symlinkSync(fs.realpathSync(path.join(repo, 'node_modules')), path.join(buildRoot, 'node_modules'));
+  // A real node_modules whose entries link to the installed packages, so
+  // Astro's and Vite's caches are written inside the build root.
+  const modules = fs.realpathSync(path.join(repo, 'node_modules'));
+  fs.mkdirSync(path.join(buildRoot, 'node_modules'));
+  for (const entry of fs.readdirSync(modules)) {
+    if (!NODE_MODULES_CACHES.has(entry)) fs.symlinkSync(path.join(modules, entry), path.join(buildRoot, 'node_modules', entry));
+  }
   fs.mkdirSync(path.join(buildRoot, 'snapshots'), { mode: 0o700 });
   ASTRO_BIN = path.join(buildRoot, 'node_modules/astro/bin/astro.mjs');
 }
@@ -115,12 +160,11 @@ async function build(name, env) {
   const log = path.join(buildRoot, 'snapshots', `build-${name}.log`);
   const fd = fs.openSync(log, 'w', 0o600);
   const started = Date.now();
-  const child = spawn(process.execPath, [ASTRO_BIN, 'build'], { cwd: buildRoot, env: cleanEnv(env), stdio: ['ignore', fd, fd] });
-  children.add(child);
-  const status = await new Promise((resolve) => child.once('exit', (code) => resolve(code)));
-  children.delete(child);
+  const child = track(spawn(process.execPath, [ASTRO_BIN, 'build'], { cwd: buildRoot, env: cleanEnv(env), stdio: ['ignore', fd, fd], detached: true }));
+  const status = await children.get(child);
   fs.closeSync(fd);
   if (status !== 0) {
+    if (stopping) throw new Error(`build ${name} stopped`);
     process.stderr.write(`${redact(fs.readFileSync(log, 'utf8').split('\n').slice(-40).join('\n'))}\n`);
     throw new Error(`build ${name} failed`);
   }
@@ -130,8 +174,7 @@ async function build(name, env) {
 }
 
 function serve(out) {
-  const child = spawn(process.execPath, [new URL(import.meta.url).pathname, 'serve', out], { cwd: buildRoot, env: cleanEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
-  children.add(child);
+  const child = track(spawn(process.execPath, [new URL(import.meta.url).pathname, 'serve', out], { cwd: buildRoot, env: cleanEnv(), stdio: ['ignore', 'pipe', 'pipe'], detached: true }));
   child.stderr.on('data', (d) => process.stderr.write(redact(String(d))));
   return new Promise((resolve, reject) => {
     child.once('exit', (code) => reject(new Error(`server for ${out} exited ${code}`)));
@@ -209,10 +252,11 @@ function dplValues(html) {
 async function main() {
   assert(process.versions.node.startsWith('22.'), `Node 22 required, running ${process.version}`);
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
-    process.once(sig, () => {
-      for (const c of children) c.kill();
-      removeBuildRoot();
-      process.exit(130);
+    process.on(sig, async () => {
+      if (stopping) return;
+      stopping = true;
+      await cleanup();
+      process.exit(128 + os.constants.signals[sig]);
     });
   }
   const checkoutBefore = checkoutOutputState();
@@ -326,8 +370,7 @@ async function main() {
     console.log('checkout', JSON.stringify({ outputDirsUntouched: true }));
     console.log('PASS');
   } finally {
-    for (const c of children) c.kill();
-    removeBuildRoot();
+    await cleanup();
     console.log('cleanup', JSON.stringify({ buildRootRemoved: !fs.existsSync(buildRoot ?? '') }));
   }
 }
