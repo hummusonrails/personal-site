@@ -29,7 +29,7 @@
     "@tiptap/pm": "^3.32.0",
     "@tiptap/react": "^3.32.0",
     "@tiptap/starter-kit": "^3.32.0",
-    "astro": "^7.4.1",
+    "astro": "^7.4.14",
     "d3-geo": "^3.1.1",
     "dotenv": "^16.4.5",
     "fs-extra": "^11.3.0",
@@ -40,7 +40,7 @@
     "node-fetch": "^3.3.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "satori": "^0.19.2",
+    "satori": "^0.64.3",
     "sharp": "^0.35.5",
     "slugify": "^1.6.6",
     "tailwindcss": "^4.3.3",
@@ -55,7 +55,10 @@
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^7.1.6"
     },
-    "argparse": "^2.0.1"
+    "argparse": "^2.0.1",
+    "@mapbox/node-pre-gyp": {
+      "tar": "^8.0.2"
+    }
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.11",
