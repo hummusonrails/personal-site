@@ -67,6 +67,7 @@ export const GET: APIRoute = async ({ props }) => {
           flexDirection: 'column',
           backgroundColor: '#0a0a0a',
           padding: '60px',
+          boxSizing: 'border-box',
           fontFamily: 'Space Grotesk',
           position: 'relative',
           overflow: 'hidden',
