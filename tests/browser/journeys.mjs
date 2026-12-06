@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import matter from 'gray-matter';
 import { execFileSync } from 'node:child_process';
+import { substackPosts, youtubeVideos } from './feed-fixtures.mjs';
 
 const base = process.env.BROWSER_BASE_URL ?? 'http://127.0.0.1:4356';
 const browser = await chromium.launch({ headless: true });
@@ -62,11 +63,29 @@ async function checkBook(page, ctx) {
   assert.equal(popup.url(), 'https://pragprog.com/titles/bgvector/vector-search-with-javascript/');
   await popup.close();
 }
+// Each island must render every fixture record in feed order. Live feed content fails here.
+const feedCards = [
+  { card: '.yt-card', title: '.yt-card-title', records: youtubeVideos.map(v => ({ title: v.title, href: `https://www.youtube.com/watch?v=${v.id}`, date: new Date(v.published).toISOString() })) },
+  { card: '.cc-card', title: '.cc-card-title', records: substackPosts.map(p => ({ title: p.title, href: p.link, date: new Date(p.pubDate).toISOString() })) },
+];
+async function checkFeedCards(page) {
+  for (const { card, title, records } of feedCards) {
+    const cards = page.locator(card);
+    await cards.first().waitFor();
+    assert.equal(await cards.count(), records.length, `${card} count`);
+    for (const [i, record] of records.entries()) {
+      const item = cards.nth(i);
+      assert.equal(await item.getAttribute('href'), record.href, `${card} ${i} href`);
+      assert.equal((await item.locator(title).textContent()).trim(), record.title, `${card} ${i} title`);
+      assert.equal(await item.locator('time').getAttribute('datetime'), record.date, `${card} ${i} date`);
+      assert.ok((await item.locator('time').textContent()).trim(), `${card} ${i} date text`);
+    }
+  }
+}
 await run('reader journey: three dated articles and published book', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
   assert.equal(await page.locator('.desk-posts a').count(), 3);
-  assert.ok(await page.locator('.yt-card').textContent());
-  assert.ok(await page.locator('.cc-card').textContent());
+  await checkFeedCards(page);
   for (const article of posts) {
     const anchor = page.locator('.desk-posts a').filter({ hasText: article.title });
     assert.equal(await anchor.getAttribute('href'), article.href);

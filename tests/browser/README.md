@@ -21,8 +21,11 @@ npm run astro -- dev stop
 
 Astro 7 starts a daemon. `NODE_OPTIONS` is necessary to propagate the test-only
 preload into that daemon; plain `node --import ... astro dev` is insufficient.
-Check the dev logs for `UNMATCHED_SERVER_REQUEST`: any occurrence invalidates the
-run. The fixture interceptor rejects unknown server dependencies. Browser routes
+Check the dev logs (`npx astro dev logs`, before stopping) for
+`UNMATCHED_SERVER_REQUEST`: any occurrence invalidates the run.
+`feed-fixtures.mjs` holds the three YouTube videos and three Substack posts the
+preload serves. The reader journey checks every rendered card's title, link and
+date against those records, so a server started without the preload fails it. The fixture interceptor rejects unknown server dependencies. Browser routes
 serve controlled external documents and empty external assets, never live content.
 
 The runner reports every case independently, exits nonzero for any failure, and
