@@ -36,7 +36,9 @@ function depositText(o: Row, s: Settings) {
   return [`Hi ${first(o.name)},`, '',
     `Thanks for ordering a netilat yadayim cup (${ref(o.id)}). To start on it, please send the ${shekel(o.deposit)} deposit by ${depositBy}${links.length ? ':' : '.'}`,
     ...links.map(([method, url]) => (links.length > 1 ? `${method}: ${url}` : url)), '',
-    `The other ${shekel(o.price - o.deposit)} is due when you pick it up in ${config.city}.`, '',
+    s.pickup_address
+      ? `The other ${shekel(o.price - o.deposit)} is due at pickup, ${s.pickup_address[0].toLowerCase()}${s.pickup_address.slice(1)}. I’ll email you when it’s ready and we’ll set a time.`
+      : `The other ${shekel(o.price - o.deposit)} is due when you pick it up in ${config.city}.`, '',
     `Your order: ${orderUrl(o)}`, '', first(config.maker)].join('\n');
 }
 const depositMail = (o: Row, s: Settings) => `mailto:${o.email}?subject=${encodeURIComponent(`Your netilat yadayim cup, ${ref(o.id)}`)}&body=${encodeURIComponent(depositText(o, s))}`;
@@ -347,7 +349,7 @@ export function sharingPage({ meta, head }: { meta: Record<string, string>; head
 }
 
 export function settingsPage(s: Settings) {
-  return html`<p class="lede">The links buyers use to pay the deposit, and where they pick up. The pickup spot shows on the shop's home page, the order form, each buyer's order page and the message that their cup is ready. Write it the way you'd say it, like "In front of Holy Bagel, Modi'in".</p>
+  return html`<p class="lede">The links buyers use to pay the deposit, and where they pick up. The pickup spot goes in the deposit and cup-ready messages, and on a buyer's order page once the deposit is in. Write it the way you'd say it, like "In front of Holy Bagel, Modi'in".</p>
 <form method="post" action="${P}/settings" class="stack wide">
   ${config.deposit_methods.map((m) => html`<label>${m} payment link<input type="url" name="pay_link_${m.toLowerCase()}" value="${s.pay_links[m] || ''}" placeholder="https://"></label>`)}
   <label>Pickup spot<input name="pickup_address" value="${s.pickup_address}" maxlength="200"></label>

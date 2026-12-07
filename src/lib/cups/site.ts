@@ -205,10 +205,7 @@ const CARDS = [
     alt: 'The back of a cup with a pasuk in white letters' },
 ];
 
-/** Where to pick up, from Settings, and that the time is set by email. */
-const pickupLine = (pickup: string) => (pickup ? `${pickup}. I’ll email you to set a time.` : 'The address comes with your order confirmation.');
-
-export function home(media: Row[], pickup = '') {
+export function home(media: Row[]) {
   return layout(HOME_TITLE, html`
 <section class="hero">
   <div class="falls" aria-hidden="true"></div>
@@ -245,8 +242,7 @@ export function home(media: Row[], pickup = '') {
     </div>
   </div>
   <div class="promo-side">
-    <h2>${pickup ? 'Pickup' : `Pick up in ${config.city}`}</h2>
-    <p>${pickupLine(pickup)}</p>
+    <h2>Pick up in ${config.city}</h2>
   </div>
 </section>
 
@@ -277,7 +273,7 @@ const checked = (a: unknown, b: unknown) => (a === b ? 'checked' : '');
 const CUP_RENDERS: Record<string, string> = { galaxy: '/share/card-black.jpg', white: '/share/card-white.jpg', gold: '/share/card-gold.jpg' };
 const err = (errors: Errors, k: string) => (errors[k] ? html`<p class="error" id="${k}-error">${errors[k]}</p>` : '');
 
-export function orderForm(values: Values = {}, errors: Errors = {}, pickup = '') {
+export function orderForm(values: Values = {}, errors: Errors = {}) {
   const option = values.option === 'custom' ? 'custom' : 'standard';
   const v: Values = { pasuk_id: config.pesukim[0].id, ...values };
   v.color ||= option === 'custom' ? 'white' : 'galaxy';
@@ -348,8 +344,8 @@ export function orderForm(values: Values = {}, errors: Errors = {}, pickup = '')
     </fieldset>
     <div>
       <fieldset>
-        <legend>${pickup ? 'Pickup' : `Pick up in ${config.city}`}</legend>
-        <p class="hint">${pickupLine(pickup)}</p>
+        <legend>Pick up in ${config.city}</legend>
+        <p class="hint">I’ll email you where to pick it up, and we’ll set a time.</p>
         <label class="field">Anything else? (optional)<textarea name="notes" rows="2" maxlength="600">${v.notes || ''}</textarea></label>
       </fieldset>
       <div class="total">
@@ -401,7 +397,7 @@ export function orderStatus(o: Row, pickupAddress: string) {
     <dt>Cup</dt><dd>${shekel(o.price)}, ${config.options[o.option as 'standard' | 'custom'].name.toLowerCase()}</dd>
     <dt>Pasuk</dt><dd>${o.pasuk_source || 'Your own pasuk'}</dd>
     <dt>Letter color</dt><dd>${color.name}</dd>
-    <dt>Pickup</dt><dd>${pickupAddress || config.city}</dd>
+    <dt>Pickup</dt><dd>${at >= 0 && pickupAddress ? pickupAddress : config.city}</dd>
   </dl>
   <p class="hint">Save this link to check on your cup.</p>
 </article>`);
