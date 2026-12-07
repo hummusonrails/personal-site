@@ -14,3 +14,9 @@
   window.nsTrack = send;
   send("pageview");
 })();
+
+// Looping clips hold still, with play controls, for visitors who ask for reduced motion.
+(() => {
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const v of document.querySelectorAll("video[autoplay]")) { v.pause(); v.removeAttribute("autoplay"); v.controls = true; }
+})();

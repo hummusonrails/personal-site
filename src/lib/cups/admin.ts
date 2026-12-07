@@ -277,7 +277,7 @@ ${links.map((l) => html`<tr><td>${l.label}</td><td><code>${SHOP_URL}/go/${l.slug
 }
 
 export function photosPage(items: Row[]) {
-  return html`<p class="lede">Photos and videos for the shop. The first one leads the home page; the rest go in the Photos section. Photos are resized to 2400 px in your browser before they upload. Videos keep their format, up to 300 MB, and get a poster frame from their first second.</p>
+  return html`<p class="lede">Photos and videos for the shop. They go in the Photos section on the home page, after the five photos and the washing clip that come with the site. Photos are resized to 2400 px in your browser before they upload. Videos keep their format, up to 300 MB, and get a poster frame from their first second.</p>
 <form class="inline-form" data-media-upload>
   <label>Files<input type="file" name="files" accept="image/*,video/*,.heic,.mov" multiple required></label>
   <label>Caption (optional)<input name="caption" maxlength="200" placeholder="Washing before hamotzi"></label>

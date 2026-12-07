@@ -89,6 +89,29 @@ ${order ? raw(`<script src="${asset('/order.js')}" defer></script>`) : ''}
 </html>`.s;
 }
 
+/** Photos and the washing clip kept with the site's files; they open the Photos section, ahead of uploads from the admin. */
+const SHOP_PHOTOS = [
+  { file: 'white-front', alt: 'Black cup with white raised letters reading נקי כפים ובר לבב' },
+  { file: 'black-pasuk', alt: 'Black cup with black raised letters reading שאו ידכם קדש, with a family name under it' },
+  { file: 'white-top', alt: 'A white-lettered cup from above, its domed top inside the rim' },
+  { file: 'black-front', alt: 'Black cup with black raised letters reading על נטילת ידיים' },
+  { file: 'black-top', alt: 'A black-lettered cup from above on a wooden table' },
+];
+const SHOP_CLIP = { file: 'pour', alt: 'Water pouring from the cup over a hand at the sink, in slow motion', date: '2026-12-07' };
+
+function shopFigures() {
+  const photo = (p: (typeof SHOP_PHOTOS)[number], lead: boolean) => html`<figure class="photo">
+    <img src="${asset(`/photos/${p.file}.jpg`)}" alt="${p.alt}" width="1440" height="1800" loading="${lead ? 'eager' : 'lazy'}">
+  </figure>`;
+  return [
+    photo(SHOP_PHOTOS[0], true),
+    html`<figure class="photo">
+      <video src="${asset(`/photos/${SHOP_CLIP.file}.mp4`)}" poster="${asset(`/photos/${SHOP_CLIP.file}.jpg`)}" aria-label="${SHOP_CLIP.alt}" width="720" height="900" autoplay muted loop playsinline preload="metadata"></video>
+    </figure>`,
+    ...SHOP_PHOTOS.slice(1).map((p) => photo(p, false)),
+  ];
+}
+
 function mediaFigure(m: Row, lead = false) {
   return html`<figure class="photo">
     ${m.kind === 'video'
@@ -115,15 +138,26 @@ export const PRODUCT_IMAGES = ['cup-1x1', 'cup-4x3', 'cup-16x9', 'cup-black-1x1'
 
 /** schema.org data for the home page: the site's name, and the cup as a Product with one Offer at its base price. */
 function homeLd(media: Row[]) {
-  const photos = media.filter((m) => m.kind === 'photo').map((m) => abs(mediaUrl(m.file)));
-  const videos = media.filter((m) => m.kind === 'video').map((m) => ({
+  const photos = [
+    ...SHOP_PHOTOS.map((p) => abs(`${SHOP}/photos/${p.file}.jpg`)),
+    ...media.filter((m) => m.kind === 'photo').map((m) => abs(mediaUrl(m.file))),
+  ];
+  const clip = {
+    '@type': 'VideoObject',
+    name: 'Washing with the cup',
+    description: SHOP_CLIP.alt,
+    thumbnailUrl: abs(`${SHOP}/photos/${SHOP_CLIP.file}.jpg`),
+    contentUrl: abs(`${SHOP}/photos/${SHOP_CLIP.file}.mp4`),
+    uploadDate: SHOP_CLIP.date,
+  };
+  const videos = [clip, ...media.filter((m) => m.kind === 'video').map((m) => ({
     '@type': 'VideoObject',
     name: m.caption || 'Netilat yadayim cup',
     description: m.caption || HOME_DESCRIPTION,
     ...(m.poster ? { thumbnailUrl: abs(mediaUrl(m.poster)) } : {}),
     contentUrl: abs(mediaUrl(m.file)),
     uploadDate: m.created_at,
-  }));
+  }))];
   const seller = { '@type': 'Person', name: config.maker, url: SITE_METADATA.siteUrl };
   return [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: abs(SHOP) },
@@ -195,7 +229,7 @@ export function home(media: Row[]) {
   </a></li>`)}</ul>
 </section>
 
-${media.length ? html`<section class="band album" id="photos">${media.map((m, i) => mediaFigure(m, i === 0))}</section>` : ''}
+<section class="band album" id="photos">${shopFigures()}${media.map((m) => mediaFigure(m))}</section>
 
 <section class="band promos" id="pickup">
   <div class="promo-wide">

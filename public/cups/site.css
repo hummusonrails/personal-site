@@ -121,8 +121,8 @@ img { max-width: 100%; }
 .verse:hover .pick, .verse:focus-visible .pick { background-size: 100% 100%; color: var(--paper); }
 .more { text-align: center; margin-top: clamp(32px, 4vw, 52px); }
 
-.album { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: clamp(14px, 2vw, 28px); }
-.photo img, .photo video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--mist); }
+.album { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+.photo img, .photo video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--mist); }
 .photo figcaption { margin-top: 10px; font-size: 15px; color: var(--soft); }
 .care-notes { text-align: center; color: var(--soft); font-size: 15px; }
 .care-notes p + p { margin-top: 2px; }
@@ -200,6 +200,7 @@ input[type="radio"] { accent-color: var(--ink); width: 16px; height: 16px; margi
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .verses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .album { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Below this the banner would be too narrow for its words beside the cups: the pickup panel goes under it. */
 @media (max-width: 1000px) {
