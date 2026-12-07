@@ -4,8 +4,7 @@
   "return_policy": "Each cup is handmade to your order, so there are no returns or refunds.",
   "deposit_percent": 50,
   "deposit_methods": [
-    "Bit",
-    "PayBox"
+    "Bit"
   ],
   "options": {
     "standard": {
@@ -70,7 +69,6 @@
   ],
   "balance_methods": [
     "Bit",
-    "PayBox",
     "Cash"
   ],
   "custom_line_max": 24,

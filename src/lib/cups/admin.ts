@@ -30,17 +30,17 @@ const depositBy = new Intl.ListFormat('en-US', { type: 'disjunction', style: 'sh
 const payLinks = (s: Settings) => Object.entries(s.pay_links).filter(([, url]) => url);
 const orderUrl = (o: Row) => `${SHOP_URL}/order/${o.token}`;
 
-/** The message asking for the deposit, with the Bit and PayBox links from Settings. */
+/** The message asking for the deposit, with the Bit link from Settings. */
 function depositText(o: Row, s: Settings) {
   const links = payLinks(s);
   return [`Hi ${first(o.name)},`, '',
     `Thanks for ordering a netilat yadayim cup (${ref(o.id)}). To start on it, please send the ${shekel(o.deposit)} deposit by ${depositBy}${links.length ? ':' : '.'}`,
-    ...links.map(([method, url]) => `${method}: ${url}`), '',
+    ...links.map(([method, url]) => (links.length > 1 ? `${method}: ${url}` : url)), '',
     `The other ${shekel(o.price - o.deposit)} is due when you pick it up in ${config.city}.`, '',
     `Your order: ${orderUrl(o)}`, '', first(config.maker)].join('\n');
 }
 const depositMail = (o: Row, s: Settings) => `mailto:${o.email}?subject=${encodeURIComponent(`Your netilat yadayim cup, ${ref(o.id)}`)}&body=${encodeURIComponent(depositText(o, s))}`;
-const noLinks = (s: Settings) => (payLinks(s).length ? '' : html`<p class="hint">Add your Bit and PayBox links on the <a href="${A}/settings">Settings</a> page and they go into the message.</p>`);
+const noLinks = (s: Settings) => (payLinks(s).length ? '' : html`<p class="hint">Add your Bit link on the <a href="${A}/settings">Settings</a> page and they go into the message.</p>`);
 const backField = (back: string) => (back ? html`<input type="hidden" name="back" value="${back}">` : '');
 const depositForm = (o: Row, back = '') => html`<form method="post" action="${P}/orders/${o.id}/deposit" class="row-form">
   ${backField(back)}<select name="method" aria-label="Paid by">${config.balance_methods.map((m) => html`<option>${m}</option>`)}</select>

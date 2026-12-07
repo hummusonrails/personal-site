@@ -94,7 +94,7 @@ export const getOrder = (token: string) => get('SELECT * FROM cups_orders WHERE 
 export const getOrderById = (id: number) => get('SELECT * FROM cups_orders WHERE id = ?', id);
 export const colorOf = (id: string) => config.colors.find((c) => c.id === id) || config.colors[0];
 
-/** Record the deposit as received by `method` (Bit, PayBox or cash), and move the order on to the print queue. */
+/** Record the deposit as received by `method` (Bit or cash), and move the order on to the print queue. */
 export async function markDeposit(order: Row, method: string) {
   await run(`UPDATE cups_orders SET deposit_method = ?, deposit_paid_at = COALESCE(deposit_paid_at, ?),
       status = CASE status WHEN 'awaiting_deposit' THEN 'deposit_paid' ELSE status END WHERE id = ?`, method, now(), order.id);

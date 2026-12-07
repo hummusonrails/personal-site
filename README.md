@@ -28,9 +28,8 @@ All commands are run from the root of the project, from a terminal:
 ### Netilat yadayim cups
 
 `/cups` is an order page for netilat yadayim cups, and `/admin/cups` is where orders, deposits, links, photos and its
-analytics are managed. Prices, pesukim and letter colors are in `src/data/cups.json`; the deposit links and pickup
-address are set on the admin's Settings page (a deposit link left empty there falls back to `CUPS_PAY_LINK_BIT` or
-`CUPS_PAY_LINK_PAYBOX`). Orders, visits and photos are stored in the same Turso database as the
+analytics are managed. Prices, pesukim and letter colors are in `src/data/cups.json`; the Bit deposit link and pickup
+address are set on the admin's Settings page (a Bit link left empty there falls back to `CUPS_PAY_LINK_BIT`). Orders, visits and photos are stored in the same Turso database as the
 site analytics, in `cups_` tables created on first use.
 
 ## Code of Conduct
