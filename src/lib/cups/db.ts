@@ -120,12 +120,18 @@ export async function audit(actor: string, action: string, detail = '') {
   await run('INSERT INTO cups_audit (ts, actor, action, detail) VALUES (?, ?, ?, ?)', now(), actor, action, detail);
 }
 
-/** What the admin sets on the Settings page: the deposit links and the pickup address. */
+/**
+ * What the admin sets on the Settings page: the deposit links and the pickup address. A deposit link left empty there
+ * falls back to the CUPS_PAY_LINK_BIT or CUPS_PAY_LINK_PAYBOX environment variable.
+ */
 export type Settings = { pay_links: Record<string, string>; pickup_address: string };
 export async function getSettings(): Promise<Settings> {
   const rows = Object.fromEntries((await all('SELECT key, value FROM cups_settings')).map((r) => [r.key, r.value]));
   return {
-    pay_links: { Bit: rows.pay_link_bit || '', PayBox: rows.pay_link_paybox || '' },
+    pay_links: {
+      Bit: rows.pay_link_bit || process.env.CUPS_PAY_LINK_BIT || '',
+      PayBox: rows.pay_link_paybox || process.env.CUPS_PAY_LINK_PAYBOX || '',
+    },
     pickup_address: rows.pickup_address || '',
   };
 }
