@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "build:functions": "webpack --config webpack.config.cjs",
+    "cups:models": "zsh scripts/cups/models.sh",
+    "cups:images": "zsh scripts/cups/share/build.sh",
     "test": "vitest run"
   },
   "dependencies": {
@@ -38,6 +40,7 @@
     "linkedom": "^0.18.12",
     "marked": "^13.0.2",
     "node-fetch": "^3.3.2",
+    "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "satori": "^0.64.3",
@@ -66,6 +69,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@types/d3-geo": "^3.1.1",
     "@types/node": "^22.9.0",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@types/topojson-client": "^3.1.5",

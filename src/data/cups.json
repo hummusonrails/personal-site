@@ -1,0 +1,78 @@
+{
+  "maker": "Ben Greenberg",
+  "city": "Modi'in",
+  "return_policy": "Each cup is handmade to your order, so there are no returns or refunds.",
+  "deposit_percent": 50,
+  "deposit_methods": [
+    "Bit",
+    "PayBox"
+  ],
+  "options": {
+    "standard": {
+      "name": "Black lettering",
+      "price": 120,
+      "summary": "Pick a pasuk from my list. The letters are the same black as the cup."
+    },
+    "custom": {
+      "name": "Custom lettering",
+      "price": 180,
+      "summary": "Pick a pasuk or send me yours. I can add a name beneath it and make the letters white or gold."
+    }
+  },
+  "pesukim": [
+    {
+      "id": "tehillim-134-2",
+      "he": "שאו ידכם קדש",
+      "source": "Tehillim 134:2",
+      "en": "Lift up your hands in holiness"
+    },
+    {
+      "id": "tehillim-24-4",
+      "he": "נקי כפים ובר לבב",
+      "source": "Tehillim 24:4",
+      "en": "Clean hands and a pure heart"
+    },
+    {
+      "id": "tehillim-26-6",
+      "he": "ארחץ בנקיון כפי",
+      "source": "Tehillim 26:6",
+      "en": "I wash my hands in purity"
+    },
+    {
+      "id": "vayikra-11-44",
+      "he": "והתקדשתם והייתם קדשים",
+      "source": "Vayikra 11:44",
+      "en": "Make yourselves holy and be holy"
+    },
+    {
+      "id": "yechezkel-36-25",
+      "he": "וזרקתי עליכם מים טהורים וטהרתם",
+      "source": "Yechezkel 36:25",
+      "en": "I will sprinkle pure water on you, and you will be pure"
+    }
+  ],
+  "colors": [
+    {
+      "id": "galaxy",
+      "name": "Galaxy black",
+      "hex": "#2a2a2e"
+    },
+    {
+      "id": "white",
+      "name": "White",
+      "hex": "#f2f0ea"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "hex": "#c49a45"
+    }
+  ],
+  "balance_methods": [
+    "Bit",
+    "PayBox",
+    "Cash"
+  ],
+  "custom_line_max": 24,
+  "pasuk_max": 40
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Jost; src: url("../../../public/cups/fonts/jost.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Jost; src: url("../../../public/cups/fonts/jost-ext.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+20A0-20C0; }
+html, body { margin: 0; overflow: hidden; }
+body { background: var(--bg, #bfcdf4); position: relative; font-family: Jost, sans-serif; color: #181e2a; }
+body.stage { background: radial-gradient(ellipse 48% 62% at 50% 38%, #34477f 0%, #1b2650 45%, #0d132a 100%); color: #fff; }
+canvas { position: absolute; left: 0; top: 0; display: block; }
+.og { position: absolute; inset: 0; pointer-events: none; }
+.og h1 { position: absolute; left: 52px; top: 46px; margin: 0; font: 400 60px/1 Jost, sans-serif; letter-spacing: -0.01em; }
+.og .line { position: absolute; left: 54px; top: 252px; width: 205px; margin: 0; font: 400 19px/1.45 Jost, sans-serif; color: #c9d5fb; }
+.og .price { position: absolute; right: 52px; top: 50px; margin: 0; text-align: right; font: 400 20px/1.2 Jost, sans-serif; color: #c9d5fb; }
+.og .price b { display: block; font: 400 60px/1 Jost, sans-serif; color: #fff; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.175.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas></canvas>
+<script type="module">
+// Renders the print files the way the shop's viewer draws them, for the share image, product photos and icons.
+// Hash: w, h, dpr; dist (camera distance), lift (target height), tilt (camera height);
+// cups = model:x:y:yaw:ink, joined by "|" (ink is white, gold or none); bg = css color;
+// og = 1 for the share layout, bare = 1 to leave its words off (dark stage, reflections, words); price = the lowest price.
+import * as THREE from "three";
+const q = new URLSearchParams(location.hash.slice(1));
+const og = q.has("og");
+const INKS = { white: [0.93, 0.92, 0.89], gold: [0.86, 0.66, 0.3], none: null };
+const cups = (q.get("cups") || `${q.get("model") || "white"}:0:0:${q.get("yaw") || 0}:${q.get("model") === "galaxy" ? "none" : "white"}`)
+  .split("|").map((c) => { const [model, x, y, yaw, ink] = c.split(":"); return { model, x: +x, y: +y, yaw: +yaw, ink }; });
+if (q.get("bg")) document.body.style.setProperty("--bg", q.get("bg"));
+if (og) document.body.classList.add("stage");
+if (og && !q.has("bare")) {
+  document.body.insertAdjacentHTML("beforeend", `<div class="og">
+    <h1>Netilat<br>yadayim<br>cups</h1>
+    <p class="line">Handcrafted, each one made to order with the pasuk you choose.</p>
+    <p class="price">from<b>₪${q.get("price") || 120}</b></p></div>`);
+}
+const AXIS = [60.03, 60.03, 51.17], BASE = -51.17;
+const canvas = document.querySelector("canvas");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Number(q.get("dpr") || 2));
+const W = Number(q.get("w")), H = Number(q.get("h"));
+document.body.style.width = W + "px"; document.body.style.height = H + "px";
+renderer.setSize(W, H);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 1, 3000);
+scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x34394a, og ? 0.35 : 0.95));
+const lights = og
+  ? [[-260, -200, 110, 2.8], [260, -120, 40, 0.5], [0, -60, 300, 0.7], [-200, 320, 140, 2.4], [240, 300, 100, 2.0]]
+  : [[-240, -160, 70, 3.2], [240, 150, 70, 2.2], [0, -70, 280, 1.2], [0, 240, 40, 1.0]];
+for (const [x, y, z, k] of lights) { const l = new THREE.DirectionalLight(og && y > 200 ? 0xcfdcff : 0xffffff, k); l.position.set(x, y, z); scene.add(l); }
+
+/** The cup's material: matte black with flecks, letters in `ink`; a reflection fades out with depth below the floor. */
+function material(ink, reflection = false) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x222224, roughness: 0.78, transparent: reflection, side: reflection ? THREE.BackSide : THREE.FrontSide, depthWrite: !reflection,
+    depthFunc: reflection ? THREE.LessEqualDepth : THREE.LessDepth });
+  m.customProgramCacheKey = () => `${ink}|${reflection}`;   // each ink compiles its own shader
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vP;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = position;");
+    s.fragmentShader = s.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vP;\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}")
+      .replace("#include <color_fragment>", `#include <color_fragment>
+float fl = h3(floor(vP*2.5));
+if (fl > 0.996) diffuseColor.rgb = vec3(0.72,0.72,0.74); else if (fl > 0.99) diffuseColor.rgb = vec3(0.32);
+${ink ? `if (vP.z < 21.5 && length(vP - vec3(0.0,0.0,-9.77)) > 59.0) diffuseColor.rgb = vec3(${ink.join(",")});` : ""}`)
+      .replace("#include <dithering_fragment>", `#include <dithering_fragment>
+${reflection ? `gl_FragColor.a *= 0.3 * clamp(1.0 - (vP.z - (${BASE})) / 55.0, 0.0, 1.0);` : ""}`);
+  };
+  return m;
+}
+
+/** Soft contact shadow under a cup. */
+function shadow(x, y, dark) {
+  const sc = document.createElement("canvas"); sc.width = sc.height = 256;
+  const cx = sc.getContext("2d"), g = cx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  const c = dark ? "4,6,16" : "20,28,60";
+  g.addColorStop(0, `rgba(${c},${dark ? 0.7 : 0.42})`); g.addColorStop(0.45, `rgba(${c},${dark ? 0.35 : 0.22})`); g.addColorStop(1, `rgba(${c},0)`);
+  cx.fillStyle = g; cx.fillRect(0, 0, 256, 256);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(150, 150), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
+  p.position.set(x + 4, y + 6, BASE + 0.1); scene.add(p);
+}
+
+const geometry = {};
+async function load(model) {
+  if (geometry[model]) return geometry[model];
+  const m = await (await fetch(`../../../public/cups/models/${model}.json`)).json();
+  const bytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer;
+  const u = new Uint16Array(bytes(m.pos)), pos = new Float32Array(u.length);
+  for (let k = 0; k < u.length; k++) { const a = k % 3; pos[k] = m.min[a] + (u[k] / 65535) * m.size[a] - AXIS[a]; }
+  let g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(m.idx)), 1));
+  g = g.toNonIndexed(); g.computeVertexNormals();
+  return (geometry[model] = g);
+}
+
+for (const c of cups) {
+  const g = await load(c.model), ink = INKS[c.ink] ?? null;
+  const yaw = -Math.PI / 2 + c.yaw * Math.PI / 180;
+  const mesh = new THREE.Mesh(g, material(ink)); mesh.rotation.z = yaw; mesh.position.set(c.x, c.y, 0); scene.add(mesh);
+  if (og) {   // mirror image under the floor, for a glossy surface: a depth-only pass first, so only its near side shows
+    const depth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.BackSide });
+    for (const [mat, order] of [[depth, -2], [material(ink, true), -1]]) {
+      const r = new THREE.Mesh(g, mat); r.rotation.z = yaw; r.scale.z = -1; r.position.set(c.x, c.y, 2 * BASE); r.renderOrder = order; scene.add(r);
+    }
+  }
+  shadow(c.x, c.y, og);
+}
+
+const target = new THREE.Vector3(Number(q.get("pan") || 0), 0, Number(q.get("lift") || -7));
+camera.up.set(0, 0, 1);
+camera.position.set(22, -270, Number(q.get("tilt") || 79)).sub(new THREE.Vector3(0, 0, -7)).setLength(Number(q.get("dist") || 277)).add(target);
+camera.lookAt(target);
+renderer.render(scene, camera);
+document.title = "done";
+</script>
+</body></html>
