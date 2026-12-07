@@ -89,11 +89,13 @@ ${order ? raw(`<script src="${asset('/order.js')}" defer></script>`) : ''}
 </html>`.s;
 }
 
-/** Photos and the washing clip kept with the site's files; they open the Photos section, ahead of uploads from the admin. */
+/**
+ * The washing clip and four photos kept with the site's files; they open the Photos section, ahead of uploads from the
+ * admin. The photos fill a two-by-two beside the clip, views from above and from the front set corner to corner.
+ */
 const SHOP_PHOTOS = [
-  { file: 'white-front', alt: 'Black cup with white raised letters reading נקי כפים ובר לבב' },
+  { file: 'white-top', alt: 'Black cup with white raised letters reading נקי כפים ובר לבב, seen from above' },
   { file: 'black-pasuk', alt: 'Black cup with black raised letters reading שאו ידכם קדש, with a family name under it' },
-  { file: 'white-top', alt: 'A white-lettered cup from above, its domed top inside the rim' },
   { file: 'black-front', alt: 'Black cup with black raised letters reading על נטילת ידיים' },
   { file: 'black-top', alt: 'A black-lettered cup from above on a wooden table' },
 ];
@@ -104,11 +106,10 @@ function shopFigures() {
     <img src="${asset(`/photos/${p.file}.jpg`)}" alt="${p.alt}" width="1440" height="1800" loading="${lead ? 'eager' : 'lazy'}">
   </figure>`;
   return [
-    photo(SHOP_PHOTOS[0], true),
-    html`<figure class="photo">
+    html`<figure class="photo clip">
       <video src="${asset(`/photos/${SHOP_CLIP.file}.mp4`)}" poster="${asset(`/photos/${SHOP_CLIP.file}.jpg`)}" aria-label="${SHOP_CLIP.alt}" width="720" height="900" autoplay muted loop playsinline preload="metadata"></video>
     </figure>`,
-    ...SHOP_PHOTOS.slice(1).map((p) => photo(p, false)),
+    ...SHOP_PHOTOS.map((p, i) => photo(p, i < 2)),
   ];
 }
 
