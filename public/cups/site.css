@@ -99,8 +99,9 @@ img { max-width: 100%; }
 
 .promos { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 28px); }
 .promo-wide { position: relative; overflow: hidden; background: var(--stage); color: var(--paper); min-height: 340px; display: flex; align-items: center; }
-.promo-wide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 75% 50%; }
-.promo-wide div { position: relative; padding: clamp(28px, 5vw, 64px); max-width: 30rem; }
+.promo-wide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+/* The cups sit in the right 45% of the banner, which is anchored right, so the words keep to the left of them. */
+.promo-wide div { position: relative; padding: clamp(28px, 4vw, 56px); width: 50%; max-width: 30rem; }
 .promo-wide h2, .promo-side h2 { font-size: clamp(28px, 3.2vw, 44px); }
 .promo-wide p { margin: 14px 0 26px; color: #c9d3ec; }
 .promo-side { background: var(--mist-deep); display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 36px 26px; }
@@ -199,6 +200,9 @@ input[type="radio"] { accent-color: var(--ink); width: 16px; height: 16px; margi
 @media (max-width: 900px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .verses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Below this the banner would be too narrow for its words beside the cups: the pickup panel goes under it. */
+@media (max-width: 1000px) {
   .promos { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
@@ -209,7 +213,8 @@ input[type="radio"] { accent-color: var(--ink); width: 16px; height: 16px; margi
   .lettering, .checkout { grid-template-columns: minmax(0, 1fr); }
   .verses { grid-template-columns: minmax(0, 1fr); }
   .promo-wide { flex-direction: column; align-items: stretch; min-height: 0; }
-  .promo-wide img { position: static; height: 220px; object-position: 70% 50%; }
+  .promo-wide img { position: static; height: 220px; object-position: 82% 50%; }
+  .promo-wide div { width: auto; }
   .proof { position: static; }
   .lettering { gap: 0; }
   .checkout { gap: 12px; }

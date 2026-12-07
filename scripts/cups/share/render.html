@@ -5,7 +5,7 @@
 @font-face { font-family: Jost; src: url("../../../public/cups/fonts/jost-ext.woff2") format("woff2"); font-weight: 100 900; unicode-range: U+20A0-20C0; }
 html, body { margin: 0; overflow: hidden; }
 body { background: var(--bg, #bfcdf4); position: relative; font-family: Jost, sans-serif; color: #181e2a; }
-body.stage { background: radial-gradient(ellipse 48% 62% at 50% 38%, #34477f 0%, #1b2650 45%, #0d132a 100%); color: #fff; }
+body.stage { background: radial-gradient(ellipse 48% 62% at var(--glow, 50%) 38%, #34477f 0%, #1b2650 45%, #0d132a 100%); color: #fff; }
 canvas { position: absolute; left: 0; top: 0; display: block; }
 .og { position: absolute; inset: 0; pointer-events: none; }
 .og h1 { position: absolute; left: 52px; top: 46px; margin: 0; font: 400 60px/1 Jost, sans-serif; letter-spacing: -0.01em; }
@@ -21,7 +21,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; }
 // Renders the print files the way the shop's viewer draws them, for the share image, product photos and icons.
 // Hash: w, h, dpr; dist (camera distance), lift (target height), tilt (camera height);
 // cups = model:x:y:yaw:ink, joined by "|" (ink is white, gold or none); bg = css color;
-// og = 1 for the share layout, bare = 1 to leave its words off (dark stage, reflections, words); price = the lowest price.
+// og = 1 for the share layout, bare = 1 to leave its words off (dark stage, reflections, words); price = the lowest price;
+// glow = where across the stage its light falls (default 50%).
 import * as THREE from "three";
 const q = new URLSearchParams(location.hash.slice(1));
 const og = q.has("og");
@@ -30,6 +31,7 @@ const cups = (q.get("cups") || `${q.get("model") || "white"}:0:0:${q.get("yaw") 
   .split("|").map((c) => { const [model, x, y, yaw, ink] = c.split(":"); return { model, x: +x, y: +y, yaw: +yaw, ink }; });
 if (q.get("bg")) document.body.style.setProperty("--bg", q.get("bg"));
 if (og) document.body.classList.add("stage");
+if (q.get("glow")) document.body.style.setProperty("--glow", q.get("glow"));
 if (og && !q.has("bare")) {
   document.body.insertAdjacentHTML("beforeend", `<div class="og">
     <h1>Netilat<br>yadayim<br>cups</h1>

@@ -199,11 +199,11 @@ ${media.length ? html`<section class="band album" id="photos">${media.map((m, i)
 
 <section class="band promos" id="pickup">
   <div class="promo-wide">
-    <img src="${asset('/share/banner.jpg')}" alt="Two cups on a dark glossy surface, one with white letters and one with a gold pasuk" width="1600" height="700" loading="lazy">
+    <img src="${asset('/share/banner.jpg')}" alt="Two cups on a dark glossy surface, one with white letters and one with a gold pasuk" width="1600" height="900" loading="lazy">
     <div>
-      <h2>Pay half when you order</h2>
-      <p>${shekel(half(standard.price))} by ${depositBy} for a ${shekel(standard.price)} cup. The rest at pickup, by ${methods}.</p>
-      <a class="button light" href="${SHOP}/order">Order a cup</a>
+      <h2>Your family’s name under the pasuk</h2>
+      <p>Add a name or a dedication, in white or gold letters, for ${shekel(custom.price)}. Half when you order by ${depositBy}, the rest at pickup.</p>
+      <a class="button light" href="${SHOP}/order?option=custom&color=white">Add your name</a>
     </div>
   </div>
   <div class="promo-side">
