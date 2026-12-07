@@ -176,6 +176,16 @@ export async function action(path: string, request: Request): Promise<Response |
 
   const form = Object.fromEntries([...(await request.formData()).entries()].map(([k, v]) => [k, String(v)]));
 
+  m = /^orders\/(\d+)\/delete$/.exec(path);
+  if (m) {
+    const o = await getOrderById(Number(m[1]));
+    if (!o) return back(`${A}/orders`, 'No such order.', true);
+    await run('DELETE FROM cups_events WHERE order_id = ?', o.id);
+    await run('DELETE FROM cups_orders WHERE id = ?', o.id);
+    await audit('admin', 'order deleted', `${ref(o.id)} ${o.name} ₪${o.price}`);
+    return back(`${A}/orders`, `${ref(o.id)} deleted.`);
+  }
+
   m = /^orders\/(\d+)\/(status|deposit|balance|note)$/.exec(path);
   if (m) {
     const o = await getOrderById(Number(m[1]));

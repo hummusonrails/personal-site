@@ -157,6 +157,11 @@ export function orderDetail(o: Row, events: Row[], s: Settings) {
     </form>
     <h3>Visit</h3>
     ${events.length ? html`<ol class="timeline">${events.map((e) => html`<li><span>${jlm(e.ts)}</span> ${e.type.replace(/_/g, ' ')} ${e.path || ''}</li>`)}</ol>` : html`<p class="hint">No visit recorded.</p>`}
+    <h3>Delete</h3>
+    <form method="post" action="${P}/orders/${o.id}/delete">
+      <p class="hint">For a test or spam order. It comes off every list, count and total.</p>
+      <button class="btn small ghost danger" data-confirm="Delete ${ref(o.id)} from ${o.name}? It can't be brought back.">Delete order</button>
+    </form>
   </section>
 </div>`;
 }
