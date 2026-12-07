@@ -10,10 +10,15 @@ const TYPES: Record<string, string> = { '.jpg': 'image/jpeg', '.mp4': 'video/mp4
 export const listMedia = (everything = false) =>
   all(`SELECT * FROM cups_media WHERE complete = 1 AND kind != 'poster' ${everything ? '' : 'AND hidden = 0'} ORDER BY position, id`);
 
+/**
+ * A file name never used before: browsers keep media for a year, so a deleted file's name must not come back with
+ * other bytes behind it.
+ */
 async function freeName(stem: string, ext: string) {
   const base = stem.toLowerCase().replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'media';
-  let name = `${base}${ext}`;
-  for (let i = 2; await get('SELECT 1 FROM cups_media WHERE file = ?', name); i++) name = `${base}-${i}${ext}`;
+  let name: string;
+  do name = `${base}-${crypto.randomUUID().slice(0, 8)}${ext}`;
+  while (await get('SELECT 1 FROM cups_media WHERE file = ?', name));
   return name;
 }
 
@@ -42,6 +47,14 @@ export async function finishMedia(id: number, posterId?: number) {
   if (!m) throw new Error('No such upload.');
   const got = await one('SELECT SUM(length(bytes)) n FROM cups_media_parts WHERE media_id = ?', id);
   if (got !== m.size) throw new Error(`Only ${got} of ${m.size} bytes arrived. Try the upload again.`);
+  const head = bytesOf((await get('SELECT bytes FROM cups_media_parts WHERE media_id = ? AND n = 0', id))!.bytes);
+  const isType = m.type === 'image/jpeg' ? head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff
+    : m.type === 'video/webm' ? head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3
+    : String.fromCharCode(...head.subarray(4, 8)) === 'ftyp';
+  if (!isType) {
+    await removeMedia(id);
+    throw new Error(m.type === 'image/jpeg' ? "That file isn't a photo the site can show." : "That file isn't an MP4, MOV or WebM video.");
+  }
   const poster = posterId ? await get("SELECT file FROM cups_media WHERE id = ? AND kind = 'poster' AND complete = 1", posterId) : null;
   await run('UPDATE cups_media SET complete = 1, poster = ? WHERE id = ?', poster?.file || null, id);
   return m;
@@ -82,6 +95,8 @@ export async function serveMedia(file: string, request: Request): Promise<Respon
   if (!m) return new Response('Not found', { status: 404 });
   const headers: Record<string, string> = {
     'Content-Type': m.type, 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=31536000, immutable',
+    // Vercel's edge keeps a copy for five minutes only, so a file deleted in the admin is gone from the site soon after.
+    'Vercel-CDN-Cache-Control': 'max-age=300',
   };
   if (m.kind !== 'video') {
     const parts = (await all('SELECT bytes FROM cups_media_parts WHERE media_id = ? ORDER BY n', m.id)).map((p) => bytesOf(p.bytes));

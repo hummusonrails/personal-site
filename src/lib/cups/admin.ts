@@ -46,7 +46,7 @@ const depositForm = (o: Row, back = '') => html`<form method="post" action="${P}
   ${backField(back)}<select name="method" aria-label="Paid by">${config.balance_methods.map((m) => html`<option>${m}</option>`)}</select>
   <button class="btn small">${shekel(o.deposit)} deposit received</button></form>`;
 const balanceDue = (o: Row) => (o.balance_paid_at || ['awaiting_deposit', 'cancelled'].includes(o.status) ? 0 : o.price - o.deposit);
-const readyText = (o: Row, s: Settings) => `Hi ${first(o.name)}, your netilat yadayim cup is ready! The balance is ${shekel(o.price - o.deposit)}, by ${config.balance_methods.join(', ').replace(/, ([^,]*)$/, ' or $1')}. When would you like to pick it up${s.pickup_address ? ` at ${s.pickup_address}` : ''}?`;
+const readyText = (o: Row, s: Settings) => `Hi ${first(o.name)}, your netilat yadayim cup is ready! The balance is ${shekel(o.price - o.deposit)}, by ${config.balance_methods.map((m) => (m === 'Cash' ? 'cash' : m)).join(', ').replace(/, ([^,]*)$/, ' or $1')}. When would you like to pick it up${s.pickup_address ? ` at ${s.pickup_address}` : ''}?`;
 const letters = (o: Row) => colorOf(o.color).name.split(',')[0];
 
 function orderRows(orders: Row[]) {
