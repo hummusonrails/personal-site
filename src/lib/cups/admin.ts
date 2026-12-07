@@ -46,7 +46,7 @@ const depositForm = (o: Row, back = '') => html`<form method="post" action="${P}
   ${backField(back)}<select name="method" aria-label="Paid by">${config.balance_methods.map((m) => html`<option>${m}</option>`)}</select>
   <button class="btn small">${shekel(o.deposit)} deposit received</button></form>`;
 const balanceDue = (o: Row) => (o.balance_paid_at || ['awaiting_deposit', 'cancelled'].includes(o.status) ? 0 : o.price - o.deposit);
-const readyText = (o: Row, s: Settings) => `Hi ${first(o.name)}, your netilat yadayim cup is ready! The balance is ${shekel(o.price - o.deposit)}, by ${config.balance_methods.map((m) => (m === 'Cash' ? 'cash' : m)).join(', ').replace(/, ([^,]*)$/, ' or $1')}. When would you like to pick it up${s.pickup_address ? ` at ${s.pickup_address}` : ''}?`;
+const readyText = (o: Row, s: Settings) => `Hi ${first(o.name)}, your netilat yadayim cup is ready! The balance is ${shekel(o.price - o.deposit)}, by ${config.balance_methods.map((m) => (m === 'Cash' ? 'cash' : m)).join(', ').replace(/, ([^,]*)$/, ' or $1')}. ${s.pickup_address ? `Pickup is ${s.pickup_address[0].toLowerCase()}${s.pickup_address.slice(1)}. ` : ''}What time works for you to pick it up?`;
 const letters = (o: Row) => colorOf(o.color).name.split(',')[0];
 
 function orderRows(orders: Row[]) {
@@ -347,10 +347,10 @@ export function sharingPage({ meta, head }: { meta: Record<string, string>; head
 }
 
 export function settingsPage(s: Settings) {
-  return html`<p class="lede">The links buyers use to pay the deposit, and where they pick up. The address shows on a buyer's order page once the deposit is in, and in the message that their cup is ready.</p>
+  return html`<p class="lede">The links buyers use to pay the deposit, and where they pick up. The pickup spot shows on the shop's home page, the order form, each buyer's order page and the message that their cup is ready. Write it the way you'd say it, like "In front of Holy Bagel, Modi'in".</p>
 <form method="post" action="${P}/settings" class="stack wide">
   ${config.deposit_methods.map((m) => html`<label>${m} payment link<input type="url" name="pay_link_${m.toLowerCase()}" value="${s.pay_links[m] || ''}" placeholder="https://"></label>`)}
-  <label>Pickup address<input name="pickup_address" value="${s.pickup_address}" maxlength="200"></label>
+  <label>Pickup spot<input name="pickup_address" value="${s.pickup_address}" maxlength="200"></label>
   <button class="btn">Save</button>
 </form>
 <p class="hint">Prices, pesukim and letter colors are in src/data/cups.json in the site's repo.</p>`;

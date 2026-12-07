@@ -11,13 +11,15 @@ export const prerender = false;
 
 const html = (body: string, status = 200) => page(body, status, { 'Referrer-Policy': 'strict-origin-when-cross-origin' });
 const notFound = () => html(site.notFound(), 404);
+/** The pickup spot from Settings; it shows on the shop's pages. */
+const pickup = async () => (await getSettings()).pickup_address;
 
 // The shop at /cups: the home page, the order form, a buyer's order page, tracked short links, photos and the visit beacon.
 export const GET: APIRoute = async ({ params, url, request }) => {
   const path = (params.path || '').replace(/\/+$/, '');
   const self = isAuthenticated(request);
 
-  if (!path) return html(site.home(await listMedia()));
+  if (!path) return html(site.home(await listMedia(), await pickup()));
 
   if (path === 'order') {
     const q = url.searchParams;
@@ -27,14 +29,14 @@ export const GET: APIRoute = async ({ params, url, request }) => {
     if (config.pesukim.some((p) => p.id === pasuk) || (custom && pasuk === 'other')) values.pasuk_id = pasuk;
     const color = q.get('color') || '';
     if (custom && config.colors.some((c) => c.id === color)) values.color = color;
-    return html(site.orderForm(values));
+    return html(site.orderForm(values, {}, await pickup()));
   }
 
   let m = /^order\/([A-Za-z0-9_-]{10,40})$/.exec(path);
   if (m) {
     const o = await getOrder(m[1]);
     if (!o) return notFound();
-    return page(site.orderStatus(o, o.status === 'awaiting_deposit' ? '' : (await getSettings()).pickup_address), 200, {
+    return page(site.orderStatus(o, await pickup()), 200, {
       'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer',
     });
   }
@@ -76,9 +78,9 @@ export const POST: APIRoute = async ({ params, request }) => {
   const body = Object.fromEntries([...(await request.formData()).entries()].map(([k, v]) => [k, String(v)]));
   const visitor = visitorOf(request);
   if ((await recentFrom(visitor)) >= 10)
-    return html(site.orderForm(body, { name: 'Too many orders from here in the last hour. Text me instead.' }), 429);
+    return html(site.orderForm(body, { name: 'Too many orders from here in the last hour. Text me instead.' }, await pickup()), 429);
   const { order, errors, values } = checkForm(body);
-  if (!order) return html(site.orderForm(values, errors), 422);
+  if (!order) return html(site.orderForm(values, errors, await pickup()), 422);
   const host = (u: string) => { try { return new URL(u).host.replace(/^www\./, ''); } catch { return null; } };
   const saved = await saveOrder(order, {
     visitor,
