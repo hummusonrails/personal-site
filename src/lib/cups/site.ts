@@ -201,9 +201,9 @@ ${media.length ? html`<section class="band album" id="photos">${media.map((m, i)
   <div class="promo-wide">
     <img src="${asset('/share/banner.jpg')}" alt="Two cups on a dark glossy surface, one with white letters and one with a gold pasuk" width="1600" height="900" loading="lazy">
     <div>
-      <h2>Your family’s name under the pasuk</h2>
-      <p>Add a name or a dedication, in white or gold letters, for ${shekel(custom.price)}. Half when you order by ${depositBy}, the rest at pickup.</p>
-      <a class="button light" href="${SHOP}/order?option=custom&color=white">Add your name</a>
+      <h2>A gift for a new home</h2>
+      <p>Choose the pasuk and white or gold letters, and put the family’s name under it.</p>
+      <a class="button light" href="${SHOP}/order?option=custom&color=white">Make one as a gift</a>
     </div>
   </div>
   <div class="promo-side">
