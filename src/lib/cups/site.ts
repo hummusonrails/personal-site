@@ -201,7 +201,7 @@ ${media.length ? html`<section class="band album" id="photos">${media.map((m, i)
   <div class="promo-wide">
     <img src="${asset('/share/banner.jpg')}" alt="Two cups on a dark glossy surface, one with white letters and one with a gold pasuk" width="1600" height="900" loading="lazy">
     <div>
-      <h2>A gift for a new home</h2>
+      <h2>A gift for someone special</h2>
       <p>Choose the pasuk and white or gold letters, and put the family’s name under it.</p>
       <a class="button light" href="${SHOP}/order?option=custom&color=white">Make one as a gift</a>
     </div>
