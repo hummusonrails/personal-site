@@ -131,7 +131,10 @@ export async function buildProfile(): Promise<ProfileData> {
     '',
     '## Recognition',
     '',
-    ...PROFILE.recognition.map((r) => `- ${r.current ? r.name : `${r.name} (former, not current)`}`),
+    ...PROFILE.recognition.map(
+      (r) =>
+        `- ${r.current ? r.name : `${r.name} (former, not current)`}${'url' in r ? ` (${link('credential', r.url)})` : ''}`,
+    ),
     '',
     `Source: ${link('About', `${SITE}/about`)}, ${link('Media kit', `${SITE}/media`)}.`,
     '',

@@ -7,7 +7,7 @@
 export const PROFILE = {
   name: 'Ben Greenberg',
   handle: 'hummusonrails',
-  reviewed: '2026-11-27',
+  reviewed: '2026-12-08',
   canonical: 'https://greenberg.md/',
   site: 'https://bengreenberg.dev',
   email: 'ben@yalladevrel.com',
@@ -30,7 +30,11 @@ export const PROFILE = {
   recognition: [
     { name: 'OpenAI Codex Ambassador', current: true },
     { name: 'Docker Captain', current: true },
-    { name: 'Agentic AI Foundation Ambassador', current: true },
+    {
+      name: 'Agentic AI Foundation Established Ambassador',
+      current: true,
+      url: 'https://www.credly.com/badges/90596ac1-e38b-47e2-8450-5c22135aaa43',
+    },
     { name: 'Ruby Central board member', current: false },
   ],
   background:
