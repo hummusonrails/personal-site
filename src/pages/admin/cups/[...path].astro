@@ -1,0 +1,44 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { loadPage, counts } from '../../../lib/cups/admin-routes';
+import { NAV, A } from '../../../lib/cups/admin';
+import '../../../styles/cups-admin.css';
+
+export const prerender = false;
+
+const path = (Astro.params.path || '').replace(/\/+$/, '');
+const [page, badges] = await Promise.all([loadPage(path, Astro.url), counts()]);
+if (!page) return Astro.redirect(A);
+const q = Astro.url.searchParams;
+const flash = q.get('ok') ? { text: q.get('ok')!.slice(0, 300), bad: false } : q.get('err') ? { text: q.get('err')!.slice(0, 300), bad: true } : null;
+---
+
+<AdminLayout title={`${page.title} · Netilat yadayim cups`} activeSection="cups">
+  <Fragment slot="breadcrumb">
+    <a href={A}>Netilat yadayim cups</a>
+    <span class="cms-breadcrumb-sep">/</span>
+    <span class="cms-breadcrumb-current">{page.title}</span>
+  </Fragment>
+
+  <Fragment slot="actions">
+    <a href="/cups" target="_blank" rel="noopener" class="cms-btn cms-btn-secondary cms-btn-sm">Open the shop</a>
+  </Fragment>
+
+  <div class="cups-admin">
+    <nav class="cups-tabs" aria-label="Netilat yadayim cups">
+      {NAV.map(([label, href]) => (
+        <a href={href} aria-current={page.here === href ? 'page' : undefined}>
+          {label}{badges[href] ? <span class="count">{badges[href]}</span> : null}
+        </a>
+      ))}
+    </nav>
+    <h1>{page.title}</h1>
+    {flash && <p class={`flash ${flash.bad ? 'bad' : ''}`} role="status">{flash.text}</p>}
+    <Fragment set:html={page.body.s} />
+  </div>
+</AdminLayout>
+
+<script>
+  import { mountCupsAdmin } from '../../../scripts/admin/cups';
+  mountCupsAdmin();
+</script>

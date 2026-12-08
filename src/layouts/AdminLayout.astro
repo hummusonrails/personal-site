@@ -1,7 +1,7 @@
 ---
 interface Props {
   title: string;
-  activeSection?: 'dashboard' | 'blog' | 'talks' | 'projects' | 'analytics';
+  activeSection?: 'dashboard' | 'blog' | 'talks' | 'projects' | 'analytics' | 'cups';
 }
 
 const { title, activeSection = 'dashboard' } = Astro.props;
@@ -770,6 +770,15 @@ const { title, activeSection = 'dashboard' } = Astro.props;
             <line x1="6" y1="20" x2="6" y2="14"/>
           </svg>
           Analytics
+        </a>
+
+        <a href="/admin/cups" class={`cms-nav-item ${activeSection === 'cups' ? 'active' : ''}`}>
+          <svg class="cms-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 9a7 6 0 0 1 14 0"/>
+            <path d="M5 9h14l-1.5 11a1.5 1.5 0 0 1-1.5 1.3H8a1.5 1.5 0 0 1-1.5-1.3z"/>
+            <path d="M19 11h1.5a1.5 1.5 0 0 1 0 3H18.6"/>
+          </svg>
+          Netilat yadayim cups
         </a>
 
         <div class="cms-sidebar-sep"></div>
