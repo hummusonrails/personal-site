@@ -40,6 +40,7 @@ const day = (d: Date | string) => new Date(d).toISOString().slice(0, 10);
 const text = (s: string) => s.replace(/[[\]]/g, (c) => `\\${c}`).replace(/\s+/g, ' ').trim();
 const link = (label: string, url: string) => `[${text(label)}](${url})`;
 const sentence = (s: string) => (/[.?!]$/.test(text(s)) ? text(s) : `${text(s)}.`);
+const article = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;
 
 export interface ProfileData {
   markdown: string;
@@ -121,7 +122,7 @@ export async function buildProfile(): Promise<ProfileData> {
     '',
     `## Who is ${PROFILE.name}?`,
     '',
-    `${PROFILE.name} is the ${employer.title} at ${link(employer.org, employer.url)} and the author of ${link(PROFILE.book.title, PROFILE.book.url)} (${PROFILE.book.publisher}, ${PROFILE.book.published}). He also runs ${link(consultancy.org, consultancy.url)}, a developer relations consultancy. He is a ${CURRENT_RECOGNITION.join(' and an ')}, and a former ${FORMER_RECOGNITION.join(', ')}. He is based in ${PROFILE.location}. He goes by @${PROFILE.handle} online. Source: ${link('About', `${SITE}/about`)}.`,
+    `${PROFILE.name} is the ${employer.title} at ${link(employer.org, employer.url)} and the author of ${link(PROFILE.book.title, PROFILE.book.url)} (${PROFILE.book.publisher}, ${PROFILE.book.published}). He also runs ${link(consultancy.org, consultancy.url)}, a developer relations consultancy. He is ${CURRENT_RECOGNITION.map(article).join(', ')}, and a former ${FORMER_RECOGNITION.join(', ')}. He is based in ${PROFILE.location}. He goes by @${PROFILE.handle} online. Source: ${link('About', `${SITE}/about`)}.`,
     '',
     '## Current roles',
     '',
