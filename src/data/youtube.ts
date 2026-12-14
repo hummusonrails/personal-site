@@ -1,9 +1,9 @@
 // Public selections from @HummusOnRails for the first render and feed outages.
 // Keep the matching hqdefault.jpg files in public/static/images/youtube.
 export const featuredVideos = [
-  { id: 'PGXGYCHC54I', title: 'MCP Inspector 2.17 fails empty skills. The wrong skill still passes.', published: '2026-12-02' },
-  { id: 'RUIlBLA8e6E', title: 'Codex Cloud has a desktop. I gave it a browser game to play.', published: '2026-12-01' },
-  { id: '4ATI1PPBljY', title: 'Astra vs Sol: 10 Minutes. One Prompt. Ship or Fail.', published: '2026-11-22' },
+  { id: 'PGXGYCHC54I', title: 'MCP Inspector 2.17 fails empty skills. The wrong skill still passes.', published: '2026-12-02T09:24:16.000Z' },
+  { id: 'RUIlBLA8e6E', title: 'Codex Cloud has a desktop. I gave it a browser game to play.', published: '2026-12-01T11:36:36.000Z' },
+  { id: '4ATI1PPBljY', title: 'Astra vs Sol: 10 Minutes. One Prompt. Ship or Fail.', published: '2026-11-23T07:25:34.000Z' },
 ];
 
 export const featuredShorts = [
