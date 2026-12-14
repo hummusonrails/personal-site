@@ -1,6 +1,6 @@
 ---
 import FormattedDate from "./FormattedDate.astro";
-import { NEWSLETTER, fetchLatestPostsResult } from "@/lib/substack";
+import { NEWSLETTER, coverSrcSet, fetchLatestPostsResult } from "@/lib/substack";
 const { items: essays, degraded } = await fetchLatestPostsResult(3);
 Astro.response.headers.set("Cache-Control", degraded
   ? "public, max-age=0, s-maxage=60, stale-while-revalidate=60"
@@ -20,7 +20,14 @@ Astro.response.headers.set("Cache-Control", degraded
       <div class="cc-posts">
         {essays.map((post, i) => (
           <a class="cc-card" href={post.url} target="_blank" rel="noopener noreferrer">
-            {post.cover && <span class="cc-cover"><img src={post.cover} alt="" loading="lazy" /></span>}
+            {post.cover && (
+              <span class="cc-cover">
+                <img src={post.cover} srcset={coverSrcSet(post.cover)}
+                  sizes="(max-width: 820px) 90vw, (min-width: 1440px) 424px, 30vw"
+                  width="640" height="427" alt="" loading="lazy" decoding="async"
+                  onerror="this.onerror=null;this.removeAttribute('srcset')" />
+              </span>
+            )}
             <span class="cc-card-body">
               {i === 0 && <span class="cc-kicker">Latest essay</span>}
               <span class="cc-card-title">{post.title}</span>

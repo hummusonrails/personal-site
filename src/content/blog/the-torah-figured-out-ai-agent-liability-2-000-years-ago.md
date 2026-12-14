@@ -64,7 +64,7 @@ Is the bot a *tam* or a *mu'ad*? Maybe this was its first offense. But here's wh
 
 If you deploy an autonomous agent with no guardrails, no supervision, and no constraints on what it can publish about real people, you're not a *ba'al shor tam* who got unlucky. You skipped the *shmirah* entirely.
 
-![](https://pbs.twimg.com/media/HBBsak_akAAW6s0.png)
+![A lone figure faces a dark sun above a field of fine lines. A Hebrew inscription appears below.](https://pbs.twimg.com/media/HBBsak_akAAW6s0.png)
 *There's no half-damages discount on human accountability.*
 
 And the Gemara has a principle for exactly this situation. Bava Kamma 26a states: *adam mu'ad l'olam*. A person is always considered forewarned. Unlike an ox, a person never gets *tam* status. There's no half-damages discount on human accountability.

@@ -2,7 +2,8 @@
 // greenberg.md for people: the same Markdown agents read, rendered for a
 // browser, with the schema.org Person alongside it.
 import { marked } from 'marked';
-import { buildProfile, personJsonLd } from '@/lib/profile';
+import { buildProfile } from '@/lib/profile';
+import { personJsonLd } from '@/lib/structured-data';
 import { PROFILE } from '@/data/profile';
 
 export const prerender = false;
@@ -51,9 +52,9 @@ Astro.response.headers.set('Link', `<${PROFILE.canonical}index.md>; rel="alterna
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script type="application/ld+json" set:html={jsonLd} />
     <style is:inline>
-      @font-face { font-family: 'Sohne'; src: url('/fonts/Sohne-Buch.otf') format('opentype'); font-weight: 400; font-display: swap; }
-      @font-face { font-family: 'Sohne'; src: url('/fonts/Sohne-Halbfett.otf') format('opentype'); font-weight: 600; font-display: swap; }
-      @font-face { font-family: 'Sohne Mono'; src: url('/fonts/SohneMono-Buch.otf') format('opentype'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Sohne'; src: url('/fonts/Sohne-Buch.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+      @font-face { font-family: 'Sohne'; src: url('/fonts/Sohne-Halbfett.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+      @font-face { font-family: 'Sohne Mono'; src: url('/fonts/SohneMono-Buch.woff2') format('woff2'); font-weight: 400; font-display: swap; }
       :root {
         color-scheme: dark light;
         --bg: #141311;

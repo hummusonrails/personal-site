@@ -16,7 +16,7 @@ authors:
   - default
 ---
   
-  ![header image](/static/images/posts/devrel_metrics/measuring_devrel_success.png)
+  ![A funnel sits outside the box surrounding the words “Measuring DevRel success.”](/static/images/posts/devrel_metrics/measuring_devrel_success.png)
 
 I've been working in Developer Relations now going on 5 years and I've seen a lot of attempts to measure the activities of DevRel teams. There is often a lot of ambiguity about how best to measure the work that DevRel does. Do you utilize the [AAARRRP model](https://www.leggetter.co.uk/aaarrrp/) from Phil Leggetter, the [Orbit Model](https://orbitmodel.com/) from the Orbit team, the [traditional sales funnel](https://www.pipedrive.com/en/blog/sales-funnel) or something else?
 

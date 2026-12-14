@@ -139,7 +139,7 @@ The private inference demo shows a full x402 v2 flow end to end, including heade
 
 The facilitator reference implementation shows what a v2-native facilitator actually looks like in practice. It exposes /supported, enforces CAIP-2 network identity, performs strict verification, and treats idempotency as a genuine concern rather than a footnote.
 
-![](https://pbs.twimg.com/media/G9qEfG7XkAAHWAy.jpg)
+![The private AI chat demo shows the payment per message beside a running count of messages and spending.](https://pbs.twimg.com/media/G9qEfG7XkAAHWAy.jpg)
 *The private inference demo provided, running an x402 v2 flow where usage is accumulated and settlement is handled explicitly rather than per request.*
 
 Clone both repositories, run them locally, and trace a single request from 402 to settlement. Watch where headers are used, where assumptions are enforced, and where the protocol draws boundaries between application logic and payment logic.

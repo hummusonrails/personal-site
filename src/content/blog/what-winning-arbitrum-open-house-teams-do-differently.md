@@ -24,7 +24,7 @@ The first thing judges open is your repo and your demo. Not your pitch deck. Not
 
 In India, the first Open House cohort, here's what the team that won the highest execution score did. They implemented a high-precision math layer in Stylus using Q96.48 fixed-point arithmetic, added trade segmentation for large orders, and had the whole thing running on Arbitrum. That's not a weekend sketch. That's a team demonstrating they can ship production-grade work on a deadline.
 
-![](https://pbs.twimg.com/media/HBWKkFyXAAAcbYq.jpg)
+![Developers gather around a laptop to discuss their project at Arbitrum Open House.](https://pbs.twimg.com/media/HBWKkFyXAAAcbYq.jpg)
 
 What judges are actually checking: Does the repo match the demo? Is the code structured like someone plans to maintain it? Is there a deployed contract on an Arbitrum chain? Does the team's background (GitHub history, prior work) support the claim that they can keep going?
 
@@ -56,9 +56,9 @@ Before any scoring happens, there's one binary check: your project must be deplo
 
 That chain can be Arbitrum One, Arbitrum Sepolia, or your own Arbitrum chain. If you haven't explored launching your own, the gentle introduction is a good starting point. And if you want to test on infrastructure purpose-built for builders, Robinhood recently launched a testnet on Arbitrum and backed Open House with a $1 million investment in supporting builders in the ecosystem.
 
-![](https://pbs.twimg.com/media/HBWNyfSbcAIhvVV.jpg)
+![An Open House team explains its project to a visitor at the workshop table.](https://pbs.twimg.com/media/HBWNyfSbcAIhvVV.jpg)
 
-![](https://pbs.twimg.com/media/HBWNAHdbcAME4QZ.jpg)
+![Arbitrum Open House invitations for Dubai and New York.](https://pbs.twimg.com/media/HBWNAHdbcAME4QZ.jpg)
 
 ## What this means for your project
 

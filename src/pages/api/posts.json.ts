@@ -1,4 +1,7 @@
 import { getCollection } from 'astro:content';
+import { canonicalFor, pageUrl, pathUrl } from '@/lib/site-url';
+
+export const prerender = true;
 
 export async function GET() {
   const posts = await getCollection('blog');
@@ -9,6 +12,11 @@ export async function GET() {
     .map((post) => ({
       title: post.data.title,
       slug: post.id,
+      date: post.data.date.toISOString(),
+      modified: post.data.lastmod?.toISOString(),
+      url: pageUrl(`/blog/${post.id}`),
+      canonical: canonicalFor(`/blog/${post.id}`, post.data.canonicalUrl),
+      markdown: pathUrl(`/blog/${post.id}.md`),
     }));
 
   return new Response(JSON.stringify(sorted), {

@@ -13,7 +13,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/zpvy5mue44mdffgvuyjm.png)
+  ![Connected nodes illustrate the first article in the series on blockchain for developers.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/zpvy5mue44mdffgvuyjm.png)
 
 There are a lot of choices one can make when designing their application's tech stack. A person can choose from a myriad of languages, frameworks, and tools to help get the job done, and within that landscape of offerings, blockchain presents a powerful option in the developer toolkit. Unfortunately, it is all too often misunderstood, or what is read presents more hype than reality. In this article, discover some of the core benefits of blockchain as a technical choice, with a particular focus on [Polkadot](https://wiki.polkadot.network/).
 

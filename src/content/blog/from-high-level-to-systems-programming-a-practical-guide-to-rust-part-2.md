@@ -2,9 +2,7 @@
 title: 'From High-Level to Systems Programming: A Practical Guide to Rust, Part 2'
 date: '2023-01-02'
 summary: >-
-  In this series, we will be looking at Rust, a language that has been ranked as
-  the most loved language seven years in a row by the Stack Overflow annual
-  survey.
+  Explore systems programming in Rust with inline assembly, C interoperability, and practical examples of concurrency.
 tags:
   - slug: rust
     collection: tags
@@ -14,7 +12,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/1sz90e9gxnd3wdgsgi1n.png)
+  ![The Rust logo appears on a rust-colored cover for A Practical Guide to Rust.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/1sz90e9gxnd3wdgsgi1n.png)
 
 ## Introduction
 

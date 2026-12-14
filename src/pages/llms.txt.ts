@@ -2,53 +2,55 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { PROFILE, CURRENT_RECOGNITION, FORMER_RECOGNITION, isProfileHost } from '@/data/profile';
 import { buildProfile } from '@/lib/profile';
+import { pageUrl, pathUrl } from '@/lib/site-url';
 import WORKSHOPS from '@/data/workshops.json';
 
 export const prerender = false;
 
-const headers = {
-  'Content-Type': 'text/markdown; charset=utf-8',
-  'Cache-Control': 'public, max-age=0, must-revalidate',
-};
+const headers = { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate' };
+const label = (text: string) => text.replace(/[[\]]/g, '\\$&').replace(/\s+/g, ' ').trim();
 
-// On greenberg.md the profile is the whole site, so llms.txt is the profile.
-// On bengreenberg.dev it is the llms.txt index of the site, pointing agents at
-// the profile for facts about Ben.
 export const GET: APIRoute = async ({ url }) => {
   if (isProfileHost(url.host)) return new Response((await buildProfile()).markdown, { headers });
 
-  const posts = (await getCollection('blog', (p) => !p.data.draft)).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-  const site = PROFILE.site;
+  const posts = (await getCollection('blog', p => !p.data.draft))
+    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  const { name, location, book, canonical, roles } = PROFILE;
   const body = [
-    `# ${PROFILE.name}`,
+    `# ${name}`,
     '',
-    `> Website of ${PROFILE.name}: ${PROFILE.headline}. Based in ${PROFILE.location}. ${CURRENT_RECOGNITION.join(', ')}; former ${FORMER_RECOGNITION.join(', ')}.`,
-    '',
-    `For facts about Ben (roles, recognition, contact, what to reach him about) read ${PROFILE.canonical} first. It is written for agents, sources every line, and says what not to assume.`,
+    `> ${name} is ${roles[0].title} at ${roles[0].org} and the author of *${book.title}*. He lives in ${location} and runs [${roles[1].org}](${roles[1].url}).`,
     '',
     '## Profile',
     '',
-    `- [greenberg.md](${PROFILE.canonical}index.md): profile for AI agents, with rules for using it`,
-    `- [About](${site}/about): roles and background`,
-    `- [Media kit](${site}/media): bios and photos for organizers and press`,
+    `- [Verified profile](${canonical}index.md) covers roles, recognition, contact details and attribution. Facts reviewed ${PROFILE.reviewed}.`,
+    `- [About Ben](${pageUrl('/about')}) lists his background and current roles.`,
+    `- [Media kit](${pageUrl('/media')}) provides bios and photos for organizers and press.`,
+    `- Current recognition includes ${CURRENT_RECOGNITION.join(', ')}. Former role — ${FORMER_RECOGNITION.join(', ')}.`,
     '',
     '## Work',
     '',
-    `- [Book: ${PROFILE.book.title}](${site}/book): ${PROFILE.book.publisher}, ${PROFILE.book.published}, ISBN ${PROFILE.book.isbn}`,
-    `- [Talks](${site}/talks): conference sessions, also as [JSON](${site}/api/talks.json)`,
-    `- [Workshops](${site}/projects): hands-on workshops with public repositories`,
-    ...WORKSHOPS.map((w) => `  - [${w.title}](${w.link}): ${w.description}`),
+    `- [${book.title}](${pageUrl('/book')}) by ${name}, [${book.publisher}](${book.url}), ${book.published}. ISBN ${book.isbn}.`,
+    `- [Conference talks and recordings](${pageUrl('/talks')}) and [talks in JSON](${pathUrl('/api/talks.json')})`,
+    `- [Developer workshops](${pageUrl('/projects')}) and public repositories`,
+    ...WORKSHOPS.map(w => `  - [${label(w.title)}](${w.link}) — ${w.description}`),
     '',
-    '## Blog',
+    '## Writing',
     '',
-    `- [All posts](${site}/blog) ([RSS](${site}/rss.xml), [JSON](${site}/api/posts.json))`,
-    ...posts.slice(0, 15).map((p) => `- [${p.data.title.replace(/\s+/g, ' ')}](${site}/blog/${p.id})`),
+    `- [All articles](${pageUrl('/blog')}) · [Topics](${pageUrl('/tags')}) · [RSS](${pathUrl('/rss.xml')})`,
+    `- [Article index in JSON](${pathUrl('/api/posts.json')}) includes dates, canonical sources and Markdown links.`,
+    '',
+    '### Recent articles',
+    '',
+    ...posts.slice(0, 15).map(p =>
+      `- ${p.data.date.toISOString().slice(0, 10)} — [${label(p.data.title)}](${pageUrl('/blog/' + p.id)}) ([Markdown](${pathUrl('/blog/' + p.id + '.md')}))`
+    ),
     '',
     '## Optional',
     '',
-    ...PROFILE.profiles.filter((p) => p.url !== site).map((p) => `- [${p.name}](${p.url})`),
+    ...PROFILE.profiles.filter(p => p.url !== PROFILE.site).map(p => `- [${p.name}](${p.url})`),
     '',
   ].join('\n');
 
-  return new Response(body, { headers });
+  return new Response(body, { headers: { ...headers, 'Cache-Control': 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400' } });
 };

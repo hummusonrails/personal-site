@@ -46,7 +46,7 @@ The brief’s job is to help me make editorial decisions. It should give me enou
 
 My briefs give me an angle, reasons why it's timely, sections with target focus points, specifics I can trace back to verifiable sources, and questions that require my personal input.
 
-![](https://pbs.twimg.com/media/HTeENz-bIAAllBr.jpg)
+![The OpenClaw brief generator shows the topic and settings beside the proposed outline, sources and questions for the writer.](https://pbs.twimg.com/media/HTeENz-bIAAllBr.jpg)
 *An example of my OpenClaw-powered brief generator.*
 
 That example matters more than a prompt recipe would. You can copy someone’s instructions to an agent and still end up with a piece that doesn’t sound like you, because the instructions aren’t where the authorship lives.
@@ -67,7 +67,7 @@ That’s useful tension. Without feedback, I can mistake personal satisfaction f
 
 Since finding this balance, I’ve seen stronger results on X. My impressions are up 130%, engagements up 100%, reposts up 300%, likes up 182%, profile visits up 60%, and follower count up 78%.
 
-![](https://pbs.twimg.com/media/HTeEOD-aUAA_sBx.jpg)
+![Every tracked X metric rose after Ben resumed writing the posts himself. Reposts grew the most, followed by likes and impressions.](https://pbs.twimg.com/media/HTeEOD-aUAA_sBx.jpg)
 *A chart displaying percentage changes in various engagement metrics.*
 
 That's a pretty useful indicator that my readers are also pleased with my approach.

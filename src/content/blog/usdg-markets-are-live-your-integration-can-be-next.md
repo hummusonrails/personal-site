@@ -14,9 +14,9 @@ images: 'https://pbs.twimg.com/media/HVTAxvGacAEKHGd.jpg'
 
 USDG is live on Arbitrum One in GMX markets, the GMX Dollar Vault, Morpho vaults, Fluid, and Uniswap v4. If you're a dev at a DeFi, fintech or trading venue, you can evaluate an integration against markets that exist today. You can also run open source examples for treasury and customer earn flows.
 
-![](https://pbs.twimg.com/media/HVTAyVPaYAAi0dK.jpg)
+![A customer deposit or withdrawal changes both the ledger and the vault position. Reconciliation checks that the two agree.](https://pbs.twimg.com/media/HVTAyVPaYAAi0dK.jpg)
 
-![](https://pbs.twimg.com/media/HVTAx6aasAAovlS.jpg)
+![Treasury USDG is a business asset. In a customer earn product the app tracks each customer’s claim on funds supplied to a vault.](https://pbs.twimg.com/media/HVTAx6aasAAovlS.jpg)
 *One asset, two kinds of record*
 
 Those flows can start with the same dollar balance. They leave your application responsible for different records.
@@ -61,6 +61,6 @@ Choose the obligation you need to model first: a business treasury balance or a 
 
 Then bring those findings to an USDG adoption and integration conversation with the Arbitrum team.
 
-![](https://pbs.twimg.com/media/HVTAyGQa0AABQLA.jpg)
+![After a mint or redemption request, inspect the wallet balance, reconcile Paxos and Arbitrum records, and check the target balance range.](https://pbs.twimg.com/media/HVTAyGQa0AABQLA.jpg)
 
 Start building with the fully open-source examples: https://github.com/hummusonrails/arbitrum-usdg-examples

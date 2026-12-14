@@ -14,7 +14,7 @@ images: 'https://pbs.twimg.com/media/HYdut2YacAA4bVA.jpg'
 
 Codex can now use a browser and a desktop in Codex Cloud. Codex can open your app on its cloud computer to build and test features or reproduce bugs, and you can try the app yourself through a private preview link or over SSH.
 
-![](https://pbs.twimg.com/media/HYduuSuakAEBTLI.jpg)
+![Hummus Rush starts at zero points with 30 seconds on the clock. Players swipe ingredients and avoid tahini jars.](https://pbs.twimg.com/media/HYduuSuakAEBTLI.jpg)
 
 I'm a Codex Ambassador, and the first thing I wanted to know was whether Codex could play something it had just built. So I asked it for a game, had it open the game in Chrome on the cloud computer, and gave it the first round.
 
@@ -30,11 +30,11 @@ My game is called Hummus Rush. Think Fruit Ninja with hummus ingredients. You ha
 
 Here's the full prompt I gave Codex. The highlighted part at the end is what uses the new cloud browser.
 
-![](https://pbs.twimg.com/media/HYduugEawAA4P9n.jpg)
+![Localhost on the Mac points to the Mac. In the cloud desktop, Chrome and the game server share a computer on port 3000.](https://pbs.twimg.com/media/HYduugEawAA4P9n.jpg)
 
 Codex worked for three minutes and 13 seconds and came back with one line. Hummus Rush was running on port 3000 in Cloud Chrome, sitting on the start screen and waiting for a player.
 
-![](https://pbs.twimg.com/media/HYduurvaAAARp6e.jpg)
+![The cloud desktop shows the game running in a browser, with a Take over button below the screen.](https://pbs.twimg.com/media/HYduurvaAAARp6e.jpg)
 
 ## Whose localhost Is It?
 
@@ -52,7 +52,7 @@ This is what it looks like in OpenAI's launch demo, with Codex in control of a f
 
 Browser and Computer Use aren't in every cloud task yet. OpenAI's docs say the controls you see depend on your app version, workspace, and environment. If you don't see Desktop in the side panel, check those first. Browser and Computer Use in Codex Cloud
 
-![](https://pbs.twimg.com/media/HYduuCdaUAAzTab.png)
+![The final prompt asks Codex to start the server, open the port in its cloud browser, and leave the game ready to play.](https://pbs.twimg.com/media/HYduuCdaUAAzTab.png)
 
 ## Desktop or a Private Preview
 
@@ -71,7 +71,7 @@ With the game waiting on the start screen, I gave Codex the first round and watc
 
 With 26 seconds left it had 4 points. At 13 seconds it was up to 20. With three seconds to go it had 30, and when the clock hit zero the board said Time's up with a final score of 34.
 
-![](https://pbs.twimg.com/media/HYduu5taEAEKS3J.jpg)
+![Four screenshots show the score rising from 4 to 20 to 30 and then 34 as time runs out.](https://pbs.twimg.com/media/HYduu5taEAEKS3J.jpg)
 
 The game was still open on the cloud desktop with a Play again button. The second round was mine to take from my Mac, in the same window.
 
@@ -87,7 +87,7 @@ Watch Codex work through it in Desktop and take over when you want to try it you
 
 I walk through the whole thing, including the round Codex played, in the video: 
 
-![](https://pbs.twimg.com/media/HYduvHOb0AAZ8Bc.jpg)
+![Ben points to the Hummus Rush start screen under the words “Codex Cloud controls Chrome.”](https://pbs.twimg.com/media/HYduvHOb0AAZ8Bc.jpg)
 *https://www.youtube.com/watch?v=RUIlBLA8e6E*
 
 I've got 34 points to beat.

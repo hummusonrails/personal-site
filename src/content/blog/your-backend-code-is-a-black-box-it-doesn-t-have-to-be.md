@@ -20,7 +20,7 @@ You don't have a code problem. You have a verifiability problem.
 
 ## The case for publicly auditable code
 
-![](https://pbs.twimg.com/media/HEzp1x2akAAKoCh.jpg)
+![The Axum API reads scoring rules from SQLite and delegates the verifiable computation to an onchain Stylus contract.](https://pbs.twimg.com/media/HEzp1x2akAAKoCh.jpg)
 
 Most backend engineers don't think about code auditability because most code doesn't need it. Your CRUD endpoints, your auth flows, and your data transformations are internal concerns. Nobody outside your org needs to verify them.
 
@@ -70,7 +70,7 @@ Fair. Onchain computation has historically been expensive. That's the whole reas
 
 Stylus changes the math. WASM execution on Arbitrum is dramatically cheaper than EVM execution for compute-heavy workloads. **The scoring engine used over 90% less gas than the equivalent Solidity contract** performing the same work. Storage operations cost the same either way, but iterative math, weighted calculations, and loop-heavy logic is where WASM pulls ahead.
 
-![](https://pbs.twimg.com/media/HEzpvL5a4AACH-8.jpg)
+![Moving scoring into a contract lets a third party check the result independently while the API keeps its existing inputs and outputs.](https://pbs.twimg.com/media/HEzpvL5a4AACH-8.jpg)
 
 This isn't a contrived benchmark. RedStone, an oracle provider, published similar results after porting their verification logic to Stylus. Compute-intensive work is where this architecture pays for itself.
 
@@ -94,7 +94,7 @@ Your database, your auth, your business logic, none of that moves. You add a fun
 
 The scoring engine repo has working code, setup instructions, and benchmarks comparing three execution paths: onchain Stylus, onchain Solidity, and offchain Rust. It's a concrete starting point, but the approach applies anywhere you need auditable computation.
 
-![](https://pbs.twimg.com/media/HEzp5qNaIAAU24j.jpg)
+![A shared Rust crate supplies the same data types to a WebAssembly contract and a native Axum server.](https://pbs.twimg.com/media/HEzp5qNaIAAU24j.jpg)
 
 ## **You're adding a deployment target, not adopting a new lifestyle**
 

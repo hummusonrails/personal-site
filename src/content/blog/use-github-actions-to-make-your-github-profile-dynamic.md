@@ -15,7 +15,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/t3ggg3o8so8btyijcxg3.png)
+  ![Gears turn above a laptop showing a GitHub profile that updates automatically.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/t3ggg3o8so8btyijcxg3.png)
 
 Where do people first discover you online? Perhaps your social media presence is the first thing people find when they search for you, or perhaps it's the portfolio site you created for yourself. However, if you use GitHub to share your code and participate in open source projects, then your GitHub profile may be the first place people go to in order to learn more about you.
 

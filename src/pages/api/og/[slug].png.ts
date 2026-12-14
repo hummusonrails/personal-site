@@ -46,6 +46,7 @@ export const GET: APIRoute = async ({ props }) => {
   const fontBold = loadFont('SpaceGrotesk-Bold.ttf');
 
   const dateStr = new Date(date).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -58,6 +59,7 @@ export const GET: APIRoute = async ({ props }) => {
 
   const svg = await satori(
     {
+      key: null,
       type: 'div',
       props: {
         style: {

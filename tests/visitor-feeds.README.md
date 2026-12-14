@@ -25,6 +25,18 @@ signals through Vitest's fake clock. It does not pretend that native
 `AbortSignal.timeout` responds to fake timers. Every test restores the globals,
 deadline factory and timers. Unknown outbound fetches fail the assertions.
 
+The homepage includes three featured videos and six Shorts in its first HTML
+response. The tests check the actual links and local thumbnails in both the
+shell and the response rendered during an upstream outage. The live island
+still replaces the selection when the feed works. To refresh the offline
+selection, update `src/data/youtube.ts` and the matching 480 × 360
+`public/static/images/youtube/<id>.jpg` files together. The production build
+creates the AVIF versions.
+
+`youtube.test.ts` also exercises mixed video and Shorts links, unavailable
+videos, and temporary rate limits. `public-site.test.ts` checks generated
+articles, Markdown responses, metadata, local links and sitemap entries.
+
 Cases cover success, either feed held until timeout with the other succeeding,
 both timing out, separate HTTP 500/network abort for either feed, and YouTube
 availability/classification timeouts across three entries. RSS deadlines are

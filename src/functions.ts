@@ -1,17 +1,9 @@
-export const fetchAndSortBlogPosts = async () => {
-  const postFiles = import.meta.glob('../src/content/blog/*.md', { eager: true });
-  
-  const posts = Object.entries(postFiles).map(([file, mod]: any) => {
-    return {
-      ...mod.frontmatter,
-      id: file.split('/').pop().replace('.md', ''),
-      Component: mod.default,
-    };
-  });
+import { getCollection } from 'astro:content';
 
-  return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-};
+// RSS needs the same slugs, dates and authors as the published HTML. Avoid
+// importing a second copy of every Markdown component into the feed build.
+export const fetchAndSortBlogPosts = async () => (await getCollection('blog'))
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .map(({ id, data }) => ({ id, ...data }));
 
-export const excludeDrafts = (post) => {
-  return import.meta.env.PROD ? !post.draft : true;
-};
+export const excludeDrafts = (post: { draft?: boolean }) => !post.draft;

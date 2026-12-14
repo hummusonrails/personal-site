@@ -1,0 +1,12 @@
+---
+import { thumbnailPreview, thumbnailUrl } from '@/data/youtube';
+
+interface Props { id: string }
+const { id } = Astro.props;
+const preview = thumbnailPreview(id);
+---
+
+<picture>
+  {preview && <source type="image/avif" srcset={preview} />}
+  <img src={thumbnailUrl(id)} width="480" height="360" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+</picture>

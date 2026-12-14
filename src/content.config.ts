@@ -21,12 +21,12 @@ const blog = defineCollection({
     schema: z.object({
         title: z.string(),
         date: z.coerce.date(),
-        tags: z.array(reference('tags')).default(['posts']),
+        tags: z.array(reference('tags')).default([{ collection: 'tags', id: 'posts' }]),
         lastmod: z.coerce.date().optional(),
         draft: z.boolean().default(false),
         summary: z.string().optional(),
         images: z.string().optional(),
-        authors: z.array(reference('authors')).default(['default']),
+        authors: z.array(reference('authors')).default([{ collection: 'authors', id: 'default' }]),
         // TODO: Add support for tags-and-list layout
         layout: z.enum(['list', 'tags-and-list']).default('list'),
         bibliography: z.string().optional(),

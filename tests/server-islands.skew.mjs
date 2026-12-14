@@ -57,7 +57,7 @@ if (process.argv[2] === 'serve') {
     if (url === 'https://codeplusconduct.substack.com/feed') return new Response(subFeed);
     throw new Error(`unexpected outbound ${url}`);
   };
-  const entry = path.join(process.argv[3], 'functions/_render.func/dist/server/entry.mjs');
+  const entry = serverEntry(process.argv[3]);
   const { default: app } = await import(entry);
   const server = http.createServer(async (req, res) => {
     try {
@@ -81,6 +81,17 @@ if (process.argv[2] === 'serve') {
       process.exitCode = 1;
     }
   }
+}
+
+// The adapter computes the entry path relative to the common parent of
+// traced files. An isolated build with linked dependencies can have a
+// different parent from a checkout. Use the handler Vercel actually runs.
+function serverEntry(out) {
+  const dir = path.join(out, 'functions/_render.func');
+  const { handler } = JSON.parse(fs.readFileSync(path.join(dir, '.vc-config.json'), 'utf8'));
+  const entry = path.resolve(dir, handler);
+  assert(entry.startsWith(dir + path.sep) && fs.existsSync(entry), 'packaged Vercel handler exists');
+  return entry;
 }
 
 function redact(text) {
@@ -350,8 +361,9 @@ async function main() {
     const b = {};
     for (const [name, env] of Object.entries(ROWS)) {
       b[name] = await build(name, env);
-      const embeds = (key) => fs.readdirSync(path.join(b[name].out, 'functions/_render.func/dist/server'), { recursive: true })
-        .some((f) => f.endsWith('.mjs') && fs.readFileSync(path.join(b[name].out, 'functions/_render.func/dist/server', f), 'utf8').includes(key));
+      const serverDir = path.dirname(serverEntry(b[name].out));
+      const embeds = (key) => fs.readdirSync(serverDir, { recursive: true })
+        .some((f) => f.endsWith('.mjs') && fs.readFileSync(path.join(serverDir, f), 'utf8').includes(key));
       b[name].embedsShared = embeds(shared);
       b[name].embedsOther = embeds(other);
       log('build', {

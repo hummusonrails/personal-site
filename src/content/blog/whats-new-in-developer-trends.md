@@ -13,7 +13,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/lg84ypuyae67v11gwqrw.png)
+  ![The 2024 Stack Overflow Developer Survey is the source for the trends in this article.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/lg84ypuyae67v11gwqrw.png)
 
 Every year, the [Stack Overflow Developer Survey](https://survey.stackoverflow.co/2024/) provides a treasure trove of insights into the state of the developer ecosystem. The 2024 edition is no exception, with over 65,000 developers sharing their experiences, preferences, and aspirations. As someone deeply interested in Ruby, Rails, data management, and web dev, I found this year’s survey particularly interesting. 
 

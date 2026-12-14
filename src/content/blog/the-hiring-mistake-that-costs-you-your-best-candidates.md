@@ -28,7 +28,7 @@ The author who became a developer brings documentation skills that make your cod
 
 These skills don't appear on a CS curriculum. They come from years of professional experience in other fields. And they compound with technical ability in ways that are hard to quantify but impossible to ignore once you've seen them in action.
 
-![](https://pbs.twimg.com/media/G-4PBFCWYAA5iNG.png)
+![The hiring comparison pairs a technically trained candidate with a career switcher who brings technical and interpersonal skills.](https://pbs.twimg.com/media/G-4PBFCWYAA5iNG.png)
 
 ## Meet Sophie
 
@@ -74,7 +74,7 @@ My first manager didn't hire me for altruistic reasons. There was a cost-saving 
 
 My education and communication background shaped how I approached every technical problem, every code review, every stakeholder meeting. The strategic planning skills I developed running programs transferred directly to architecting systems. The communication skills I built explaining complex policies to community members helped me write better documentation and give clearer code reviews.
 
-![](https://pbs.twimg.com/media/G-4P2MpWAAA40uY.png)
+![The illustrated traditional path runs from childhood coding through a computer science degree and internships to a first job.](https://pbs.twimg.com/media/G-4P2MpWAAA40uY.png)
 
 ## The data backs this up
 

@@ -14,7 +14,7 @@ images: 'https://pbs.twimg.com/media/HYmy8eha8AAv3aS.jpg'
 
 You ship an MCP server that serves skills: the SKILL.md instructions a client loads so its agent knows how your team does a job, like checking whether an order qualifies for a return before opening one. Your release job runs MCP Inspector's skills/list --verify and goes green. Until Inspector 2.17.0 came out on November 27, that green could mean your server was serving zero skills. Inspector 2.17.0 release notes
 
-![](https://pbs.twimg.com/media/HYmy9BVboAAWxR6.jpg)
+![“Empty MCP skills fail” above the Inspector error skills_empty and exit code 13.](https://pbs.twimg.com/media/HYmy9BVboAAWxR6.jpg)
 
 The new release closes that case. It leaves a second gap open, and that one is yours to close: Inspector checks that the skills your server serves are well formed, and it has no way to know which skills you meant to ship.
 
@@ -38,7 +38,7 @@ Same server, same command, two versions of Inspector.
 
 If your job pins Inspector at 2.16.0 or earlier, move it to 2.17.0. The same release fixes a security issue in the guard that blocks requests to cloud metadata addresses, so the upgrade buys you two fixes. GHSA-v2gx-m79c-pvxj
 
-![](https://pbs.twimg.com/media/HYmy818aoAE6tYh.jpg)
+![Both builds pass Inspector verification. The check for prepare-return succeeds with that skill installed and fails with print-label installed.](https://pbs.twimg.com/media/HYmy818aoAE6tYh.jpg)
 
 If one of your servers is meant to serve no skills, allow exit 13 in that one job, for example with || [ $? -eq 13 ] after the command. Let it fail the build everywhere else.
 
@@ -48,7 +48,7 @@ I ran the check against two builds of a small support desk server. One served pr
 
 Inspector's job is conformance. Which skills belong in a release is a fact about your release, so your release job has to state it. --verify writes one JSON report per skill to standard output and its human summary to standard error, so you can save the reports and assert on them. Inspector skill verification docs
 
-![](https://pbs.twimg.com/media/HYmy8ria4AA5EP7.jpg)
+![With the same empty catalog, Inspector 2.16 exits 0 and 2.17 reports skills_empty and exits 13.](https://pbs.twimg.com/media/HYmy8ria4AA5EP7.jpg)
 
 I ran both builds and the jq check on camera, so you can watch each step: MCP Inspector 2.17 fails empty skills. The wrong skill still passes.
 

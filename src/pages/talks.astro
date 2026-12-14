@@ -1,233 +1,139 @@
 ---
-import { getCollection } from "astro:content";
-import RootLayout from "@/layouts/RootLayout.astro";
+import { getCollection } from 'astro:content';
+import RootLayout from '@/layouts/RootLayout.astro';
 import { SITE_METADATA } from '@/consts';
 
-const talks = await getCollection("talks");
-const sortedTalks = talks.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+export const prerender = true;
 
-// Extract YouTube video IDs from links
-function getYouTubeId(url: string) {
-    if (!url) return null;
-    const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\?\/]+)/,
-        /youtube\.com\/live\/([^&\?\/]+)/
-    ];
-    for (const pattern of patterns) {
-        const match = url.match(pattern);
-        if (match) return match[1];
-    }
-    return null;
+function recordingId(link: string) {
+  const url = new URL(link);
+  const id = url.hostname === 'youtu.be' ? url.pathname.slice(1)
+    : /^(www\.)?youtube\.com$/.test(url.hostname)
+      ? url.searchParams.get('v') ?? url.pathname.match(/^\/(?:live|embed)\/([^/]+)/)?.[1]
+      : null;
+  return id && /^[\w-]{11}$/.test(id) ? id : undefined;
 }
 
-// Separate recent talks (2022+) from older talks
-const cutoffYear = 2022;
-
-const recentTalks = sortedTalks
-    .filter(talk => new Date(talk.data.date).getFullYear() >= cutoffYear)
-    .map(talk => ({
-        ...talk,
-        youtubeId: getYouTubeId(talk.data.link)
-    }));
-
-const olderTalks = sortedTalks
-    .filter(talk => new Date(talk.data.date).getFullYear() < cutoffYear);
-
-const firstVideoWithYouTube = recentTalks.find(talk => talk.youtubeId !== null);
+const talks = (await getCollection('talks'))
+  .map(({ data }) => ({ ...data, youtubeId: recordingId(data.link) }))
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
+const recent = talks.filter(t => t.date.getUTCFullYear() >= 2022);
+const older = talks.filter(t => t.date.getUTCFullYear() < 2022);
+const first = recent.find(t => t.youtubeId);
+const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US', {
+  year: 'numeric', month: 'long', day: day ? 'numeric' : undefined, timeZone: 'UTC',
+});
 ---
 
-<RootLayout title="Conference talks | Ben Greenberg">
-    <div class="section-container animate-fade-in">
-        <div class="max-w-7xl mx-auto">
-            <header class="interior-title">
-                <p class="folio-label">Speaking</p><h1>Conference talks<span>.</span></h1>
-                <p>Watch a recording or invite me to speak to your developer community.</p>
-                <div class="journal-actions"><a class="journal-button" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Invite me to speak ↗</a><a class="journal-link" href="/media">Speaker bio &amp; photos →</a></div>
-            </header>
-            <div class="theater-container mb-12" role="region" aria-label="Talk recordings">
-                    <div class="talk-screen">
-                        <div id="theater-screen" class="w-full h-full">
-                            {firstVideoWithYouTube && firstVideoWithYouTube.youtubeId ? (
-                                <iframe
-                                    id="video-player"
-                                    class="w-full h-full"
-                                    style="border: 0;"
-                                    src={`https://www.youtube.com/embed/${firstVideoWithYouTube.youtubeId}`}
-                                    title={`${firstVideoWithYouTube.data.presentation} - ${firstVideoWithYouTube.data.conference}`}
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                    allowFullScreen
-                                ></iframe>
-                            ) : (
-                                <div class="w-full h-full flex flex-col items-center justify-center text-dark-text-muted p-8 text-center">
-                                    <svg class="w-24 h-24 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                    </svg>
-                                    <p class="text-lg">Select a talk to begin</p>
-                                </div>
-                            )}
-                        </div>
-                        <div id="no-video-placeholder" class="w-full h-full hidden flex-col items-center justify-center text-dark-text-muted p-8 text-center">
-                            <svg class="w-24 h-24 mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                            </svg>
-                            <p class="text-lg font-semibold mb-2">Video Not Available Yet</p>
-                            <p class="text-sm">This talk recording is coming soon</p>
-                        </div>
-                    
-                    </div>
-
-                <!-- Current Talk Info -->
-                <div id="current-talk-info" class="mt-4" role="status" aria-live="polite">
-                    <p id="current-talk-title" class="text-xl font-semibold mb-1">{firstVideoWithYouTube?.data.presentation}</p>
-                    <p id="current-talk-details" class="text-dark-text-secondary text-sm">{firstVideoWithYouTube?.data.conference}</p>
-                </div>
-            </div>
-
-            <!-- Talk Selection Grid -->
-            <div role="region" aria-labelledby="recent-talks-heading">
-                <h2 id="recent-talks-heading" class="text-2xl font-bold mb-6">Recent Talks</h2>
-                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {recentTalks.map((talk) => (
-                        <button
-                            class="talk-card card text-left focus:ring-2 focus:ring-(--text-muted) focus:outline-hidden transition-colors cursor-pointer group"
-                            data-youtube-id={talk.youtubeId || ''}
-                            data-has-video={talk.youtubeId ? 'true' : 'false'}
-                            data-title={talk.data.presentation}
-                            data-conference={talk.data.conference}
-                            data-date={new Date(talk.data.date).toLocaleDateString("en-US", {
-                                year: "numeric",
-                                month: "long"
-                            })}
-                            aria-label={`Play ${talk.data.presentation} from ${talk.data.conference}${talk.youtubeId ? '' : ' (video not yet available)'}`}
-                        >
-                            <div class="aspect-video bg-dark-surface rounded-sm overflow-hidden mb-4 relative">
-                                {talk.youtubeId ? (
-                                    <>
-                                        <img
-                                            src={`https://img.youtube.com/vi/${talk.youtubeId}/maxresdefault.jpg`}
-                                            alt={`Video thumbnail for ${talk.data.presentation} presented at ${talk.data.conference}`}
-                                            class="w-full h-full object-cover"
-                                            onerror={`this.onerror=null;this.src='https://img.youtube.com/vi/${talk.youtubeId}/hqdefault.jpg'`}
-                                        />
-                                        <div class="absolute inset-0 bg-black/30 flex items-center justify-center" aria-hidden="true">
-                                            <svg class="w-14 h-14 text-white opacity-80" fill="currentColor" viewBox="0 0 24 24">
-                                                <path d="M8 5v14l11-7z"/>
-                                            </svg>
-                                        </div>
-                                    </>
-                                ) : (
-                                    <div class="w-full h-full flex flex-col items-center justify-center text-dark-text-muted">
-                                        <svg class="w-12 h-12 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                        </svg>
-                                        <p class="text-xs">Video Not Available</p>
-                                    </div>
-                                )}
-                            </div>
-                            <h3 class="font-semibold mb-2 group-hover:text-(--text-primary) transition-colors">
-                                {talk.data.presentation}
-                            </h3>
-                            <p class="text-sm text-dark-text-secondary">
-                                {talk.data.conference} • {talk.data.region}
-                            </p>
-                            <p class="text-xs text-dark-text-muted mt-1">
-                                {new Date(talk.data.date).toLocaleDateString("en-US", {
-                                    year: "numeric",
-                                    month: "long"
-                                })}
-                            </p>
-                        </button>
-                    ))}
-                </div>
-            </div>
-
-            <!-- Older Talks -->
-            {olderTalks.length > 0 && (
-                <div class="mt-16" role="region" aria-labelledby="earlier-talks-heading">
-                    <h2 id="earlier-talks-heading" class="text-2xl font-bold mb-6">Earlier Talks & Events</h2>
-                    <div class="grid md:grid-cols-2 gap-6">
-                        {olderTalks.map((talk) => (
-                            <a
-                                href={talk.data.link}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="card focus:ring-2 focus:ring-(--text-muted) focus:outline-hidden transition-colors group"
-                                aria-label={`View ${talk.data.presentation} from ${talk.data.conference} (opens in new tab)`}
-                            >
-                                <h3 class="font-semibold mb-2 group-hover:text-(--text-primary) transition-colors">
-                                    {talk.data.presentation}
-                                </h3>
-                                <p class="text-sm text-dark-text-secondary">
-                                    {talk.data.conference} • {talk.data.region}
-                                </p>
-                                <p class="text-xs text-dark-text-muted mt-1">
-                                    {new Date(talk.data.date).toLocaleDateString("en-US", {
-                                        year: "numeric",
-                                        month: "long",
-                                        day: "numeric"
-                                    })}
-                                </p>
-                            </a>
-                        ))}
-                    </div>
-                </div>
-            )}
+<RootLayout title="Conference talks | Ben Greenberg"
+  description="Watch Ben Greenberg’s technical talks on developer tools, AI and WebAssembly, explore past events and invite him to speak at your conference."
+  items={talks.map(t => ({ name: `${t.presentation} at ${t.conference}`, url: t.link }))}>
+  <div class="section-container">
+    <header class="interior-title">
+      <p class="folio-label">Speaking</p><h1>Conference talks<span>.</span></h1>
+      <p>Watch a recording or invite me to speak to your developer community.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Invite me to speak <span aria-hidden="true">↗</span></a>
+        <a class="journal-link" href="/media">Speaker bio &amp; photos <span aria-hidden="true">→</span></a>
+      </div>
+    </header>
+    {first && (
+      <section class="theater-container mb-12" aria-label="Talk recordings">
+        <div id="theater-screen" class="talk-screen">
+          <a id="play-recording" class="talk-poster" href={first.link} data-youtube-id={first.youtubeId}
+            data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
+            <img src={`https://i.ytimg.com/vi/${first.youtubeId}/maxresdefault.jpg`} width="1280" height="720" alt="" fetchpriority="high"
+              onerror={`this.onerror=null;this.src='https://i.ytimg.com/vi/${first.youtubeId}/hqdefault.jpg'`} />
+            <span class="play-label"><span aria-hidden="true">▶</span> Play recording<span class="sr-only"> of {first.presentation} at {first.conference}</span></span>
+          </a>
         </div>
-    </div>
+        <div id="current-talk-info" class="mt-4" role="status" aria-atomic="true">
+          <p id="current-talk-title" class="text-xl font-semibold mb-1">{first.presentation}</p>
+          <p id="current-talk-details" class="text-dark-text-secondary text-sm">{first.conference} • {formatDate(first.date)}</p>
+        </div>
+      </section>
+    )}
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const talkCards = document.querySelectorAll('.talk-card');
-            const theaterScreen = document.getElementById('theater-screen');
-            const videoPlayer = document.getElementById('video-player') as HTMLIFrameElement;
-            const noVideoPlaceholder = document.getElementById('no-video-placeholder');
-            const currentTalkInfo = document.getElementById('current-talk-info');
-            const currentTalkTitle = document.getElementById('current-talk-title');
-            const currentTalkDetails = document.getElementById('current-talk-details');
+    <section aria-labelledby="recent-talks-heading">
+      <h2 id="recent-talks-heading" class="text-2xl font-bold mb-6">Recent Talks</h2>
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {recent.map((talk) => (
+          <a href={talk.link} class="talk-card card group" data-youtube-id={talk.youtubeId}
+            data-title={talk.presentation} data-conference={talk.conference} data-date={formatDate(talk.date)}>
+            <div class="talk-preview aspect-video rounded-sm overflow-hidden mb-4">
+              {talk.youtubeId ? (
+                <>
+                  <img src={`https://i.ytimg.com/vi/${talk.youtubeId}/hqdefault.jpg`}
+                    width="480" height="360" alt="" loading="lazy" decoding="async" />
+                  <span class="play-label"><span aria-hidden="true">▶</span><span class="sr-only">Play recording</span></span>
+                </>
+              ) : (
+                <span>Event details <span aria-hidden="true">↗</span></span>
+              )}
+            </div>
+            <h3 class="font-semibold mb-2">{talk.presentation}</h3>
+            <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.region}</p>
+            <time class="text-xs text-dark-text-muted" datetime={talk.date.toISOString()}>{formatDate(talk.date)}</time>
+          </a>
+        ))}
+      </div>
+    </section>
 
-            talkCards.forEach(card => {
-                card.addEventListener('click', () => {
-                    const youtubeId = card.getAttribute('data-youtube-id');
-                    const hasVideo = card.getAttribute('data-has-video') === 'true';
-                    const title = card.getAttribute('data-title');
-                    const conference = card.getAttribute('data-conference');
-                    const date = card.getAttribute('data-date');
+    {older.length > 0 && (
+      <section class="mt-16" aria-labelledby="earlier-talks-heading">
+        <h2 id="earlier-talks-heading" class="text-2xl font-bold mb-6">Earlier Talks &amp; Events</h2>
+        <div class="grid md:grid-cols-2 gap-6">
+          {older.map((talk) => (
+            <a href={talk.link} target="_blank" rel="noopener noreferrer" class="card">
+              <h3 class="font-semibold mb-2">{talk.presentation}</h3>
+              <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.region}</p>
+              <time class="text-xs text-dark-text-muted" datetime={talk.date.toISOString()}>{formatDate(talk.date, true)}</time>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
 
-                    if (hasVideo && youtubeId && videoPlayer && theaterScreen && noVideoPlaceholder) {
-                        // Show video player, hide placeholder
-                        theaterScreen.style.display = 'block';
-                        noVideoPlaceholder.style.display = 'none';
-                        videoPlayer.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1`;
-                        videoPlayer.title = `${title} - ${conference}`;
-                    } else if (!hasVideo && theaterScreen && noVideoPlaceholder && videoPlayer) {
-                        // Show placeholder, hide video player
-                        theaterScreen.style.display = 'none';
-                        noVideoPlaceholder.style.display = 'flex';
-                        videoPlayer.src = 'about:blank';
-                    }
-                    
-                    // Update current talk info
-                    if (currentTalkTitle && currentTalkDetails && currentTalkInfo) {
-                        currentTalkTitle.textContent = title || '';
-                        currentTalkDetails.textContent = `${conference} • ${date}`;
-                        currentTalkInfo.style.opacity = '1';
-                    }
+  <script>
+    // The poster and grid are ordinary destination links without JavaScript.
+    // Only load the player when someone asks to watch a recording here.
+    const screen = document.getElementById('theater-screen');
+    document.querySelectorAll<HTMLAnchorElement>('a[data-youtube-id]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (!screen || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        event.preventDefault();
+        const { youtubeId, title, conference, date } = link.dataset;
+        const url = new URL(`https://www.youtube.com/embed/${youtubeId}`);
+        url.searchParams.set('autoplay', '1');
+        const start = new URL(link.href).searchParams.get('t')?.match(/^(\d+)s?$/)?.[1];
+        if (start) url.searchParams.set('start', start);
 
-                    // Scroll to theater
-                    const theaterContainer = document.querySelector('.theater-container');
-                    theaterContainer?.scrollIntoView({ 
-                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-                        block: 'center' 
-                    });
-                    
-                    // Set focus to video player for keyboard users
-                    setTimeout(() => {
-                        if (hasVideo && videoPlayer) {
-                            videoPlayer.focus();
-                        }
-                    }, 500);
-                });
-            });
-        });
-    </script>
+        const player = document.createElement('iframe');
+        player.id = 'video-player';
+        player.className = 'w-full h-full';
+        player.title = `${title} - ${conference}`;
+        player.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        player.allowFullscreen = true;
+        player.src = url.href;
+        screen.replaceChildren(player);
+        document.getElementById('current-talk-title')!.textContent = title ?? '';
+        document.getElementById('current-talk-details')!.textContent = `${conference} • ${date}`;
+        player.focus({ preventScroll: true });
+        screen.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      });
+    });
+  </script>
 </RootLayout>
+
+<style>
+  .talk-poster, .talk-preview { display: grid; place-items: center; position: relative; }
+  .talk-poster { height: 100%; }
+  .talk-preview { background: var(--paper); color: var(--text-secondary); }
+  .talk-poster img, .talk-preview img { position: absolute; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+  .play-label { position: relative; display: flex; align-items: center; gap: .75rem; padding: .8rem 1.2rem; border-radius: 2rem; background: #191c1b; color: white; font-weight: 600; }
+  .talk-preview .play-label { width: 3rem; height: 3rem; justify-content: center; padding: 0 0 0 .2rem; }
+  a:hover .play-label, a:focus-visible .play-label { color: #191c1b; background: #d5f64d; }
+  .card:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
+</style>

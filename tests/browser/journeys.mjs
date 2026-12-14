@@ -33,8 +33,8 @@ async function context(options = {}) {
   });
   return ctx;
 }
-async function run(name, fn) {
-  const ctx = await context();
+async function run(name, fn, options) {
+  const ctx = await context(options);
   try { await fn(ctx); results.push({ name, status: 'PASS' }); console.log('PASS', name); }
   catch (error) { results.push({ name, status: 'FAIL', error: error.stack }); console.log('FAIL', name, error.message); }
   finally { await ctx.close(); }
@@ -47,7 +47,7 @@ async function checkArticle(page, article) {
   const [res] = await Promise.all([page.waitForNavigation(), anchor.click()]);
   assert.equal(res.status(), 200, `${article.title}: HTTP ${res.status()}`);
   assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), article.href);
-  assert.ok((await page.locator('h1').textContent()).replace(/\s+/g, ' ').includes(article.title));
+  assert.ok((await page.locator('#main-content h1').textContent()).replace(/\s+/g, ' ').includes(article.title));
   return res;
 }
 async function checkBook(page, ctx) {
@@ -71,7 +71,8 @@ const feedCards = [
 async function checkFeedCards(page) {
   for (const { card, title, records } of feedCards) {
     const cards = page.locator(card);
-    await cards.first().waitFor();
+    // The initial page already has local selections. Wait for the live refresh.
+    await cards.filter({ hasText: records[0].title }).waitFor();
     assert.equal(await cards.count(), records.length, `${card} count`);
     for (const [i, record] of records.entries()) {
       const item = cards.nth(i);
@@ -79,8 +80,46 @@ async function checkFeedCards(page) {
       assert.equal((await item.locator(title).textContent()).trim(), record.title, `${card} ${i} title`);
       assert.equal(await item.locator('time').getAttribute('datetime'), record.date, `${card} ${i} date`);
       assert.ok((await item.locator('time').textContent()).trim(), `${card} ${i} date text`);
+      if (card === '.yt-card') {
+        const img = item.locator('img');
+        assert.equal(await img.getAttribute('src'), `https://i.ytimg.com/vi/${youtubeVideos[i].id}/hqdefault.jpg`);
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+      }
     }
   }
+}
+for (const js of [true, false]) await run(`local YouTube thumbnails with ${js ? 'a blocked island' : 'JavaScript disabled'}`, async ctx => {
+  await ctx.route('**/_server-islands/YouTubeFeed*', route => route.abort());
+  const page = await ctx.newPage();
+  await go(page, '/');
+  if (!js) assert.ok(await page.locator('.site-nav-links').isVisible(), 'no-script navigation');
+  for (const [selector, count] of [['.yt-card', 3], ['.yt-short', 6]]) {
+    const cards = page.locator(selector);
+    assert.equal(await cards.count(), count);
+    for (const card of await cards.all()) {
+      const url = new URL(await card.getAttribute('href'));
+      const id = url.searchParams.get('v') ?? url.pathname.split('/').pop();
+      const image = card.locator('img');
+      assert.equal(await image.getAttribute('src'), `/static/images/youtube/${id}.jpg`);
+      await image.scrollIntoViewIfNeeded();
+      const loaded = await image.evaluate(async img => {
+        await img.decode();
+        return [new URL(img.currentSrc).pathname, img.naturalWidth, img.naturalHeight];
+      });
+      assert.deepEqual(loaded, [`/previews/youtube-${id}.avif`, ...(selector === '.yt-short' ? [203, 360] : [480, 270])]);
+    }
+  }
+}, { javaScriptEnabled: js, viewport: { width: 375, height: 812 } });
+
+async function startRecording(page) {
+  assert.equal(await page.locator('iframe').count(), 0, 'player does not load before activation');
+  const poster = page.getByRole('link', { name: /^Play recording of/ });
+  assert.equal(await poster.getAttribute('href'), recording.link);
+  await poster.focus();
+  await page.keyboard.press('Enter');
+  await page.frameLocator('#video-player').getByRole('button', { name: 'Fixture player control' }).waitFor();
+  assert.equal(await page.locator('#video-player').getAttribute('title'), `${recording.presentation} - ${recording.conference}`);
 }
 await run('reader journey: three dated articles and published book', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
@@ -118,18 +157,18 @@ await run('organizer and all shared navigation pairs', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
   assert.equal(await page.locator('a').filter({ hasText: 'Invite me to speak' }).getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Speaking', exact: true }).click();
-  assert.equal(await page.locator('#video-player').getAttribute('title'), `${recording.presentation} - ${recording.conference}`);
+  await startRecording(page);
   assert.equal(await page.locator('a').filter({ hasText: 'Invite me to speak' }).getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
   const [media] = await Promise.all([page.waitForNavigation(), page.getByRole('link', { name: 'Speaker bio & photos' }).click()]);
   assert.equal(media.status(), 200, 'Media kit: HTTP '+media.status());
   assert.equal(new URL(page.url()).pathname, '/media');
-  assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), 'Media kit');
+  assert.equal((await page.locator('#main-content h1').textContent()).replace(/\s+/g, ' ').trim(), 'Media kit');
   for (const [, source] of sections) for (const [label, target] of sections) {
     await go(page, source); const link = page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: label, exact: true });
     assert.equal(await link.getAttribute('href'), target);
     await Promise.all([page.waitForURL(url => url.pathname.replace(/\/$/, '') === target), link.click()]);
     assert.equal(new URL(page.url()).pathname.replace(/\/$/, ''), target);
-    assert.equal((await page.locator('h1').textContent()).replace(/\s+/g, ' ').trim(), headings[target]);
+    assert.equal((await page.locator('#main-content h1').textContent()).replace(/\s+/g, ' ').trim(), headings[target]);
   }
 });
 const expectedColors = {
@@ -192,6 +231,7 @@ for (const width of [1280, 375]) await run(`keyboard tab and reverse order, menu
     const invitation = page.getByRole('link', { name: 'Invite me to speak' }); await invitation.focus();
     await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), '/media');
     await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
+    await startRecording(page);
     const frame = page.locator('#video-player'); await frame.focus();
     await page.keyboard.press('Tab'); // enters controlled iframe control
     assert.equal(await page.frameLocator('#video-player').getByRole('button', {name:'Fixture player control'}).evaluate(el=>el===el.ownerDocument.activeElement), true);
@@ -206,6 +246,7 @@ for (const width of [1280, 375]) for (const theme of ['light', 'dark']) await ru
   const ctx = await context({ viewport: { width, height: width === 375 ? 812 : 800 }, colorScheme: theme });
   try {
     const page = await ctx.newPage(); await go(page, '/talks');
+    await startRecording(page);
     for (const cycle of width === 375 ? [false, true] : [false]) {
       if (cycle) { await page.locator('#site-nav-burger').click(); await page.keyboard.press('Escape'); }
       const frame = page.locator('#video-player'); await frame.scrollIntoViewIfNeeded();
@@ -218,6 +259,76 @@ for (const width of [1280, 375]) for (const theme of ['light', 'dark']) await ru
     }
   } finally { await ctx.close(); }
 });
+await run('skip link, keyboard site guide and on-demand article list on a small screen', async ctx => {
+  const page = await ctx.newPage();
+  const dataRequests = [];
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname;
+    if (/^\/api\/(posts|talks)\.json$/.test(path)) dataRequests.push(path);
+  });
+  await go(page, '/');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content');
+  const toggle = page.locator('#chat-widget-toggle');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await page.locator(':focus').getAttribute('id'), 'chat-input');
+  assert.deepEqual(dataRequests, []);
+  await page.keyboard.type('Show recent blog posts');
+  await page.keyboard.press('Enter');
+  const result = page.getByRole('log').getByRole('link', { name: posts[0].title });
+  assert.equal(await result.getAttribute('href'), posts[0].href);
+  assert.deepEqual(dataRequests, ['/api/posts.json']);
+  const bounds = await page.locator('.cw-panel').boundingBox();
+  assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 320 && bounds.y + bounds.height <= 568);
+  await page.keyboard.press('Escape');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator(':focus').getAttribute('id'), 'chat-widget-toggle');
+}, { viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
+
+await run('shared guide questions render without scripts', async ctx => {
+  const page = await ctx.newPage();
+  await go(page, '/?prompt=Show%20recent%20blog%20posts');
+  const result = page.getByRole('log').getByRole('link', { name: posts[0].title });
+  assert.ok(await result.isVisible());
+  assert.equal(await result.getAttribute('href'), posts[0].href);
+  assert.equal(await page.locator('#chat-input').isVisible(), false);
+}, { javaScriptEnabled: false });
+
+await run('theme and navigation still work when storage is blocked', async ctx => {
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } });
+  });
+  await go(page, '/');
+  const theme = page.locator('#theme-toggle');
+  assert.equal(await theme.getAttribute('aria-pressed'), 'false');
+  await theme.click();
+  assert.equal(await theme.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
+  assert.deepEqual(errors, []);
+});
+
+await run('selecting a second recording replaces the player and updates its name', async ctx => {
+  const page = await ctx.newPage();
+  await go(page, '/talks');
+  await startRecording(page);
+  const card = page.locator('.talk-card[data-youtube-id]').nth(1);
+  const id = await card.getAttribute('data-youtube-id');
+  const name = await card.locator('h3').textContent();
+  await card.focus();
+  await page.keyboard.press('Enter');
+  const video = page.locator('#video-player');
+  assert.equal(await video.count(), 1);
+  assert.equal(new URL(await video.getAttribute('src')).pathname, '/embed/' + id);
+  assert.ok((await video.getAttribute('title')).includes(name));
+  assert.equal(await page.locator('#current-talk-title').textContent(), name);
+}, { reducedMotion: 'reduce' });
+
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const tested = { sha: git(['rev-parse', 'HEAD']), clean: git(['status', '--porcelain']) === '', comparisonBaseline: '79874e4d4fce9a439767708c8ef945974e799fd9' };
 await browser.close(); console.log(JSON.stringify({ tested, results }, null, 2));

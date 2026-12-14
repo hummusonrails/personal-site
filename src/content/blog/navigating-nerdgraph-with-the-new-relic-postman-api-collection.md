@@ -18,7 +18,7 @@ authors:
   - default
 ---
   
-  ![header image](https://newrelic.com/sites/default/files/styles/16x9_1200w/public/2022-06/blue-graph-credit-conny-schneider.webp)
+  ![](https://newrelic.com/sites/default/files/styles/16x9_1200w/public/2022-06/blue-graph-credit-conny-schneider.webp)
 
 Today we’re going to explore how to use Postman to navigate the New Relic GraphQL API, NerdGraph, and use it to explore your telemetry data, update your account, and a lot more. Postman provides a lot of support for building with APIs and with the recently released New Relic public API collection, you can leverage that support to supercharge your usage of our GraphQL API.
 
@@ -78,7 +78,12 @@ One of the major benefits of using the Postman Nerdgraph API collection is that 
 
 The example video below demonstrates this:
 
-![](https://community.ops.io/images/bUwc8RvLvUpCcIAM0Y4QMp1v7hwGAsUudIEzUtiP4yw/w:880/mb:500000/ar:1/aHR0cHM6Ly9tZWRp/YTQuZ2lwaHkuY29t/L21lZGlhL1JiMDY2/aEgyRUFOYzFEYndB/eC8yMDAuZ2lmP2Np/ZD1kZGEyNGQ1MDYz/ZTJhZTg2MjY5NGEz/MmNiZjM2ZjhiNTcy/ZTkxOGE5MjdiYmFi/ZWMmcmlkPTIwMC5n/aWYmY3Q9Zw)
+<details>
+<summary>See GraphQL autocomplete in Postman (animated GIF)</summary>
+
+![Postman suggests fields from the NerdGraph schema as the user types a query for account data.](https://media4.giphy.com/media/Rb066hH2EANc1DbwAx/200.gif)
+
+</details>
 
 How does the auto-complete work so well? Postman automatically refreshes the schema from New Relic NerdGraph for you, so that you always have access to the most up-to-date suggestions when using the New Relic API collection.
 

@@ -24,7 +24,7 @@ That's the part I want to talk about.
 
 If you actually run your site through isitagentready.com, your score will probably be bad. That's not the interesting part. Almost every site's score is bad. Cloudflare's own Radar data says MCP server cards appear on fewer than 0.019% of sites out of the top 200,000 domains.
 
-![](https://pbs.twimg.com/media/HGk6aS0W0AAzCcA.png)
+![The readiness checklist covers discovery, accessible content, bot access, protocol discovery and commerce.](https://pbs.twimg.com/media/HGk6aS0W0AAzCcA.png)
 *The new Compliance checklist from Cloudflare*
 
 The interesting part is that this scanner exists at all, and who built it.
@@ -45,7 +45,7 @@ The flow is pretty simple. Agent requests a resource. Server responds with 402 a
 
 No cart. No checkout. No redirect. Just a request, a price, and a settlement.
 
-![](https://pbs.twimg.com/media/HGk6tGCX0AA4Hu7.jpg)
+![The chart shows robots.txt and sitemaps as the most widely adopted standards, well ahead of newer agent protocols.](https://pbs.twimg.com/media/HGk6tGCX0AA4Hu7.jpg)
 *https://radar.cloudflare.com/ai-insights#adoption-of-ai-agent-standards*
 
 ## What makes this different from the last hype wave
@@ -70,4 +70,4 @@ The pattern that's starting to form is not "crypto versus traditional payments."
 
 Agentic payments is just the tip of the iceberg for what becomes possible and what you need to get ready for. Arbitrum remains the execution layer to help you accomplish all of it. This blog post covers what you need to know about the intersection of AI x Arbitrum, check it out today.
 
-![](https://pbs.twimg.com/media/HGk7a3NXsAAT1D1.jpg)
+![The client requests a resource, receives payment terms, pays and retries. The server then returns the resource.](https://pbs.twimg.com/media/HGk7a3NXsAAT1D1.jpg)

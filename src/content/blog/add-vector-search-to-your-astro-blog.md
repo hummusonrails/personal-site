@@ -14,7 +14,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/pm8hf3a2n2swc171v3kp.png)
+  ![Astro, Couchbase and OpenAI appear together on a laptop illustrating the vector search stack.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/pm8hf3a2n2swc171v3kp.png)
 
 Users expect a lot more nowadays when they search on any website. They want to find the most relevant content quickly and easily. They want the website to understand what they were looking for, even if they do not know exactly what they want. In other words, traditional keyword search is often not enough anymore.
 
@@ -28,7 +28,7 @@ There is also **hybrid search**, which combines multiple search methods to provi
 
 In this tutorial, we are going to focus on converting a search function in an Astro-powered blog into a vector search. We will use OpenAI embeddings to convert the content of the blog posts into vectors, store them in a vector database on Couchbase, and then build the search functionality to find similar posts based on the user query.
 
-If you are looking for definitions of Astro, Couchbase, and how to get started with either of them, I encourage you to check out my first blog post on this topic [Launching Your Astro Powered Blog on a Journey to Couchbase](https://www.bengreenberg.dev/blog/blog_launching-your-astro-powered-blog-on-a-journey-to-couchbase_1716076800000) where I cover detailed step-by-step instructions on how to set up your Astro blog and Couchbase database.
+If you are looking for definitions of Astro, Couchbase, and how to get started with either of them, I encourage you to check out my first blog post on this topic [Launching Your Astro Powered Blog on a Journey to Couchbase](https://www.bengreenberg.dev/blog/launching-your-astro-powered-blog-on-a-journey-to-couchbase/) where I cover detailed step-by-step instructions on how to set up your Astro blog and Couchbase database.
 
 Ready to get started? Let's go!
 
@@ -83,7 +83,7 @@ async function init() {
 }
 ```
 
-If you are coming from the [previous tutorial](https://www.bengreenberg.dev/blog/blog_launching-your-astro-powered-blog-on-a-journey-to-couchbase_1716076800000), this will be very familiar to you. We are connecting to our Couchbase cluster using the environment variables we set up in the `.env` file and returning the cluster object.
+If you are coming from the [previous tutorial](https://www.bengreenberg.dev/blog/launching-your-astro-powered-blog-on-a-journey-to-couchbase/), this will be very familiar to you. We are connecting to our Couchbase cluster using the environment variables we set up in the `.env` file and returning the cluster object.
 
 Then, let's create a function to get all the blog posts from the Couchbase bucket:
 

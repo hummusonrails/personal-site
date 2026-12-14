@@ -18,7 +18,7 @@ How do you earn that trust?
 
 I spent the last few weeks building TapnClaw, a managed hosting service for OpenClaw AI assistants. Every customer gets their own Hetzner VPS, accessible only through a Cloudflare Tunnel. The server has no need for a public IP, SSH password auth is disabled, and the firewall denies all inbound traffic except a tightly locked-down SSH fallback for emergencies (key-only, no root, rate-limited by fail2ban).
 
-![](https://pbs.twimg.com/media/HBMs7AkXQAANd6z.jpg)
+![The TapnClaw landing page introduces an assistant that checks in proactively and shows a sample chat.](https://pbs.twimg.com/media/HBMs7AkXQAANd6z.jpg)
 
 Here's how the security architecture works, and what I learned building it.
 
@@ -34,7 +34,7 @@ The first decision was the most important: I never persist customer API keys in 
 
 When a customer enters their key during onboarding, it's encrypted using a key derived from numerous unique and random parameters. The encrypted payload goes into a durable job queue that handles VPS provisioning. The step function decrypts the key and writes it directly to the VPS config file, which is owned by a dedicated non-root user with restricted permissions. After provisioning, the key lives on their server and nowhere else in our infrastructure.
 
-![](https://pbs.twimg.com/media/HBMsd19a0AA-SNU.png)
+![The diagram traces a customer key from the browser to the customer’s server, bypassing database storage.](https://pbs.twimg.com/media/HBMsd19a0AA-SNU.png)
 
 If our database leaks tomorrow, no API keys come with it. Though a database breach could still yield customer identifiers, tunnel metadata, and management endpoints, which is why defense in depth matters.
 
@@ -46,7 +46,7 @@ I still do the hardening. Every VPS gets automatic security updates, fail2ban, a
 
 The tunnel creates two routes: one for the customer's AI dashboard and one for our management API. With the firewall set to deny all incoming and the tunnel using outbound-only connections, an attacker scanning from the public internet finds nothing useful.
 
-![](https://pbs.twimg.com/media/HBMskvEWYAAX07p.png)
+![A private server connects through a Cloudflare tunnel. Traffic reaches the assistant through the tunnel.](https://pbs.twimg.com/media/HBMskvEWYAAX07p.png)
 
 This materially reduces the attack surface compared to traditional hosting. The "scan IP, find open port, exploit service" attack path is gone. But it introduces new dependencies: Cloudflare account security, tunnel token protection, and the management plane itself all become things that need hardening. It's shifting the perimeter, not eliminating it.
 

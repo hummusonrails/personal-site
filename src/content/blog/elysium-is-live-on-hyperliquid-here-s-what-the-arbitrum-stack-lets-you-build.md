@@ -18,7 +18,7 @@ Kinetiq's users trade on Hyperliquid, so Kinetiq took the Arbitrum stack to Hype
 
 If you're a founder thinking about a dedicated chain, that's the takeaway. With the Arbitrum stack you start from your product and your users, then configure the chain around them. Your chain can settle on an Arbitrum chain or on another supported environment where your ecosystem already lives. Elysium shows what that looks like for a trading product.
 
-![](https://pbs.twimg.com/media/HW6z9bba8AA30Ff.png)
+![Trading quotes may change several times a second, games may write once per turn, and payments may settle in daily batches.](https://pbs.twimg.com/media/HW6z9bba8AA30Ff.png)
 *Compares the application write patterns that motivate different execution configurations.*
 
 Read Arbitrum's full Elysium announcement: 
@@ -47,7 +47,7 @@ Your combination might look nothing like Elysium's. The Arbitrum stack supports 
 
 Kinetiq chose the Arbitrum Platform partly because it makes custom precompile development easier (Arbitrum blog). Elysium's roadmap shows what that unlocks.
 
-![](https://pbs.twimg.com/media/HW6z9SKbUAAbw6e.jpg)
+![Elysium uses the Arbitrum Platform, settles on HyperEVM, pays for gas in HYPE, and has a planned HyperCore integration.](https://pbs.twimg.com/media/HW6z9SKbUAAbw6e.jpg)
 *Shows how Elysium’s platform, settlement environment, gas token, and planned integration fit together.*
 
 Kinetiq plans a post-launch upgrade that adds custom precompiles for HyperCore integrations. Once they ship, an application on Elysium could read HyperCore market data and send trading instructions through authorized, trade-only agents (Arbitrum announcement).

@@ -37,7 +37,7 @@ function liveFeeds() {
 }
 
 const day = (d: Date | string) => new Date(d).toISOString().slice(0, 10);
-const text = (s: string) => s.replace(/[[\]]/g, (c) => `\\${c}`).replace(/\s+/g, ' ').trim();
+const text = (s: string) => s.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/[\\[\]]/g, (c) => `\\${c}`).replace(/\s+/g, ' ').trim();
 const link = (label: string, url: string) => `[${text(label)}](${url})`;
 const sentence = (s: string) => (/[.?!]$/.test(text(s)) ? text(s) : `${text(s)}.`);
 const article = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;
@@ -230,48 +230,4 @@ export async function buildProfile(): Promise<ProfileData> {
   );
 
   return { markdown: md.join('\n'), lastUpdated };
-}
-
-/** schema.org ProfilePage with the Person in it, for the HTML version and the site's own pages. */
-export function personJsonLd(lastUpdated = PROFILE.reviewed) {
-  const person = {
-    '@type': 'Person',
-    '@id': `${PROFILE.canonical}#ben`,
-    name: PROFILE.name,
-    alternateName: PROFILE.handle,
-    url: PROFILE.site,
-    email: `mailto:${PROFILE.email}`,
-    image: `${PROFILE.site}/static/images/headshot_studio.jpeg`,
-    jobTitle: PROFILE.roles[0].title,
-    description: `${PROFILE.headline}.`,
-    worksFor: PROFILE.roles.map((r) => ({ '@type': 'Organization', name: r.org, url: r.url })),
-    homeLocation: { '@type': 'Country', name: PROFILE.location },
-    award: CURRENT_RECOGNITION,
-    knowsAbout: PROFILE.knowsAbout,
-    sameAs: [PROFILE.canonical, ...PROFILE.profiles.map((p) => p.url).filter((u) => u !== PROFILE.site)],
-  };
-  return {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'ProfilePage',
-        '@id': PROFILE.canonical,
-        url: PROFILE.canonical,
-        name: PROFILE.name,
-        dateModified: lastUpdated,
-        mainEntity: { '@id': person['@id'] },
-      },
-      person,
-      {
-        '@type': 'Book',
-        name: PROFILE.book.title,
-        isbn: PROFILE.book.isbn,
-        url: PROFILE.book.url,
-        datePublished: PROFILE.book.datePublished,
-        numberOfPages: PROFILE.book.pages,
-        publisher: { '@type': 'Organization', name: PROFILE.book.publisher },
-        author: { '@id': person['@id'] },
-      },
-    ],
-  };
 }

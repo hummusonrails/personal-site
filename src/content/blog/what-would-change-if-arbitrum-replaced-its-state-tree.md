@@ -26,7 +26,7 @@ Because the keys are hashed, consecutive steps land in unrelated places on disk.
 
 Writes cost more. Changing one value at the bottom means recomputing hashes all the way up to the root.
 
-![](https://pbs.twimg.com/media/HPAuUdnaIAAtRcl.jpg)
+![A path through the state tree from root to account involves eight random disk reads.](https://pbs.twimg.com/media/HPAuUdnaIAAtRcl.jpg)
 
 ## Why faster disks only get you so far
 
@@ -66,7 +66,7 @@ If you call eth_getProof and use the values it returns, you are on the easy side
 
 That code has assumptions baked into it about how nodes are laid out, how they are encoded, and which hash function stitches them together. Those assumptions stop holding. Bridges, light clients, onchain verifier contracts, ZK circuits proving statements about Arbitrum state, and indexers doing their own validation all potentially impacted.
 
-![](https://pbs.twimg.com/media/HPAvyr0aMAArII9.jpg)
+![Reading values stays the same. Applications that verify an eth_getProof proof need to update their checker.](https://pbs.twimg.com/media/HPAvyr0aMAArII9.jpg)
 
 If you are in one of those categories of work then you should most definitely join the conversation on the forum and reach out for support.
 

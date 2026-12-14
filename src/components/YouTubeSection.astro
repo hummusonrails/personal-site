@@ -1,0 +1,55 @@
+---
+import { featuredShorts, featuredVideos } from '@/data/youtube';
+import { CHANNEL, type YtVideo } from '@/lib/youtube';
+import YouTubeThumbnail from './YouTubeThumbnail.astro';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+  videos?: YtVideo[];
+  shorts?: YtVideo[];
+  unavailable?: string[];
+}
+
+// A failed island request leaves the shell intact. An upstream failure can
+// still return HTTP 200, so both paths must render the same working cards.
+const { unavailable = [], videos = featuredVideos, shorts = featuredShorts } = Astro.props;
+const visibleVideos = videos.filter(v => !unavailable.includes(v.id));
+const visibleShorts = shorts.filter(v => !unavailable.includes(v.id));
+---
+<section class="yt" aria-labelledby="youtube-heading">
+  <div class="yt-head">
+    <div>
+      <p class="page-eyebrow">On air</p>
+      <h2 class="yt-title" id="youtube-heading">{CHANNEL.name}<span class="sr-only"> on YouTube</span></h2>
+      <p class="yt-lede">Videos and shorts on AI, developer tools, and building in public.</p>
+    </div>
+    <a class="cta cta-primary" href={CHANNEL.url} target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a>
+  </div>
+  {visibleVideos.length > 0 && (
+    <div class="yt-videos">
+      {visibleVideos.map((video) => (
+        <a class="yt-card" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">
+          <span class="yt-thumb">
+            <YouTubeThumbnail id={video.id} />
+            <span class="yt-play" aria-hidden="true">▶</span>
+          </span>
+          <span class="yt-card-title">{video.title}</span>
+          <span class="yt-card-date"><FormattedDate date={video.published} /></span>
+        </a>
+      ))}
+    </div>
+  )}
+  {visibleShorts.length > 0 && (
+    <div class="yt-shorts-wrap">
+      <h3 class="yt-shorts-label">{Astro.props.shorts ? 'Recent shorts' : 'Featured shorts'}</h3>
+      <div class="yt-shorts">
+        {visibleShorts.map((short) => (
+          <a class="yt-short" href={`https://www.youtube.com/shorts/${short.id}`} target="_blank" rel="noopener noreferrer">
+            <YouTubeThumbnail id={short.id} />
+            <span class="yt-short-title">{short.title.replace(/#\S+/g, '').trim() || short.title}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+</section>

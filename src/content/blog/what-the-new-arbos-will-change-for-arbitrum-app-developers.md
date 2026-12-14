@@ -36,7 +36,7 @@ ArbOS 61 removes support for the WebAssembly multi-value extension.
 
 In practice that means functions returning more than one value, and block, loop, or if blocks that take parameters. The Nitro changelog states the rule directly, which is activation of WASM programs using multi-value gets rejected. You can read the PR that introduced the rejection into Arbitrum Nitro a few months ago.
 
-![](https://pbs.twimg.com/media/HPH_ma2boAA3wLB.jpg)
+![Merge on activation combines the root and fragments from four 24 KiB accounts into a single contract.](https://pbs.twimg.com/media/HPH_ma2boAA3wLB.jpg)
 
 That rejection covers re-activation too. 
 

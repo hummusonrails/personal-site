@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import SectionContainer from "../components/SectionContainer.astro";
 import Link from "../components/Link.astro";
 import RootLayout from "./RootLayout.astro";
@@ -7,6 +6,7 @@ import FormattedDate from "../components/FormattedDate.astro";
 import Tag from "../components/Tag.astro";
 import ScrollTopAndComments from "../components/ScrollTopAndComments.astro";
 import { getAuthor, getTags } from "../lib/local-data";
+import { pathUrl } from "../lib/site-url";
 
 interface Props {
   post: any;
@@ -31,12 +31,20 @@ const authors = await Promise.all(
 
 const filteredAuthors = authors.filter(Boolean);
 const tags = await getTags(post.tags || []);
-const content = post.content ? post.content : "";
+const article = {
+  headline: post.title,
+  authors: filteredAuthors.map(author => author.name),
+  published: post.date,
+  modified: post.lastmod,
+  tags: tags.filter(tag => tag.id !== 'posts').map(tag => tag.data.name),
+  markdown: pathUrl(`/blog/${post.slug}.md`),
+};
 
 export const prerender = true;
 ---
 
-<RootLayout title={post.title} description={post.summary} canonicalUrl={post.canonicalUrl} image={post.image}>
+<RootLayout title={`${post.title} | ${article.authors.join(', ')}`} description={post.summary}
+  canonicalUrl={post.canonicalUrl} image={post.image} {article}>
   <SectionContainer>
     <ScrollTopAndComments />
     <article class="section-container animate-fade-in">
@@ -55,16 +63,15 @@ export const prerender = true;
             {filteredAuthors.map(({ slug, name, avatar, twitter }) => (
               <div class="flex items-center gap-3" key={slug}>
                 {avatar && (
-                  <Image 
-                    src={avatar || "/placeholder.svg"} 
-                    width={48} 
-                    height={48} 
-                    alt={name}
-                    class="rounded-full border border-dark-border" 
+                  <img
+                    src={avatar === "/static/images/about_image.png" ? "/previews/avatar.webp" : avatar}
+                    width="48" height="48" decoding="async"
+                    alt=""
+                    class="rounded-full border border-dark-border"
                   />
                 )}
                 <div>
-                  <div class="font-semibold text-white">{name}</div>
+                  <div class="font-semibold">{slug === "default" ? <a href="/about" rel="author">{name}</a> : name}</div>
                   {twitter && (
                     <Link href={twitter} class="text-sm text-dark-text-secondary hover:text-(--text-primary) transition-colors no-underline">
                       {twitter.replace("https://twitter.com/", "@")}
@@ -83,6 +90,10 @@ export const prerender = true;
 
         <!-- Footer -->
         <footer class="border-t border-dark-border pt-6 space-y-6">
+          <div class="flex gap-4 flex-wrap text-sm">
+            <a href={`/blog/${post.slug}.md`} class="modern-link" type="text/markdown">Read as Markdown</a>
+            {post.canonicalUrl && <a class="modern-link" href={post.canonicalUrl}>Original publication</a>}
+          </div>
           {tags.length > 0 && (
             <div>
               <h2 class="text-sm font-medium text-dark-text-muted mb-2">Tags</h2>
@@ -116,7 +127,7 @@ export const prerender = true;
           )}
 
           <div class="text-center pt-3">
-            <Link href="/blog" class="modern-button-primary modern-button no-underline" aria-label="Back to the blog">
+            <Link href="/blog" class="modern-button-primary modern-button no-underline">
               Back to Blog
             </Link>
           </div>

@@ -3,6 +3,8 @@ import { setImmediate } from 'node:timers/promises';
 import { readdirSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseHTML } from 'linkedom';
+import { featuredVideos, featuredShorts } from '@/data/youtube';
 
 // Exercise the compiled real Astro application. Build this checkout before running.
 // No module mocks: only outbound fetch and the native deadline factory are replaced.
@@ -28,6 +30,23 @@ const yt = 'https://www.youtube.com/feeds/videos.xml?channel_id=UC3Ug3f0ZZEBl8RQ
 const sub = 'https://codeplusconduct.substack.com/feed';
 const channel = 'https://www.youtube.com/@HummusOnRails';
 const subscribe = 'https://codeplusconduct.substack.com/subscribe';
+function checkFeatured(html: string) {
+  const { document } = parseHTML(html);
+  for (const [selector, records, base] of [
+    ['.yt-card', featuredVideos, 'https://www.youtube.com/watch?v='],
+    ['.yt-short', featuredShorts, 'https://www.youtube.com/shorts/'],
+  ] as const) {
+    const cards = document.querySelectorAll(selector);
+    expect(cards).toHaveLength(records.length);
+    for (const [i, { id, title }] of records.entries()) {
+      const src = `/static/images/youtube/${id}.jpg`;
+      expect(cards[i].getAttribute('href')).toBe(base + id);
+      expect(cards[i].textContent).toContain(title);
+      expect(cards[i].querySelector('img')?.getAttribute('src')).toBe(src);
+      expect(statSync('.vercel/output/static' + src).size).toBeGreaterThan(0);
+    }
+  }
+}
 const xml = '<feed>' + [1,2,3].map(i => `<entry><yt:videoId>fixture${i}</yt:videoId><title>Fixture video ${i}</title><published>2026-11-28T00:00:00Z</published></entry>`).join('') + '</feed>';
 const rss = '<rss><channel><item><title>Fixture essay</title><link>https://example.com/essay</link><pubDate>Sat, 28 Nov 2026 00:00:00 GMT</pubDate></item></channel></rss>';
 type Mode = 'ok' | 'timeout' | '500' | 'abort' | 'oembed-timeout' | 'shorts-timeout';
@@ -66,6 +85,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   const shell = await app.fetch(new Request('http://localhost/'));
   const shellBody = await shell.text();
   expect(shell.status).toBe(200); expect(events).toEqual([]);
+  checkFeatured(shellBody);
   const islands = ['SubstackFeed','YouTubeFeed'].map(name => [...shellBody.matchAll(/\/_server-islands\/[^"'\s<]+/g)].map(m => m[0].replaceAll('&amp;','&')).find(p => p.startsWith(`/_server-islands/${name}?`)));
   expect(islands.every(Boolean), 'both island paths in the shell').toBe(true);
   let settled = false;
@@ -124,6 +144,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   expect(deadlines.filter(ms=>ms===10000)).toHaveLength(2);
   if (ym === 'ok' || ym.endsWith('-timeout')) { expect(deadlines.filter(ms=>ms===8000)).toHaveLength(6); expect(events.filter(e=>e==='oembed:start')).toHaveLength(3); expect(events.filter(e=>e==='shorts:start')).toHaveLength(3); }
   for (const i of [1,2,3]) expect(youtube.body.includes('Fixture video '+i)).toBe(ym==='ok' || ym.endsWith('-timeout'));
+  if (ym === 'timeout' || ym === '500' || ym === 'abort') checkFeatured(youtube.body);
   expect(newsletter.body.includes('Fixture essay')).toBe(sm==='ok');
   expect(shellBody.includes('Fixture video') || shellBody.includes('Fixture essay')).toBe(false);
   // Each CTA must be in the shell fallback and, separately, in the island response that replaces it.

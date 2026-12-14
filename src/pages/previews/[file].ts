@@ -1,0 +1,50 @@
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { join } from 'node:path';
+import sharp from 'sharp';
+import { mediaPhotos } from '@/data/media';
+import { featuredShorts, featuredVideos } from '@/data/youtube';
+import { articleImages } from '@/lib/article-markup.mjs';
+
+// Render only these derivatives, at build time. The press kit and existing
+// external links keep pointing to the untouched full-resolution originals.
+export const prerender = true;
+export const getStaticPaths: GetStaticPaths = async () => [
+  ...[420, 680, 880, 1240].map(width => ({
+    params: { file: `event-${width}.avif` },
+    props: { source: 'ben-event.webp', width },
+  })),
+  ...[440, 720, 1080, 1422].map(width => ({
+    params: { file: `stage-${width}.avif` },
+    props: { source: 'ben.jpeg', width },
+  })),
+  ...[180, 300, 480].map(width => ({
+    params: { file: `book-${width}.avif` },
+    props: { source: 'book_cover.png', width, quality: 60 },
+  })),
+  ...mediaPhotos.map(({ file }) => ({
+    params: { file: file + '.webp' },
+    props: { source: file, width: 480, height: 360 },
+  })),
+  // hqdefault.jpg includes letterboxing. Encode only the area the cards show.
+  ...[...featuredVideos, ...featuredShorts].map(({ id }) => ({
+    params: { file: `youtube-${id}.avif` },
+    props: {
+      source: `youtube/${id}.jpg`,
+      ...(featuredShorts.some(short => short.id === id) ? { width: 203, height: 360 } : { width: 480, height: 270 }),
+      quality: 53,
+    },
+  })),
+  ...Array.from(await articleImages()).flatMap(([path, { preview, width }]) => preview ? [{
+    params: { file: preview },
+    props: { source: path.slice('/static/images/'.length), width, quality: 85 },
+  }] : []),
+  { params: { file: 'avatar.webp' }, props: { source: 'about_image.png', width: 96, height: 96 } },
+];
+
+export const GET: APIRoute = async ({ params, props }) => {
+  const { source, width, height, quality } = props;
+  const image = sharp(join(process.cwd(), 'public/static/images', source)).rotate().resize({ width, height });
+  const avif = params.file?.endsWith('.avif');
+  const bytes = await (avif ? image.avif({ quality: quality ?? 52, effort: 4 }) : image.webp({ quality: quality ?? 78 })).toBuffer();
+  return new Response(new Uint8Array(bytes), { headers: { 'Content-Type': avif ? 'image/avif' : 'image/webp' } });
+};

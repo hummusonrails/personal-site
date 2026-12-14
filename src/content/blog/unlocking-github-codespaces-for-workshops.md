@@ -15,7 +15,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/h8fo7aokdcnsrwh6wu6j.png)
+  ![A group of workshop participants work on laptops in a shared cloud environment.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/h8fo7aokdcnsrwh6wu6j.png)
 
 I remember the first time I taught a technical workshop. It involved building inside the context of a Ruby on Rails application. I had practiced the delivery of the workshop for hours. I rehearsed all the elements of the workshop, from the introduction all the way through to the conclusion. Yet, there was one aspect I did not consider: the challenge of creating a development environment for the attendees.
 

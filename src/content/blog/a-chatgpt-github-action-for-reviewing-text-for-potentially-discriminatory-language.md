@@ -18,7 +18,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/fanioqnqfago5k9stj78.png)
+  ![ChatGPT comments surround a GitHub page with suggestions for more inclusive wording.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/fanioqnqfago5k9stj78.png)
 
 As we navigate the complexities of our increasingly connected world, it's more important than ever to ensure our communications are inclusive and respectful. With that in mind, I am sharing a new tool I built, the [ChatGPT GitHub Action Language Check](https://github.com/hummusonrails/github-action-gpt-language-check) - it will help you review text for potentially discriminatory language, fostering a more inclusive and empathetic writing environment.
 

@@ -20,7 +20,7 @@ The obvious fix is cryptography. There is a class of proofs that lets a server s
 
 The math holds. The performance does not. State of the art schemes like zkLLM produce a proof of inference for a 7B model in around 388 seconds per query. Fine for a research demo, useless for an API that needs to respond in under a second.
 
-![](https://pbs.twimg.com/media/HJUJPFSWYAENVY1.jpg)
+![The benchmark shows faster commitments and verification with spot checks. Proof size rises from 183 kB to about 3.4 MB.](https://pbs.twimg.com/media/HJUJPFSWYAENVY1.jpg)
 
 ## A different angle
 
@@ -38,7 +38,7 @@ The difference between proving every step and spot-checking a path is several or
 
 For an API serving millions of inferences a day, this is the right shape. You do not need a per-query proof that withstands an attacker willing to brute-force a single transcript. You need verification that runs at the speed of the request and detects cheating with high probability across volume. Combined with a real penalty for getting caught, that is enough to deter rational adversaries.
 
-![](https://pbs.twimg.com/media/HJUJT9TW4AMjmHp.png)
+![The prover commits to a computation tree, then reveals a randomly sampled path for local checks at each layer.](https://pbs.twimg.com/media/HJUJT9TW4AMjmHp.png)
 
 ## Where this gets familiar
 
@@ -70,4 +70,4 @@ The pattern generalizes too. Anywhere you outsource a deterministic computation 
 
 The signature builder program, Open House, is coming to London in July for an in-person Founder House, with agentic AI as one of the focus areas. Do you have an idea related to how to tackle trust in AI or any topic related to this emerging space? If you want to bring your idea to life with the support of leading ecosystem mentors and the chance to win grants and prizes totaling in the hundreds of thousands of dollars, apply to join today.
 
-![](https://pbs.twimg.com/media/HJUKRkbWcAAChcR.png)
+![Arbitrum Open House in London, United Kingdom.](https://pbs.twimg.com/media/HJUKRkbWcAAChcR.png)

@@ -50,7 +50,7 @@ Each system received the same JSON evidence packet and the same four-step writte
 
 There was no Jev specific simplification of the policy and no additional context given to Sonnet. Both systems had to answer the same question from the same evidence.
 
-![](https://pbs.twimg.com/media/HSf1HXCaQAAtKbY.jpg)
+![Jev and Claude Sonnet each evaluated the same 102 submissions three times using identical JSON evidence and decision rules.](https://pbs.twimg.com/media/HSf1HXCaQAAtKbY.jpg)
 *A flowchart illustrating the decision process for evaluating different systems.*
 
 **The narrowness of the test is important here because it relates exactly to what TypeSafe claims Jev is all about.**
@@ -77,7 +77,7 @@ On the headline metric, that is effectively the same accuracy band: 100.0% versu
 
 **Then the economics diverge sharply.**
 
-![](https://pbs.twimg.com/media/HSf1HhIbYAAaRx6.jpg)
+![Jev reached 100% accuracy at 378 ms median latency and $2.27 per 10,000 evaluations. Sonnet High reached 99% at 3,554 ms and $129.74.](https://pbs.twimg.com/media/HSf1HhIbYAAaRx6.jpg)
 
 Jev's median latency was 378 milliseconds.
 
@@ -89,7 +89,7 @@ At the measured usage and pricing, 10,000 evaluations would cost approximately $
 
 That is roughly a 57x difference.
 
-![](https://pbs.twimg.com/media/HSf1HqwbMAASlGO.png)
+![On this test, Sonnet High took about 9.4 times as long and cost 57 times as much as Jev.](https://pbs.twimg.com/media/HSf1HqwbMAASlGO.png)
 *A graph comparing latency and cost between Jev and Sonnet High.*
 
 This is where the experiment stops being an interesting model comparison and starts becoming a systems-design question.
@@ -118,7 +118,7 @@ Jev's Expected Calibration Error was 0.037. Sonnet high's was 0.058.
 
 Those numbers matter, but the workflow implication matters more.
 
-![](https://pbs.twimg.com/media/HSf1HzPbMAAzZCC.jpg)
+![At a confidence threshold of 0.5, 98% of decisions could be automated with 100% accuracy. The remaining 2% went to human review.](https://pbs.twimg.com/media/HSf1HzPbMAAzZCC.jpg)
 *A workflow diagram outlining confidence thresholds and decision automation.*
 
 At a Jev confidence threshold of 0.5, I could have automated 98% of the decisions in this dataset while retaining 100% accuracy among the automated decisions.
@@ -162,7 +162,7 @@ My instinct was to take those four individual judgments and implement the final 
 
 It sounded safer. It was actually significantly worse.
 
-![](https://pbs.twimg.com/media/HSf1IBVawAAyF24.jpg)
+![Jev Choice scored 99.3%, Choice with four diagnostic checks scored 100%, and the hand-coded composite scored 94.1% with six false passes.](https://pbs.twimg.com/media/HSf1IBVawAAyF24.jpg)
 
 Jev Choice alone reached 99.3%.
 
@@ -170,7 +170,7 @@ Choice plus the four diagnostic Nouls reached 100.0%.
 
 **My hand-coded composite of those same four Nouls fell to 94.1% and produced six false passes.**
 
-![](https://pbs.twimg.com/media/HSf1IMXbwAAUx8e.png)
+![Accuracy fell to 94.1% when the hand-coded composite replaced the full decision procedure.](https://pbs.twimg.com/media/HSf1IMXbwAAUx8e.png)
 *A graph showing accuracy across different evaluation methods.*
 
 That is beyond a rounding error, it is the worst failure mode for this gate.
@@ -189,7 +189,7 @@ It accepts text rather than repositories. Its current context constraints make i
 
 The result is not "Jev replaces Claude." It is that in this very real workflow where there is a consistent bounded decision gate, a general LLM may not be the right tool anymore.
 
-![](https://pbs.twimg.com/media/HSf1IUcbwAAMK6J.jpg)
+![Jev handles bounded evidence and three-state decisions. A general-purpose language model handles reading code, analysis, implementation and prose.](https://pbs.twimg.com/media/HSf1IUcbwAAMK6J.jpg)
 *A comparison chart of different models used in various jobs.*
 
 Once I separated those two things in what is needed for a generative LLM model and a System One model, the economics changed by roughly 57x, the latency changed by nearly an order of magnitude, and the confidence signal gave me a credible way to automate almost the entire workload while escalating the uncertain edge cases.

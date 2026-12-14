@@ -24,8 +24,10 @@ const { Content } = await render(entry);
 const ogImage = entry.data.images || `/api/og/${slug}.png`;
 
 const post = {
+  slug: entry.id,
   title: entry.data.title,
   date: entry.data.date,
+  lastmod: entry.data.lastmod,
   summary: entry.data.summary,
   tags: entry.data.tags,
   authors: entry.data.authors,

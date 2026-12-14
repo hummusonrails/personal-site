@@ -32,6 +32,15 @@ export interface SubstackPost {
 
 const FEED_URL = `${NEWSLETTER.url}/feed`;
 
+// RSS supplies the original publication artwork, often a 1536px PNG.
+// Ask Substack's image CDN for card sizes only for its own public uploads.
+export function coverSrcSet(cover: string): string | undefined {
+  if (!cover.startsWith('https://substack-post-media.s3.amazonaws.com/public/images/')) return;
+  return [480, 640, 960].map(width =>
+    `https://substackcdn.com/image/fetch/w_${width},c_limit,f_webp,q_auto:good,fl_progressive:steep/${encodeURIComponent(cover)} ${width}w`
+  ).join(', ');
+}
+
 function unwrapCdata(value: string): string {
   return value.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim();
 }
@@ -51,7 +60,9 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
       const title = find(item, /<title>([\s\S]*?)<\/title>/);
       const url = find(item, /<link>([\s\S]*?)<\/link>/);
       const published = find(item, /<pubDate>([\s\S]*?)<\/pubDate>/);
-      if (!title || !url || !published) return [];
+      if (!title || !url || !published || !Number.isFinite(Date.parse(published))) return [];
+      const href = unwrapCdata(url);
+      if (!/^https?:\/\//i.test(href)) return [];
 
       const subtitle = find(item, /<description>([\s\S]*?)<\/description>/) ?? '';
       // Attribute order inside <enclosure> is not guaranteed, so pull
@@ -59,12 +70,12 @@ export async function fetchLatestPostsResult(limit = 3): Promise<{ items: Substa
       const enclosureTag = find(item, /<enclosure\b[^>]*>/);
       const enclosureUrl = enclosureTag?.match(/url="([^"]+)"/)?.[1];
       const enclosureType = enclosureTag?.match(/type="([^"]+)"/)?.[1];
-      const cover = enclosureUrl && enclosureType?.startsWith('image/') ? enclosureUrl : null;
+      const cover = enclosureUrl?.startsWith('https://') && enclosureType?.startsWith('image/') ? enclosureUrl : null;
 
       return [{
         title: unwrapCdata(title),
         subtitle: unwrapCdata(subtitle),
-        url: url.trim(),
+        url: href,
         published,
         cover,
       }];

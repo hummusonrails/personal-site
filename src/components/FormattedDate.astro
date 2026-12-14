@@ -17,6 +17,7 @@ const isValidDate = date instanceof Date && !isNaN(date.getTime());
   <time datetime={date.toISOString()}>
     {
       date.toLocaleDateString('en-us', {
+        timeZone: 'UTC',
         year: 'numeric',
         month: 'short',
         day: 'numeric',

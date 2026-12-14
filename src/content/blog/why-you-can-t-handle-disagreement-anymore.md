@@ -86,7 +86,7 @@ The institutions that weakened were not merely constraining. They trained people
 
 This is where the problem starts.
 
-![](https://pbs.twimg.com/media/G_AIW-uWQAA1yJc.png)
+![The illustration links declines in local ties, group membership and repeated encounters with a rise in individual choice since 1950.](https://pbs.twimg.com/media/G_AIW-uWQAA1yJc.png)
 
 ## IV. Three things that look similar but aren't
 
@@ -98,7 +98,7 @@ To understand what's happening, you need to distinguish between three concepts t
 
 **Ideology** often fills the gap when rootedness erodes. It offers moral clarity without formation and belonging without inheritance. It demands certainty and produces opposition because it cannot tolerate ambiguity without collapsing.
 
-![](https://pbs.twimg.com/media/G_AJLBVWgAAa1v1.png)
+![The comparison describes inherited obligations, identities sustained by affirmation and ideologies that demand certainty.](https://pbs.twimg.com/media/G_AJLBVWgAAa1v1.png)
 
 Modern political identities promise meaning, purpose, and belonging, but only so long as opposition remains constant. Disagreement becomes intolerable because it threatens the structure holding identity together.
 
@@ -126,7 +126,7 @@ Individuals who are securely grounded in a tradition, a community, or a shared h
 
 Rootedness provides a kind of moral ballast. 
 
-![](https://pbs.twimg.com/media/G_AJfBfXEAA6DBU.jpg)
+![Two sailboats face the same rough water. One stays upright while the other heels sharply.](https://pbs.twimg.com/media/G_AJfBfXEAA6DBU.jpg)
 
 It allows individuals to engage disagreement without experiencing it as a destabilizing force. When people know who they are and where they come from, they are better able to listen, to tolerate ambiguity, and to remain in relationship even when conflict arises.
 
@@ -164,7 +164,7 @@ Here's a framework for thinking about it.
 
 **Audit your identity sources.** Where does your sense of self come from? Make a list. Be honest. How much comes from political alignment? How much from online tribes? How much from things you did not choose but were formed by over time?
 
-![](https://pbs.twimg.com/media/G_AKDDFXsAA-ne3.png)
+![A scale contrasts quick affiliations, such as online groups, with lasting obligations, repeated practice and service.](https://pbs.twimg.com/media/G_AKDDFXsAA-ne3.png)
 
 If most of your identity comes from things that require constant defense and validation, you have fast-formed identity. If most comes from relationships, practices, and commitments that would persist even if no one was watching, you have something closer to rootedness.
 

@@ -18,7 +18,7 @@ General Magic nearly built the smartphone in the early 1990s, and that is what m
 
 The detail from the recent Planet Money episode that stayed with me was Tony Fadell’s mom sitting in user testing and saying, “I don’t get it. What is this thing for?”
 
-![](https://pbs.twimg.com/media/HMI7PMsWoAAw_UC.png)
+![Marc Porat points to the screen of a Sony Magic Link during its press launch.](https://pbs.twimg.com/media/HMI7PMsWoAAw_UC.png)
 *A still from the documentary, General Magic, directed by Sarah Kerruish and Matt Maude, of General Magic co-founder Marc Porat holding the Sony Magic Link during a press launch in New York City, in 1993.
 
 Sarah Kerruish & Matt Maude/Screenshot by NPR*
@@ -87,7 +87,7 @@ Small is not the opposite of big. Small is how big becomes legible.
 
 One of the sharpest parts of the Planet Money segment is David Epstein’s distinction between General Magic’s leaders and its managers.
 
-![](https://pbs.twimg.com/media/HMI7m7hWMAAISeD.png)
+![Cover of David Epstein’s Inside the Box, subtitled How Constraints Make Us Better.](https://pbs.twimg.com/media/HMI7m7hWMAAISeD.png)
 *https://davidepstein.com/inside-the-box/*
 
 They had legendary programmers. Icons. People others wanted to impress. That is leadership of a kind. But it did not mean they had the operational discipline to set deadlines, clarify priorities, and kill attractive work.
@@ -160,7 +160,7 @@ That kind of narrowing can feel like cowardice when you are close to the work. B
 
 Rabbi Tarfon says in Pirkei Avot, “It is not your duty to finish the work, but neither are you at liberty to neglect it” (Pirkei Avot 2:16). I hear that differently in product terms now.
 
-![](https://pbs.twimg.com/media/HMI72NiWcAATKfM.jpg)
+![Title page of Pirkei Avot with a Bukharian Judeo-Persian translation from 1901–1902.](https://pbs.twimg.com/media/HMI72NiWcAATKfM.jpg)
 *Pirkei Avot cover with Bukharian Judeo-Persian translation (1901-1902)*
 
 You do not have to build the whole future. You are also not free to avoid the hard, boring work of deciding what piece of the future you are responsible for now.

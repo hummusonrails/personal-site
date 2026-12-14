@@ -14,7 +14,7 @@ images: 'https://pbs.twimg.com/media/HEbKyf-WsAE0jyt.jpg'
 
 Anthropic just changed how fast your 5-hour session limits burn during peak hours. No warning. No opt-in. Just a tweet from Thariq and a wave of canceled subscriptions.
 
-![](https://pbs.twimg.com/media/HEbHuc6WIAAyJP0.png)
+![An announcement says Claude subscribers will use up five-hour allowances faster at peak times, with weekly limits unchanged.](https://pbs.twimg.com/media/HEbHuc6WIAAyJP0.png)
 *https://x.com/trq212/status/2037254607001559305*
 
 One reply from @BenjaminBadejo summed up the mood: "Too late. I canceled. Trust gone. Dangerous rug pull, and the company didn't respond for a week. The company can easily do this to people using Claude Computer and hold critical workflows and data hostage unless the user switches to ultra-expensive API billing."
@@ -33,7 +33,7 @@ So when Anthropic changes the terms, you can't even evaluate what it means for y
 
 Claude Code Inspector is a local analytics dashboard that reads your Claude Code session data and shows you exactly what's going on. One command to launch:
 
-![](https://pbs.twimg.com/media/HEbH4v7a0AA_G7w.png)
+![A subscriber describes canceling over a loss of trust and the risk of depending on one provider for critical workflows.](https://pbs.twimg.com/media/HEbH4v7a0AA_G7w.png)
 *https://x.com/BenjaminBadejo/status/2037265411784192164*
 
 ```shell
@@ -42,12 +42,12 @@ npx claude-dashboard-local
 
 That's it. It reads the JSONL session files already sitting in your ~/.claude directory and gives you a full breakdown: tokens per project, cost analysis, session timelines, cache efficiency, model usage splits.
 
-![](https://pbs.twimg.com/media/HEbImQyaoAAS2Vz.jpg)
+![A 3D terrain view shows peaks in Claude Code token usage across projects over time.](https://pbs.twimg.com/media/HEbImQyaoAAS2Vz.jpg)
 *Claude Code Inspector 3D terrain view showing token usage across projects over time*
 
 The 3D terrain view maps your token usage across projects over time. Peaks show where you're burning through context. The project sidebar tells you exactly how many sessions and tokens each repo has consumed.
 
-![](https://pbs.twimg.com/media/HEbItE2WkAAMZe1.jpg)
+![The analytics dashboard compares spending, estimated savings and usage broken down by category.](https://pbs.twimg.com/media/HEbItE2WkAAMZe1.jpg)
 *Claude Code Inspector analytics view showing cost and value analysis*
 
 The analytics view is where it gets interesting. Pick your Claude plan from the dropdown, and it calculates the API-equivalent value of your usage against what you actually paid. In this example, a Max 20x plan at $200/month delivered $2,120 worth of API-equivalent tokens. That's a 5.3x value multiplier. Good to know when you're deciding whether to stay or switch to raw API access.

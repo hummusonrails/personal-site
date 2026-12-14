@@ -11,7 +11,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/dyuyidoqpgk23bb3zomx.png)
+  ![A check mark and blue butterflies illustrate domain verification on Bluesky.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/dyuyidoqpgk23bb3zomx.png)
 
 You may not have noticed yet, but it won't be long before [Bluesky](https://bsky.app/) will be all over your social media feeds. Bluesky is a new social media platform that is currently in beta and invite only while they continue to refine the product. 
 
@@ -25,7 +25,7 @@ In this blog post, we'll walk through how to verify yourself on Bluesky using [G
 
 tl;dr: You can follow the steps in this handy infographic below I put together without reading any of the next steps. If you need more detail though, please read on!
 
-![infographic](/static/images/posts/bluesky_godaddy/bluesky_godaddy.png)
+![Open the domain’s DNS settings, add the TXT record Bluesky supplies, then return to Bluesky to verify the domain.](/static/images/posts/bluesky_godaddy/bluesky_godaddy.png)
 
 ### Step 1: Find your DNS Settings
 

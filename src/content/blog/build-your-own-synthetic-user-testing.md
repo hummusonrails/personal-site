@@ -17,7 +17,7 @@ authors:
   - default
 ---
   
-  ![header image](https://newrelic.com/sites/default/files/styles/16x9_600w/public/2022-05/Brand-blog_1440x736.jpg)
+  ![A developer monitors a graph and dashboard while working at a desktop computer.](https://newrelic.com/sites/default/files/styles/16x9_600w/public/2022-05/Brand-blog_1440x736.jpg)
 
 A resilient testing suite for your application includes unit tests, integration tests, acceptance tests, and more. All those tests go a long way in ensuring the reliability of your application and providing confidence when you deploy code changes. But there’s another kind of testing that’s important to add to your suite if you haven’t already: simulating the behavior of your users.
 

@@ -2,12 +2,14 @@
 import RootLayout from "@/layouts/RootLayout.astro";
 import LengthBio from "@/components/LengthBio.astro";
 import { CURRENT_RECOGNITION, PROFILE } from "@/data/profile";
+export const prerender = true;
 ---
-<RootLayout title="About Ben Greenberg | Developer, author, and speaker" description={PROFILE.background}>
+<RootLayout title="About Ben Greenberg | Developer, author, and speaker"
+  description={`Meet Ben Greenberg, ${PROFILE.headline}, and founder of Yalla DevRel. Learn about his work in developer communities and education.`}>
   <article class="journal-wrap about-spread">
     <header class="journal-mast"><h1>About Ben<span>.</span></h1></header>
     <div class="about-columns">
-      <figure><img src="/static/images/ben-mentoring.webp" width="720" height="711" alt="Ben working through code with a developer at a workshop" /></figure>
+      <figure><img src="/static/images/ben-mentoring.webp" width="720" height="711" fetchpriority="high" alt="Ben working through code with a developer at a workshop" /></figure>
       <div><h2 class="desk-title">From the classroom<br /><em>to the terminal.</em></h2>
         <div class="bio-text"><LengthBio /></div>
         <p class="about-affiliations">{CURRENT_RECOGNITION.join(' · ')}</p>

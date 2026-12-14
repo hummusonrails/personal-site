@@ -2,12 +2,9 @@
  * Request-time (CDN cached) fetch of the latest uploads from the Learn with Ben
  * YouTube channel via the public RSS feed (no API key required).
  *
- * Shorts are told apart from regular videos by requesting
- * youtube.com/shorts/{id} without following redirects: shorts answer
- * 200, regular videos redirect (303) to /watch.
- *
- * Every failure degrades to empty lists so the page never breaks on
- * YouTube hiccups; the homepage then renders just the channel card.
+ * Use the feed's alternate links when they distinguish Shorts. Older feeds
+ * use /watch for both formats, so those still need the redirect probe.
+ * The homepage has its own offline selection for an unavailable feed.
  */
 
 import { countOpeners, elements, feedXml, find, hasStructure } from '@/lib/feed-xml';
@@ -23,7 +20,6 @@ export interface YtVideo {
   id: string;
   title: string;
   published: string;
-  thumbnail: string;
   url: string;
 }
 
@@ -31,6 +27,7 @@ interface ChannelVideos {
   videos: YtVideo[];
   shorts: YtVideo[];
   degraded: boolean;
+  unavailable: string[];
 }
 
 const FEED_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL.id}`;
@@ -48,6 +45,7 @@ async function isAvailable(id: string, markDegraded: () => void): Promise<boolea
       `https://www.youtube.com/oembed?url=${watchUrl}&format=json`,
       { signal: AbortSignal.timeout(8000) }
     );
+    void res.body?.cancel().catch(() => {});
     if (!res.ok && !GONE_STATUSES.has(res.status)) markDegraded();
     return res.ok || !GONE_STATUSES.has(res.status);
   } catch {
@@ -63,6 +61,7 @@ async function isShort(id: string, markDegraded: () => void): Promise<boolean> {
       headers: { 'User-Agent': 'Mozilla/5.0' },
       signal: AbortSignal.timeout(8000),
     });
+    void res.body?.cancel().catch(() => {});
     if (res.status !== 200 && res.status !== 303 && res.status !== 302 && res.status !== 301 && res.status !== 307 && res.status !== 308) markDegraded();
     return res.status === 200;
   } catch {
@@ -84,16 +83,22 @@ export async function fetchChannelVideos(): Promise<ChannelVideos> {
 
     const entries = elements(xml, 'entry');
     if (countOpeners(xml, 'entry') !== entries.length) throw new Error('feed has unclosed entries');
+    const shortIds = new Set<string>();
+    const watchIds = new Set<string>();
     const all: YtVideo[] = entries.flatMap((entry) => {
-      const id = find(entry, /<yt:videoId>([^<]+)<\/yt:videoId>/);
-      const title = find(entry, /<title>([^<]*)<\/title>/);
-      const published = find(entry, /<published>([^<]+)<\/published>/);
-      if (!id || !title || !published) return [];
+      const id = find(entry, /<yt:videoId>([^<]+)<\/yt:videoId>/)?.trim();
+      const title = find(entry, /<title>([^<]*)<\/title>/)?.trim();
+      const published = find(entry, /<published>([^<]+)<\/published>/)?.trim();
+      if (!id || !/^[\w-]+$/.test(id) || !title || !published || !Number.isFinite(Date.parse(published))) return [];
+      const link = find(entry, /<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/);
+      if (link === `https://www.youtube.com/shorts/${id}`) shortIds.add(id);
+      if (link === `https://www.youtube.com/watch?v=${id}`) watchIds.add(id);
       return [{
         id,
-        title,
+        title: title.replace(/^<!\[CDATA\[([\s\S]*?)\]\]>$/, '$1')
+          .replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+          .replaceAll('&quot;', '"').replaceAll('&apos;', "'").replaceAll('&amp;', '&'),
         published,
-        thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
         url: `https://www.youtube.com/watch?v=${id}`,
       }];
     });
@@ -104,16 +109,20 @@ export async function fetchChannelVideos(): Promise<ChannelVideos> {
     const availability = await Promise.all(all.map((v) => isAvailable(v.id, markDegraded)));
     const live = all.filter((_, i) => availability[i]);
 
-    const flags = await Promise.all(live.map((v) => isShort(v.id, markDegraded)));
+    const flags = await Promise.all(live.map(({ id }) => {
+      if (shortIds.has(id)) return true;
+      if (shortIds.size && watchIds.has(id)) return false;
+      return isShort(id, markDegraded);
+    }));
     const videos = live.filter((_, i) => !flags[i]).slice(0, 3);
     const shorts = live
       .filter((_, i) => flags[i])
       .slice(0, 6)
       .map((v) => ({ ...v, url: `https://www.youtube.com/shorts/${v.id}` }));
 
-    return { videos, shorts, degraded };
+    return { videos, shorts, degraded, unavailable: all.filter((_, i) => !availability[i]).map(v => v.id) };
   } catch (error) {
-    console.warn('[youtube] feed unavailable, rendering channel card only:', (error as Error).message);
-    return { videos: [], shorts: [], degraded: true };
+    console.warn('[youtube] feed unavailable:', (error as Error).message);
+    return { videos: [], shorts: [], degraded: true, unavailable: [] };
   }
 }

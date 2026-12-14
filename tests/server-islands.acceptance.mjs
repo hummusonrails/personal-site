@@ -154,6 +154,7 @@ function assertShell(shell) {
   assert.equal(shell.status, 200);
   assert(shell.firstChunkMs < 200, `shell first chunk ${shell.firstChunkMs}ms`);
   assert(shell.body.includes(CHANNEL_HREF), 'shell channel link');
+  assert.equal(shell.body.match(/class="yt-card"/g)?.length, 3, 'shell has working video cards without JavaScript');
   assert(shell.body.includes(SUBSCRIBE_HREF), 'shell subscribe link');
   assert.equal(events.length, 0, 'shell must not fetch feeds');
 }
@@ -234,6 +235,7 @@ try {
       assert.equal(y.cache, DEGRADED_BEHAVIORS.has(scenario.yt) ? DEGRADED : SUCCESS, 'YouTube Cache-Control');
       assert.equal(s.cache, DEGRADED_BEHAVIORS.has(scenario.sub) ? DEGRADED : SUCCESS, 'Substack Cache-Control');
       assert.equal(y.body.includes('Video fixture'), CONTENT_BEHAVIORS.has(scenario.yt) || scenario.yt === 'slow', 'YouTube content');
+      assert.equal(y.body.match(/class="yt-card"/g)?.length, 3, 'upstream errors must not erase the video cards');
       assert.equal(s.body.includes('Essay fixture'), CONTENT_BEHAVIORS.has(scenario.sub), 'Substack content');
       if (scenario.yt === 'slow') assertSlowYouTubeTrace();
       if (scenario.yt === 'literal200') {

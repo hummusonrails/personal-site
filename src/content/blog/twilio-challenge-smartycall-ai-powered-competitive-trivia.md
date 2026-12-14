@@ -23,7 +23,7 @@ authors:
   - default
 ---
   
-![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/pj2wbro9ulfbbc775obs.png)
+![A phone displays the Twilio trivia challenge with options to join the game and check the leaderboard.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/pj2wbro9ulfbbc775obs.png)
 
 *This is a submission for the [Twilio Challenge ](https://dev.to/challenges/twilio)*
 
@@ -54,7 +54,7 @@ SmartyCall is an interactive trivia game that utilizes Twilio's Voice and SMS AP
 
 ## Demo
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/PvueyYpYCp0?si=E9gIU_vPkbe4CiAI&amp;controls=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/PvueyYpYCp0?si=E9gIU_vPkbe4CiAI&amp;controls=0" loading="lazy" title="SmartyCall trivia demonstration" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 ## Twilio and AI
 

@@ -15,7 +15,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/m72rh6rjtl7vj02xbjsp.png)
+  ![Ben presents a tutorial on finding article topics in Stack Exchange questions with ChatGPT.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/m72rh6rjtl7vj02xbjsp.png)
 
 As DevRel professionals, we know it's crucial to stay in touch with the community and offer valuable learning resources that cater to their needs. One of the tricky parts of this is figuring out the most relevant topics for tutorials or guides. That's where my latest project, the [StackExchange Tutorial Themes app](https://github.com/hummusonrails/stackexchange-tutorial-themes), steps in. By using the potential of OpenAI's ChatGPT with the StackExchange API, I've put together an app that checks out the newest questions from a StackExchange forum and comes up with approachable tutorial topics based on common and recurring themes.
 

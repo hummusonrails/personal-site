@@ -44,7 +44,7 @@ A model will build whatever you describe. It will not tell you whether the thing
 
 Strong submissions start from a wedge. 
 
-![](https://pbs.twimg.com/media/HR3SJejboAAJRJr.jpg)
+![A working prototype leads to three judging criteria. Reviewers look for clear documentation, a defensible implementation and a demo that holds up.](https://pbs.twimg.com/media/HR3SJejboAAJRJr.jpg)
 *A flowchart showing that a working prototype is only the baseline, while decisions, documentation, implementation understanding, and a durable demo create a strong submission.*
 
 One narrow problem, one identifiable group of users, solved better than what exists today. A wedge sits where three things meet: a specific unmet need, a gap in what current solutions do, and a capability or insight your team has that another team cannot reproduce over a weekend. You win the narrow thing first. Expansion is a later problem, and in a three-week buildathon focus on what can be accomplished.
@@ -97,10 +97,10 @@ Answer those six well and the AI question resolves itself. The tools moved imple
 
 The Singapore buildathon starts next week, with $115,000 in total prizes and a path to a spot at the IRL Founder House. Registration closes soon.
 
-![](https://pbs.twimg.com/media/HR3SJsvawAAYBlc.jpg)
+![An unmet need, a gap in current solutions and a team strength narrow the idea to one focused validation project.](https://pbs.twimg.com/media/HR3SJsvawAAYBlc.jpg)
 *A flowchart showing a defensible project wedge formed by an unmet need, a market gap, and a team capability.*
 
 Registration is open now. Let's see what you build.
 
-![](https://pbs.twimg.com/media/HR3SJ9PaAAAsG_z.jpg)
+![Singapore Arbitrum Open House event banner featuring the Marina Bay skyline.](https://pbs.twimg.com/media/HR3SJ9PaAAAsG_z.jpg)
 *Singapore Arbitrum Open House with Robinhood Chain, Dune, GMX, Pendle and others is starting soon.*

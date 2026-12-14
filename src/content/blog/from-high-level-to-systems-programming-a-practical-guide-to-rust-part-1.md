@@ -2,9 +2,7 @@
 title: 'From High-Level to Systems Programming: A Practical Guide to Rust, Part 1'
 date: '2022-12-30'
 summary: >-
-  In this series, we will be looking at Rust, a language that has been ranked as
-  the most loved language seven years in a row by the Stack Overflow annual
-  survey.
+  Learn Rust syntax, types, and error handling, then use Cargo to add external libraries to a project.
 tags:
   - slug: rust
     collection: tags
@@ -14,7 +12,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/1sz90e9gxnd3wdgsgi1n.png)
+  ![The Rust logo appears on a rust-colored cover for A Practical Guide to Rust.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/1sz90e9gxnd3wdgsgi1n.png)
 
 ## Introduction
 

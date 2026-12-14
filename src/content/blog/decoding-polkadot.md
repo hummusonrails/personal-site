@@ -11,7 +11,7 @@ authors:
   - default
 ---
   
-  ![header image](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/kcn4uyjw5utqa87wp1di.png)
+  ![A colorful polygon illustration introduces the core concepts of Polkadot.](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/kcn4uyjw5utqa87wp1di.png)
 
 In [the first post](https://parity.link/2O6tS) of this three-part series, we broke down some of the major features of blockchain that could be useful for developers building applications. We discussed how blockchains in general can boost trust and security, increase transparency and ways in which we can ensure compatibility across all device types. In this blog post, we are going to dive into some of the design decisions of Polkadot, and what makes it a compelling place to build.
 

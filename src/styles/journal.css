@@ -1,4 +1,15 @@
 /* The public portfolio uses the site's stored light/dark preference. */
+html { scroll-padding-block: 5rem; }
+.site-main { min-width: 0; overflow-wrap: anywhere; }
+.site-main .prose pre { overflow-wrap: normal; }
+.site-main .prose iframe { max-width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.site-main .prose table { display: block; overflow-x: auto; }
+.site-main .prose summary { cursor: pointer; padding-block: .5rem; text-decoration: underline; }
+.site-shell .text-dark-text-muted { color: var(--text-muted); }
+.site-shell .text-dark-text-secondary { color: var(--text-secondary); }
+.site-shell .animate-fade-in { animation: none; }
+.site-main .modern-link, .site-shell .chat-link { text-decoration: underline; text-underline-offset: 0.16em; }
+.site-shell :is(button, a) { touch-action: manipulation; }
 .site-shell {
   --paper: #191c1b;
   --panel: #272c29;
@@ -32,6 +43,9 @@ html[data-theme="light"] .site-shell {
   --accent-wash: #97ba2c1f;
 }
 .site-shell :focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
+.site-shell #main-content:focus-visible { outline-offset: -3px; }
+.site-shell .bio-length label:has(:focus-visible) { outline: 3px solid var(--accent-ink); }
+.site-shell .bio-length label:has(:checked)::before { background: var(--accent-ink); }
 .journal-skip { position: fixed; left: 12px; top: 8px; padding: 10px 16px; background: var(--paper); color: var(--ink); z-index: 90; transform: translateY(-160%); }
 .journal-skip:focus { transform: none; }
 .journal-wrap, .site-main .cc, .site-main .yt { width: var(--folio-width); max-width: none; margin-inline: auto; }
@@ -42,6 +56,20 @@ html[data-theme="light"] .site-shell {
 .site-shell .site-nav-link { background: none; color: var(--ink); font: 500 14px var(--font-display); text-transform: none; letter-spacing: -.015em; padding: 8px 4px; }
 .site-shell .site-nav-link:hover, .site-shell .site-nav-link[aria-current="page"] { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 5px; }
 .site-theme-toggle { border-radius: 20px; }
+.site-nav-burger, .site-theme-toggle { min-height: 44px; align-items: center; justify-content: center; }
+.site-nav-burger { min-width: 44px; }
+.site-theme-toggle:hover, .site-nav-burger:hover { border-color: var(--accent-ink); }
+.site-shell .site-footer-links a { display: inline-flex; align-items: center; min-height: 32px; }
+@media (max-width: 640px) {
+  .site-nav-links[data-open="true"] { max-height: calc(100dvh - 56px); overflow-y: auto; overscroll-behavior: contain; }
+  .site-shell .site-nav-link { width: 100%; padding: 12px 4px; }
+}
+@media (scripting: none) {
+  .site-shell :is(.site-nav-burger, .site-theme-toggle, .cw-root, .mk-copy) { display: none; }
+  .site-shell .site-nav { position: static; flex-wrap: wrap; padding-block: 12px; }
+  .site-shell .site-nav-links { display: flex; flex-wrap: wrap; }
+  .site-shell .site-nav-link { width: auto; }
+}
 .journal-mast { display: flex; justify-content: space-between; align-items: end; gap: 28px; border-bottom: 1px solid var(--ink); padding-block: 24px 19px; }
 .journal-mast h1 { font: normal clamp(68px, 9.8vw, 152px)/.99 var(--display); letter-spacing: -.068em; margin: 0 0 0 -.055em; }
 .journal-mast h1 span, .interior-title h1 span { color: var(--accent-ink); }
@@ -74,6 +102,7 @@ html[data-theme="light"] .site-shell {
 .desk-book .folio-label, .desk-book .journal-link { color: #344d47; }
 .desk-book img { width: 100%; max-width: 150px; justify-self: end; transform: rotate(7deg); box-shadow: 4px 8px 12px #2225; transition: transform .2s ease; }
 .desk-book:hover img { transform: rotate(3deg); }
+.desk-book picture { justify-self: end; }
 .desk-speaking, .about-columns { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(34px, 7vw, 108px); align-items: center; border-top: 1px solid var(--ink); padding-block: clamp(35px, 4vw, 68px); }
 .desk-speaking img { display: block; width: 100%; aspect-ratio: 1.8; object-fit: cover; }
 .organizer-link { display: inline-block; margin-top: 17px; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; color: var(--soft-ink); }
@@ -118,6 +147,7 @@ html[data-theme="light"] .site-shell {
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .desk-book:hover img { transform: rotate(7deg); }
   .site-shell *, .site-shell *::before, .site-shell *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 

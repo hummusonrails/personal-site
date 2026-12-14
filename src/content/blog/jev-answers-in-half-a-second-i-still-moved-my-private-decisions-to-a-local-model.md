@@ -16,7 +16,7 @@ A few weeks ago I wrote about testing Jev, TypeSafe's decision model, against Cl
 
 That answered one question for me: a frontier LLM was overkill for bounded decisions. It also left a second one open. Some of the decisions I want automated should never leave my machine.
 
-![](https://pbs.twimg.com/media/HT7WjMAbsAEDkaf.jpg)
+![Clef Flash matched Jev on 93.3% of yes or no decisions and 56.4% of choices. Scores agreed within half a point 59.2% of the time.](https://pbs.twimg.com/media/HT7WjMAbsAEDkaf.jpg)
 *A bar chart showing Clef Flash agreement rates across different question types.*
 
 ## The decisions I kept out of the cloud
@@ -59,12 +59,12 @@ On yes/no questions (Nouls), the two models agreed 93.3% of the time, 754 of 808
 
 On pick-one-of-several questions (Choices), agreement fell to 56.4%. On 0 to 4 scores, they landed within half a point of each other 59.2% of the time.
 
-![](https://pbs.twimg.com/media/HT7WjXbaQAAYAKV.png)
+![Median confidence on multiple-choice questions was 0.89 for Jev and 0.47 for Clef Flash.](https://pbs.twimg.com/media/HT7WjXbaQAAYAKV.png)
 *A bar chart comparing median confidence on Choice questions for two models.*
 
 The confidence numbers explain why. **On Choice questions, Jev's median confidence was 0.89. Clef's was 0.47.** Clef hedges. 
 
-![](https://pbs.twimg.com/media/HT7WjiKbAAAroi6.jpg)
+![Agreement with Jev ranged from 93% on forecasts to 76% on the X timeline and 53% on home robot room readings.](https://pbs.twimg.com/media/HT7WjiKbAAAroi6.jpg)
 
 Look at one example from the home robot's room read: both models picked "quiet company" for what was happening in the room, but Jev put 0.92 on it and Clef put 0.65, spreading the rest across resting, a meal and music. When the top two options are close, a model that hedges flips between them, and the agreement rate drops.
 
@@ -78,12 +78,12 @@ Clef Flash, already loaded, took a median 2.3 seconds. From a cold start it took
 
 Cloudflare quotes a 38.8 millisecond median for Clef Flash, with a p95 of 122.4 milliseconds, served from its own Workers AI infrastructure. On a laptop sharing memory with my work, the same model ran about 60 times slower than that warm, and more than 200 times slower cold.
 
-![](https://pbs.twimg.com/media/HT7WjrmakAAV202.jpg)
+![The benchmark table compares median and 95th-percentile latency for six models. Jev’s median is 524 ms and Clef Flash’s is 38.8 ms.](https://pbs.twimg.com/media/HT7WjrmakAAV202.jpg)
 *From the Cloudflare blog post: https://blog.cloudflare.com/clef-decision-models/*
 
 Live traffic is slower still. The seven private surfaces send fuller inputs than I would ever send to a hosted model, because nothing leaves the machine. Planning judgments run 2,000 to 3,700 tokens of state. Across the first 49 live local calls, the median latency was 13.4 seconds. Three of those 49 hit a 60-second timeout I added and fell back to the old path.
 
-![](https://pbs.twimg.com/media/HT7Wj05acAAIsiq.png)
+![Live Jev calls averaged 0.57 seconds. Local Clef took 2.3 seconds warm, 8.2 seconds cold and 13.4 seconds on live private inputs.](https://pbs.twimg.com/media/HT7Wj05acAAIsiq.png)
 *A bar graph comparing latency for different systems.*
 
 **Jev answered 434 live calls over the same period at an average of 570 milliseconds.**

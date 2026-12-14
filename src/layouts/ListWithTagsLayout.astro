@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { getTagCounts, tagId } from "@/lib/tag-utils";
 import Link from "../components/Link.astro";
 import Pagination from "../components/Pagination.astro";
 import RootLayout from "./RootLayout.astro";
@@ -7,13 +8,15 @@ import Tag from "../components/Tag.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 
 interface PageData {
+  currentPage: number;
+  lastPage: number;
   data: {
     slug: string;
-    data?: {
+    data: {
       date: Date;
       title: string;
       summary: string;
-      tags: ({ collection: "tags"; slug: string } | string | undefined)[];
+      tags: ({ collection: "tags"; slug?: string; id?: string } | string | undefined)[];
     };
   }[];
   url: {
@@ -24,41 +27,24 @@ interface PageData {
 
 interface Props {
   title: string;
-  description: string;
+  description?: string;
   page: PageData;
 }
 
 const { title, description, page } = Astro.props;
 const hasDefaultSlot = Astro.slots.has("default");
 const isBlogPage = Astro.url.pathname.startsWith("/blog");
+const heading = isBlogPage ? 'Articles & essays' : title;
+const pageLabel = page.currentPage > 1 ? ` — Page ${page.currentPage}` : '';
+const archiveDescription = description || 'Ben Greenberg writes about developer relations, AI agents, vector search, and the tools developers use.';
+const pageDescription = page.currentPage > 1
+  ? `Page ${page.currentPage} of ${heading.toLowerCase()} by Ben Greenberg, including “${page.data[0].data.title}”.`
+  : archiveDescription;
 
-// Fetch all blog posts and exclude drafts
-const allPosts = await getCollection("blog");
-const filteredPosts = allPosts.filter((post) => !post.data.draft);
-
-// Count tag occurrences
-const tagCounts: Record<string, number> = {};
-for (const post of filteredPosts) {
-  const postTags = post.data.tags || [];
-  for (const tag of postTags) {
-    const tagSlug =
-      typeof tag === "string"
-        ? tag.toLowerCase()
-        : tag && typeof tag === "object"
-        ? (tag.slug ?? tag.id)?.toLowerCase() ?? null
-        : null;
-
-    if (!tagSlug) {
-      console.warn("⚠️ Invalid tag in post:", post.id, "→", tag);
-      continue;
-    }
-
-    tagCounts[tagSlug] = (tagCounts[tagSlug] || 0) + 1;
-  }
-}
+const tagCounts = await getTagCounts();
 
 function isSamePath(path: string) {
-  return Astro.url.pathname === path;
+  return Astro.url.pathname.replace(/\/$/, '') === path;
 }
 
 export const prerender = true;
@@ -67,13 +53,14 @@ export const prerender = true;
 const tagsCollection = await getCollection("tags");
 ---
 
-<RootLayout {title} {description}>
+<RootLayout title={`${heading}${pageLabel} | Ben Greenberg`} description={pageDescription}
+  items={page.data.map(({ slug, data }) => ({ name: data.title, url: `/blog/${slug}` }))}>
   <div class="section-container animate-fade-in">
     <div class="max-w-7xl mx-auto">
       <div class="mb-8">
         <p class="section-title">Writing archive</p>
         <h1 class="text-3xl md:text-4xl font-bold mb-3">
-          {title === "Blog" ? "Articles & essays" : title}
+          {heading}
         </h1>
         {hasDefaultSlot && (
           <div class="prose text-dark-text-secondary py-3">
@@ -84,30 +71,29 @@ const tagsCollection = await getCollection("tags");
 
       <div class="flex flex-col lg:flex-row gap-8">
         <!-- Sidebar -->
-        <aside class="lg:w-56 shrink-0">
-          <div class="sticky top-4 py-4">
-            <h3 class="font-semibold mb-3 text-base">
+        <aside class="lg:w-56 shrink-0" aria-label="Writing topics">
+          <div class="py-4">
+            <h2 class="font-semibold mb-3 text-base">
               {isBlogPage ? (
                 <span>All Posts</span>
               ) : (
                 <Link href="/blog" class="modern-link">All Posts</Link>
               )}
-            </h3>
+            </h2>
 
-            <div class="space-y-1">
+            <div class="flex flex-wrap gap-1 lg:block">
               {tagsCollection.filter(({ id }) => (tagCounts[id.toLowerCase()] || 0) >= 2).map(({ id: slug, data }) => {
                 const count = tagCounts[slug.toLowerCase()];
                 return (
                   <div key={slug}>
                     {isSamePath(`/tags/${slug}`) ? (
-                      <div class="text-(--text-primary) font-medium py-1.5 px-3 rounded-sm">
+                      <div aria-current="page" class="text-(--text-primary) font-medium py-1.5 px-3 rounded-sm">
                         {data.name} ({count})
                       </div>
                     ) : (
                       <Link
                         href={`/tags/${slug}`}
-                        class="block py-1.5 px-3 text-dark-text-secondary hover:text-white rounded-sm transition-colors no-underline"
-                        aria-label={`View posts tagged ${data.name}`}
+                        class="block py-1.5 px-3 text-dark-text-secondary hover:underline rounded-sm"
                       >
                         {data.name} ({count})
                       </Link>
@@ -115,6 +101,7 @@ const tagsCollection = await getCollection("tags");
                   </div>
                 );
               })}
+              <Link href="/tags" class="journal-link">All topics</Link>
             </div>
           </div>
         </aside>
@@ -130,9 +117,9 @@ const tagsCollection = await getCollection("tags");
                 <article class="group border-b border-(--dark-border) py-6 last:border-b-0" key={entry.slug}>
                   <div class="space-y-3 md:grid md:grid-cols-4 md:gap-6 md:space-y-0">
                     <div class="md:col-span-1">
-                      <time class="text-sm text-dark-text-muted font-mono">
+                      <div class="text-sm text-dark-text-muted font-mono">
                         <FormattedDate date={post.date} />
-                      </time>
+                      </div>
                     </div>
                     <div class="md:col-span-3 space-y-2">
                       <div>
@@ -143,12 +130,7 @@ const tagsCollection = await getCollection("tags");
                         </h2>
                         <div class="flex flex-wrap gap-1.5">
                           {post.tags
-                            .map((tag) => {
-                              if (typeof tag === "string") return tag;
-                              if (tag && typeof tag === "object") return tag.slug ?? tag.id ?? null;
-                              console.warn("⚠️ Tag not found or slug missing:", tag);
-                              return null;
-                            })
+                            .map(tagId)
                             .filter(Boolean)
                             .map((slug) => (
                               <Tag slug={slug} key={slug} />

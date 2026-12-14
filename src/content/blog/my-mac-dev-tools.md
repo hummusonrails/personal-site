@@ -51,7 +51,12 @@ That's all it takes to use it. Pretty nice, right?
 
 This is the newest tool I install regularly on my machines, and I've really come to enjoy having it. Fig adds MacOS style autocomplete to your terminal. It is also completely customizable, so you can add custom autocompletions as you need them.
 
-![Example of fig in use](https://media.giphy.com/media/Rvwp4jSKWf1ZOvFxCF/giphy.gif)
+<details>
+<summary>See terminal autocomplete in Fig (animated GIF)</summary>
+
+![As the user types a terminal command, Fig displays a menu of matching commands and options.](https://media.giphy.com/media/Rvwp4jSKWf1ZOvFxCF/giphy.gif)
+
+</details>
   
 ### [asdf](https://asdf-vm.com/)
   

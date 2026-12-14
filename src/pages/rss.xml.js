@@ -4,6 +4,7 @@ import { fetchAndSortBlogPosts, excludeDrafts } from '../functions';
 import { guidCustomData } from '../lib/rss-guid';
 
 const { title, description } = SITE_METADATA;
+export const prerender = true;
 
 export async function GET(context) {
   const posts = await fetchAndSortBlogPosts();

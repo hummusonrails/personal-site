@@ -36,7 +36,7 @@ That is the job StylusPort is trying to make simple for you.
 
 Oak Security's StylusPort handbook walks through the conceptual mapping from Solana programs to Stylus contracts. The accompanying repo gives you the handbook source and migration materials. The Arbitrum blog post on migrating from Solana to Arbitrum frames the same idea from the builder side: move the program model you understand into an Ethereum-compatible execution environment without pretending the two systems are identical.
 
-![](https://pbs.twimg.com/media/HMDa5-oWwAArbJ6.jpg)
+![The diagram maps Solana instructions and accounts to Stylus methods and contract storage, with validation before each state change.](https://pbs.twimg.com/media/HMDa5-oWwAArbJ6.jpg)
 
 ## Accounts become storage, not guesswork
 
@@ -112,7 +112,7 @@ A migration guide is only useful if it survives contact with production-shaped p
 
 Oak did not stop at a counter contract. The StylusPort handbook includes a case study porting Bonfida's token vesting program, an audited Solana program, into a Stylus contract. A user can set up a non-cancellable token escrow that unlocks over a schedule, and unlocks can be triggered permissionlessly.
 
-![](https://pbs.twimg.com/media/HMDaDKiXMAABHBB.jpg)
+![A Solana Rust program becomes a Stylus contract with a WebAssembly runtime and an Ethereum interface for wallets and contracts.](https://pbs.twimg.com/media/HMDaDKiXMAABHBB.jpg)
 
 **The proof point is an audited production vesting program ported with functional unit-test parity.**
 

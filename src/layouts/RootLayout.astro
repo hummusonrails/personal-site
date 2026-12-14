@@ -6,81 +6,21 @@ import '../styles/journal.css';
 
 import {SITE_METADATA} from "../consts";
 
-interface Props {
-    title: string;
-    description?: string;
-    canonicalUrl?: string;
-    image?: string;
-    noindex?: boolean;
-}
-
-const {title, description, canonicalUrl, image, noindex} = Astro.props;
+import type { PageMetadata as Props } from '@/lib/structured-data';
 ---
 
 <html lang={SITE_METADATA.language} class="scroll-smooth">
-    <BaseHead title={title} description={description ?? SITE_METADATA.description} canonicalUrl={canonicalUrl} image={image} noindex={noindex} />
+    <head>
+        <BaseHead {...Astro.props} />
+    </head>
     <body>
         <div class="site-shell">
             <a class="journal-skip" href="#main-content">Skip to content</a>
             <SiteNav />
-            <main class="site-main" id="main-content">
+            <main class="site-main" id="main-content" tabindex="-1">
                 <slot/>
             </main>
             <SiteFooter />
         </div>
-        <script is:inline>
-            const setupThemeToggle = () => {
-                const root = document.documentElement;
-                const storageKey = 'portfolio-theme';
-                const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-                const stored = localStorage.getItem(storageKey);
-                const current = root.dataset.theme;
-                const initialTheme = stored || current || (prefersLight ? 'light' : 'dark');
-                root.dataset.theme = initialTheme;
-
-                const toggle = document.getElementById('theme-toggle');
-                if (!toggle || toggle.dataset.bound === 'true') {
-                    return;
-                }
-                toggle.dataset.bound = 'true';
-
-                const updateToggle = (theme) => {
-                    toggle.setAttribute('data-theme', theme);
-                };
-
-                updateToggle(initialTheme);
-
-                toggle.addEventListener('click', () => {
-                    const nextTheme = root.dataset.theme === 'light' ? 'dark' : 'light';
-                    root.dataset.theme = nextTheme;
-                    localStorage.setItem(storageKey, nextTheme);
-                    updateToggle(nextTheme);
-                });
-            };
-
-            window.addEventListener('DOMContentLoaded', setupThemeToggle);
-            document.addEventListener('astro:page-load', setupThemeToggle);
-        </script>
-        <script is:inline>
-            (() => {
-                if (window.__portfolioPinnedBound) return;
-                window.__portfolioPinnedBound = true;
-                document.addEventListener('click', (event) => {
-                    const target = event.target;
-                    if (!(target instanceof HTMLElement)) return;
-                    const link = target.closest('a[href*="?prompt="]');
-                    if (!(link instanceof HTMLAnchorElement)) return;
-                    try {
-                        const params = new URLSearchParams(link.search);
-                        const prompt = params.get('prompt');
-                        if (prompt) {
-                            sessionStorage.setItem('pendingPrompt', prompt);
-                        }
-                    } catch (error) {
-                        // Ignore storage errors and let navigation continue.
-                    }
-                });
-            })();
-        </script>
     </body>
 </html>

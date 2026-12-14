@@ -30,7 +30,7 @@ The fix isn't better prompting. It's better context.
 
 That's the idea behind a recently released [Claude Code skill for Arbitrum dApp development](https://github.com/hummusonrails/arbitrum-dapp-skill?ref=blog.arbitrum.foundation). It's a set of structured reference files that load into Claude's context when you're working on an Arbitrum project. The skill encodes the full development workflow: Stylus contracts in Rust, Solidity contracts via Foundry, React frontends with viem and wagmi, and a local Docker-based devnode for testing.
 
-<iframe width="560" height="315" src="https://www.youtube.com/embed/vsejiaOTmJA?si=nbAyP-rEoMEbGUfi" title="YouTube video player" frameborder="0" allowfullscreen></iframe>
+<iframe width="560" height="315" src="https://www.youtube.com/embed/vsejiaOTmJA?si=nbAyP-rEoMEbGUfi" loading="lazy" title="Using Claude Code for Arbitrum development" allowfullscreen></iframe>
 
 The result is opinionated and intentional. It uses pnpm, Foundry, and Viem. That opinionation matters because LLMs produce dramatically more consistent output when you eliminate ambiguous tool choices. Instead of generating five slightly different project structures, the AI follows a single well-defined path.
 

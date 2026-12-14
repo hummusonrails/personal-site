@@ -1,21 +1,20 @@
 ---
 import RootLayout from "@/layouts/RootLayout.astro";
+import '@/styles/home.css';
 import ChatWidget from "@/components/ChatWidget.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { SITE_METADATA } from '@/consts';
 import { getCollection } from 'astro:content';
 import YouTubeFeed from "@/components/YouTubeFeed.astro";
-import YouTubeFeedFallback from "@/components/YouTubeFeedFallback.astro";
+import YouTubeSection from "@/components/YouTubeSection.astro";
 import SubstackFeed from "@/components/SubstackFeed.astro";
 import SubstackFeedFallback from "@/components/SubstackFeedFallback.astro";
 
-// Rendered on request behind the CDN cache, not at build time: a build-time
-// homepage froze the YouTube and Substack lists at the last deploy, so new
-// uploads never appeared until something else redeployed the site.
+// The CDN can cache the shell independently of both live feeds.
 export const prerender = false;
 Astro.response.headers.set(
   'Cache-Control',
-  'public, max-age=0, s-maxage=900, stale-while-revalidate=86400'
+  Astro.url.searchParams.has('prompt') ? 'private, no-store' : 'public, max-age=0, s-maxage=900, stale-while-revalidate=86400'
 );
 
 const posts = await getCollection('blog');
@@ -33,9 +32,12 @@ const latestPosts = posts
     </header>
     <section class="journal-feature" aria-labelledby="intro-title">
       <picture class="lead-portrait">
+        <source type="image/avif"
+          srcset="/previews/event-420.avif 420w, /previews/event-680.avif 680w, /previews/event-880.avif 880w, /previews/event-1240.avif 1240w"
+          sizes="(min-width: 1440px) 660px, (min-width: 760px) 46vw, 90vw" />
         <img
           src="/static/images/ben-event.webp" srcset="/static/images/ben-event-small.webp 620w, /static/images/ben-event.webp 1240w"
-          sizes="(min-width: 1440px) 670px, (min-width: 760px) 49vw, 92vw"
+          sizes="(min-width: 1440px) 660px, (min-width: 760px) 46vw, 90vw"
           alt="Ben Greenberg in a busy indoor venue" width="1240" height="744"
           loading="eager" fetchpriority="high"
         />
@@ -64,7 +66,10 @@ const latestPosts = posts
       </section>
       <a href="/book" class="desk-book">
         <div><p class="folio-label">The Pragmatic Bookshelf</p><h2>Vector Search<br /><em>with JavaScript</em></h2><span class="journal-link">Inside the book <span aria-hidden="true">→</span></span></div>
-        <img src="/static/images/vector-book.webp" alt="" width="240" height="288" loading="lazy" />
+        <picture>
+          <source type="image/avif" srcset="/previews/book-180.avif 180w, /previews/book-300.avif 300w" sizes="(max-width: 759px) 105px, 150px" />
+          <img src="/static/images/vector-book.webp" alt="" width="300" height="360" loading="lazy" decoding="async" />
+        </picture>
       </a>
     </div>
 
@@ -76,7 +81,12 @@ const latestPosts = posts
         <div class="journal-actions"><a href="/talks" class="journal-button">Watch a talk <span aria-hidden="true">→</span></a><a href="/projects" class="journal-link">Browse workshops <span aria-hidden="true">↗</span></a></div>
         <a href="/media" class="organizer-link">Hosting an event? Get my bio and photos →</a>
       </div>
-      <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" alt="Ben presenting a technical talk on stage" />
+      <picture>
+        <source type="image/avif"
+          srcset="/previews/stage-440.avif 440w, /previews/stage-720.avif 720w, /previews/stage-1080.avif 1080w, /previews/stage-1422.avif 1422w"
+          sizes="(min-width: 1440px) 680px, (min-width: 760px) 48vw, 90vw" />
+        <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" decoding="async" alt="Ben presenting a technical talk on stage" />
+      </picture>
     </section>
   </div>
 
@@ -85,7 +95,7 @@ const latestPosts = posts
   </SubstackFeed>
 
   <YouTubeFeed server:defer>
-    <YouTubeFeedFallback slot="fallback" />
+    <YouTubeSection slot="fallback" />
   </YouTubeFeed>
 
   <ChatWidget />

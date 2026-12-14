@@ -1,5 +1,6 @@
 ---
 import RootLayout from "@/layouts/RootLayout.astro";
+import { mediaPhotos } from '@/data/media';
 import { SITE_METADATA } from '@/consts';
 
 export const prerender = true;
@@ -22,15 +23,7 @@ const bios = [
   },
 ];
 
-const photos = [
-  { src: '/static/images/headshot_studio.jpeg', alt: 'Ben Greenberg studio headshot', caption: 'Studio headshot, portrait' },
-  { src: '/static/images/headshot_outdoor.jpeg', alt: 'Ben Greenberg outdoor headshot', caption: 'Outdoor headshot, square' },
-  { src: '/static/images/ben.jpeg', alt: 'Ben Greenberg speaking on a keynote stage', caption: 'Speaking on stage, landscape' },
-  { src: '/static/images/new_home_picture.png', alt: 'Ben Greenberg mentoring developers at an event', caption: 'Mentoring at an event, square' },
-  { src: '/static/images/with_group.jpeg', alt: 'Ben Greenberg talking with developers at a community event', caption: 'With the community, landscape' },
-  { src: '/static/images/ben_and_matz.jpeg', alt: 'Ben Greenberg with Yukihiro Matsumoto', caption: 'With Matz, candid' },
-  { src: '/static/images/about_image.png', alt: 'Ben Greenberg portrait', caption: 'Portrait' },
-];
+
 ---
 
 <RootLayout title="Media Kit | Ben Greenberg" description="Photos, bios, and speaking assets for event organizers and press.">
@@ -49,11 +42,11 @@ const photos = [
         {bios.map((bio) => (
           <article class="mk-bio tile">
             <div class="mk-bio-head">
-              <span class="tile-eyebrow">{bio.label}</span>
-              <button class="mk-copy" type="button" data-copy={bio.text}>Copy</button>
+              <h3 class="tile-eyebrow">{bio.label}</h3>
+              <button class="mk-copy" type="button">Copy<span class="sr-only"> {bio.label.toLowerCase()} bio</span></button>
             </div>
             <p class="tile-body">{bio.text}</p>
-            <p class="mk-hint">{bio.hint}</p>
+            <p class="mk-hint" role="status">{bio.hint}</p>
           </article>
         ))}
       </div>
@@ -62,9 +55,9 @@ const photos = [
     <section class="mk-section" aria-labelledby="mk-photos">
       <h2 id="mk-photos" class="mk-heading">Photos</h2>
       <div class="mk-photos">
-        {photos.map((photo) => (
-          <a class="mk-photo" href={photo.src} download>
-            <img src={photo.src} alt={photo.alt} loading="lazy" />
+        {mediaPhotos.map((photo) => (
+          <a class="mk-photo" href={`/static/images/${photo.file}`} download>
+            <img src={`/previews/${photo.file}.webp`} alt={photo.alt} width="480" height="360" loading="lazy" decoding="async" />
             <span class="mk-photo-caption">{photo.caption}. Download</span>
           </a>
         ))}
@@ -84,26 +77,25 @@ const photos = [
     </section>
   </div>
 
-  <script is:inline>
-    (() => {
-      const setup = () => {
-        document.querySelectorAll('.mk-copy').forEach((btn) => {
-          if (btn.dataset.bound === 'true') return;
-          btn.dataset.bound = 'true';
-          btn.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(btn.dataset.copy || '');
-              btn.textContent = 'Copied';
-              setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-            } catch {
-              btn.textContent = 'Select & copy';
-            }
-          });
-        });
-      };
-      window.addEventListener('DOMContentLoaded', setup);
-      document.addEventListener('astro:page-load', setup);
-    })();
+  <script>
+    for (const card of document.querySelectorAll('.mk-bio')) {
+      const button = card.querySelector('button')!;
+      const body = card.querySelector('.tile-body')!;
+      const status = card.querySelector('.mk-hint')!;
+      const hint = status.textContent;
+      let reset: ReturnType<typeof setTimeout>;
+      button.addEventListener('click', async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(body.textContent ?? '');
+          status.textContent = 'Bio copied to clipboard.';
+        } catch {
+          window.getSelection()?.selectAllChildren(body);
+          status.textContent = 'Use your device’s Copy command to copy the selected bio.';
+        }
+        reset = setTimeout(() => { status.textContent = hint; }, 5000);
+      });
+    }
   </script>
 </RootLayout>
 
@@ -129,7 +121,7 @@ const photos = [
     background: none;
     border: 1px solid var(--dark-border);
     border-radius: 0.4rem;
-    padding: 0.3rem 0.75rem;
+    padding: 0.5rem 0.75rem;
     cursor: pointer;
   }
   .mk-copy:hover { border-color: var(--accent); }

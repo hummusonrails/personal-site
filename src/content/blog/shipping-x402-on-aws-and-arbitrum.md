@@ -20,7 +20,7 @@ If you spent the last decade shipping HTTP services on AWS, agentic payments pro
 
 AWS published a reference architecture on March 15 that puts a name on the pattern: HTTP 402 from CloudFront + Lambda@Edge, with a facilitator that settles USDC on-chain. AWS's own framing is that x402 is HTTP-native and platform-agnostic. That second word is the one to sit with. The settlement chain is a configuration choice, not an architectural one.
 
-![](https://pbs.twimg.com/media/HHDKCfXbwAAb3sO.jpg)
+![With x402, the server replies with HTTP 402. The client retries with a payment header and receives HTTP 200.](https://pbs.twimg.com/media/HHDKCfXbwAAb3sO.jpg)
 
 Arbitrum One is a sensible choice for that slot. Sub-second confirmations, fees in fractions of a cent, native USDC, and an EVM you already know if you ever touched Solidity or Hardhat. I built a working demo to show what that actually looks like end-to-end.
 
@@ -28,7 +28,7 @@ Arbitrum One is a sensible choice for that slot. Sub-second confirmations, fees 
 
 Here is the entire flow. An agent hits GET /report. CloudFront forwards to a Lambda@Edge viewer-request function. With no X-PAYMENT header, the Lambda returns a 402 with the payment terms: chain, asset, recipient, amount. The agent signs an EIP-3009 transferWithAuthorization message offchain, retries the request with the signature in a header, and the Lambda hands the payload to the CDP facilitator for /verify and /settle. On success, the request passes through to the origin and the gated JSON comes back. The whole thing settles on Arbitrum One while you're taking your first sip of coffee.
 
-![](https://pbs.twimg.com/media/HHDKt0YawAAe6y0.jpg)
+![The agent sends a paid request through CloudFront and Lambda. The facilitator verifies it and settles it on Arbitrum One.](https://pbs.twimg.com/media/HHDKt0YawAAe6y0.jpg)
 
 The provider holds no private keys and writes no onchain code. The facilitator does the EIP-3009 call to USDC. Lambda@Edge does the gating.
 
@@ -38,6 +38,6 @@ The repo is at github.com/hummusonrails/arbitrum-x402-aws. One CDK stack, deploy
 
 If you have an AWS account and one dollar of USDC on Arbitrum One, you can stand up the full flow today. 
 
-![](https://pbs.twimg.com/media/HHDMF3mbQAAcMhH.jpg)
+![The demo moves from a CDK deployment to an HTTP 402 response and a 0.01 USDC transfer shown on Arbiscan.](https://pbs.twimg.com/media/HHDMF3mbQAAcMhH.jpg)
 
 If you are running production HTTP services and thinking about how AI agents will start paying for them, clone the repo, deploy the stack, and watch a 402 come back from your own CloudFront distribution.

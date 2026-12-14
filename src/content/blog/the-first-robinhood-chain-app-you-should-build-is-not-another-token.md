@@ -24,7 +24,7 @@ For you, the first deploy feels like any other EVM deploy. Point Foundry at http
 
 Robinhood gets a dedicated chain with custom block production, pricing, infrastructure, and product controls. Builders still get the Ethereum contract model and tooling. Robinhood Chain runs on Arbitrum Nitro, the same technology as Arbitrum One, deployed as its own chain.
 
-![](https://pbs.twimg.com/media/HMxh1ClX0AAexuT.jpg)
+![Arbitrum One offers a public chain with shared liquidity. Arbitrum Chains lets teams customize execution for their applications.](https://pbs.twimg.com/media/HMxh1ClX0AAexuT.jpg)
 
 State roots settle to Ethereum with fraud proofs. Gas is paid in ETH. ERC-4337 and EIP-7702 account abstraction are live at canonical addresses. Stylus lets Solidity contracts call Rust contracts.
 
@@ -40,7 +40,7 @@ But they're ERC-20s with one extra accounting layer.
 
 Stock Tokens implement ERC-8056, the Scaled UI Amount extension. Raw balances don't rebase when a split or dividend adjustment changes the economic relationship between one token and the underlying equity. Instead, the token exposes uiMultiplier.
 
-![](https://pbs.twimg.com/media/HMxi7SrWQAAzLbr.jpg)
+![Token Terminal’s chart shows a falling median Robinhood Chain transaction fee, reaching $0.00127 in July 2026.](https://pbs.twimg.com/media/HMxi7SrWQAAzLbr.jpg)
 
 What does that buy you in a contract?
 
@@ -70,7 +70,7 @@ The mainnet demo basket uses TSLA, NVDA, and AAPL Stock Tokens with their Chainl
 
 On testnet, the demo uses real faucet Stock Tokens for TSLA, AMZN, and NFLX with mock Chainlink feeds. That split exists because the testnet gives you Stock Tokens to build with, while the production Stock Token feeds live on mainnet.
 
-![](https://pbs.twimg.com/media/HMxh-fMWEAAe03Z.png)
+![Corporate actions update the display multiplier. The wallet uses it to display shares while the protocol accounts for raw token units.](https://pbs.twimg.com/media/HMxh-fMWEAAe03Z.png)
 
 The walkthrough prices one share live in the browser from the same Chainlink reads the contract uses: multiply each feed by the units backing a share, then sum.
 
@@ -114,13 +114,13 @@ That is the loop you want for this kind of app: mocks for speed, testnet for wal
 
 The testnet deploy behind the walkthrough was a real session: five contracts, priced in ETH, verified on Blockscout, for an estimated 0.000122 ETH in gas.
 
-![](https://pbs.twimg.com/media/HMxiQHhWwAATMXL.png)
+![The example basket values its Tesla, Amazon and Netflix holdings at $160, $69 and $36, totaling $265 per share.](https://pbs.twimg.com/media/HMxiQHhWwAATMXL.png)
 
 That price comes from how the Arbitrum stack orders and settles work. Transactions arrive first come, first served into roughly 250ms blocks, get batched, and post to Ethereum as blob data. Fees are L2 execution gas plus the L1 data fee.
 
 Token Terminal data recently showed the median Robinhood Chain transaction fee around $0.00127 and trending down.
 
-![](https://pbs.twimg.com/media/HMxil55WMAAvhhk.png)
+![The testnet deployment log shows five verified contracts and a link to the block explorer.](https://pbs.twimg.com/media/HMxil55WMAAvhhk.png)
 
 ## Read the Robinhood value statement as an engineering prompt
 

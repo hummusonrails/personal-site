@@ -50,7 +50,7 @@ A program too large for one fragment is represented by a Stylus collection contr
 
 During onchain activation, ArbOS reads the fragments, concatenates the compressed payload, decompresses it, and passes the reconstructed WASM through the normal Stylus activation and validation pipeline. It is then compiled for the node's supported Stylus execution targets and can use the normal native-code caching path for execution. From that point, callers interact with one program at one address and do not need to know how its compressed WASM was fragmented for storage.
 
-![](https://pbs.twimg.com/media/HRxRFlmbMAA705j.jpg)
+![Singapore Arbitrum Open House invitation with a drawing of Marina Bay Sands.](https://pbs.twimg.com/media/HRxRFlmbMAA705j.jpg)
 *Arbitrum Open House kicks off with the online buildathon on September 14th.*
 
 The main point to take away from the mechanics is that whether the compressed WASM occupies one fragment or all four, once the program has been activated, callers interact with it through one contract address.
@@ -77,7 +77,7 @@ Open House is where you can take your idea and get the support to launch it on A
 
 Previous winners of past Open House editions in Bangalore, NYC and London discovered unique and valuable ways to use the interoperable nature of Stylus to complement their application design and expand what was possible in their product. They did all of that while only having 24kb of contract size available. What will you do now that you have 4x the space?
 
-![](https://pbs.twimg.com/media/HRxRElkasAAK53s.jpg)
+![With ArbOS Elara, Stylus supports up to four 24 KiB fragments for a total of 96 KiB. The EVM limit remains 24 KiB.](https://pbs.twimg.com/media/HRxRElkasAAK53s.jpg)
 *A diagram illustrating the changes in code size limits for Stylus and EVM after ArbOS Elara activation.*
 
 *Take a peek at what went down at the Founder House in London. Participate in the buildathon, if you win, you earn an automatic spot in the next Founder House in Singapore.*

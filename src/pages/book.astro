@@ -1,20 +1,22 @@
 ---
 import RootLayout from "@/layouts/RootLayout.astro";
+import { PROFILE } from "@/data/profile";
 
-const BOOK_URL = "https://pragprog.com/titles/bgvector/vector-search-with-javascript/";
+export const prerender = true;
+const { book } = PROFILE;
 
 const facts = [
-  { label: "Published", value: "September 2025" },
-  { label: "Pages", value: "128" },
-  { label: "Publisher", value: "Pragmatic Bookshelf" },
-  { label: "ISBN", value: "9798888651735" },
+  { label: "Published", value: book.published },
+  { label: "Pages", value: book.pages },
+  { label: "Publisher", value: book.publisher },
+  { label: "ISBN", value: book.isbn },
 ];
 
 const praise = [
   {
     name: "Angie Jones",
     role: "VP Engineering, AI Tools & Enablement, Block",
-    avatar: "https://i0.wp.com/angiejones.tech/wp-content/uploads/2024/09/headshot-angie-jones-scaled.jpg?resize=800%2C778&ssl=1",
+    avatar: "https://i0.wp.com/angiejones.tech/wp-content/uploads/2024/09/headshot-angie-jones-scaled.jpg?resize=96%2C96&ssl=1",
     quote: "Vector Search with JavaScript is the book I wish I had when I first started working in this space.",
   },
   {
@@ -32,7 +34,7 @@ const praise = [
   {
     name: "Santosh Yadav",
     role: "GitHub Star, Microsoft MVP, Angular GDE",
-    avatar: "https://github.com/santoshyadavdev.png",
+    avatar: "https://github.com/santoshyadavdev.png?size=96",
     quote: "Vector Search with JavaScript is for everyone who wants to explore the world of vector search. This could easily be the best book on crafting an API using Node.js.",
   },
 ];
@@ -61,7 +63,8 @@ const toc = [
 ];
 ---
 
-<RootLayout title="Vector Search with JavaScript - Book by Ben Greenberg" description="Build AI-powered search systems with JavaScript. Published by The Pragmatic Bookshelf.">
+<RootLayout title={`${book.title} | ${PROFILE.name}`} image="/static/images/book_cover.png"
+  description="Learn to build a semantic search service in Node.js with Ben Greenberg’s Vector Search with JavaScript. Explore the chapters and examples from The Pragmatic Bookshelf.">
   <div class="page-frame">
     <p class="page-eyebrow">The book</p>
     <h1 class="page-title-display">Vector Search with JavaScript</h1>
@@ -69,8 +72,11 @@ const toc = [
 
     <div class="bk-grid">
       <div class="bk-side">
-        <img class="bk-cover" src="/static/images/book_cover.png" alt="Vector Search with JavaScript book cover" />
-        <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" class="cta cta-primary bk-buy">Get the book</a>
+        <picture>
+          <source type="image/avif" srcset="/previews/book-480.avif" />
+          <img class="bk-cover" src="/static/images/book_cover.png" width="480" height="576" fetchpriority="high" alt="Vector Search with JavaScript book cover" />
+        </picture>
+        <a href={book.url} target="_blank" rel="noopener noreferrer" class="cta cta-primary bk-buy">Get the book</a>
         <dl class="bk-facts">
           {facts.map((f) => (
             <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
@@ -127,7 +133,7 @@ const toc = [
           <figure class="bk-quote">
             <blockquote>"{p.quote}"</blockquote>
             <figcaption>
-              <img src={p.avatar} alt="" loading="lazy" />
+              <img src={p.avatar} alt="" width="42" height="42" loading="lazy" decoding="async" />
               <span><b>{p.name}</b><br />{p.role}</span>
             </figcaption>
           </figure>
@@ -163,7 +169,7 @@ const toc = [
     text-transform: uppercase;
     color: var(--text-muted);
   }
-  .bk-facts dd { margin: 0.15rem 0 0; color: var(--text-primary); font-weight: 500; }
+  .bk-facts dd { margin: 0.15rem 0 0; color: var(--text-primary); font-weight: 500; overflow-wrap: anywhere; }
   .bk-formats { color: var(--text-secondary); font-size: 0.9rem; margin-top: 1.2rem; }
   .bk-main { display: grid; gap: 2.2rem; align-content: start; }
   .bk-heading {
@@ -181,7 +187,7 @@ const toc = [
   .bk-toc-part h3 { color: var(--text-primary); font-weight: 600; font-size: 1rem; margin: 0 0 0.4rem; }
   .bk-toc-part ul { margin: 0; padding-left: 1.1rem; color: var(--text-secondary); display: grid; gap: 0.3rem; }
   .bk-praise { margin-top: 3rem; }
-  .bk-praise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  .bk-praise-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 1rem; }
   .bk-quote {
     margin: 0;
     border: 1px solid var(--dark-border);
