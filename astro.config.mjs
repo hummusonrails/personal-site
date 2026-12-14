@@ -11,7 +11,8 @@ import {SITE_METADATA} from "./src/consts.js";
 export default defineConfig({
     site: SITE_METADATA.siteUrl,
     integrations: [mdx(), sitemap({
-        filter: (page) => !page.includes('/privacy') && !/\/admin(\/|$)/.test(new URL(page).pathname),
+        filter: (page) => !page.includes('/privacy') && !/\/admin(\/|$)/.test(new URL(page).pathname)
+            && !/^\/agent-profile(\/|$)/.test(new URL(page).pathname),
         // The cup shop is rendered on request, so its pages are listed by hand.
         customPages: [`${SITE_METADATA.siteUrl}/cups`, `${SITE_METADATA.siteUrl}/cups/order`],
     }), react()],

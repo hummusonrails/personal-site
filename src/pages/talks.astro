@@ -107,7 +107,7 @@ const firstVideoWithYouTube = recentTalks.find(talk => talk.youtubeId !== null);
                                             src={`https://img.youtube.com/vi/${talk.youtubeId}/maxresdefault.jpg`}
                                             alt={`Video thumbnail for ${talk.data.presentation} presented at ${talk.data.conference}`}
                                             class="w-full h-full object-cover"
-                                            onerror="this.src='https://img.youtube.com/vi/${talk.youtubeId}/hqdefault.jpg'"
+                                            onerror={`this.onerror=null;this.src='https://img.youtube.com/vi/${talk.youtubeId}/hqdefault.jpg'`}
                                         />
                                         <div class="absolute inset-0 bg-black/30 flex items-center justify-center" aria-hidden="true">
                                             <svg class="w-14 h-14 text-white opacity-80" fill="currentColor" viewBox="0 0 24 24">

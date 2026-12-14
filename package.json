@@ -11,7 +11,8 @@
     "build:functions": "webpack --config webpack.config.cjs",
     "cups:models": "zsh scripts/cups/models.sh",
     "cups:images": "zsh scripts/cups/share/build.sh",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "node tests/browser/journeys.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.8",
@@ -64,6 +65,7 @@
     }
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",

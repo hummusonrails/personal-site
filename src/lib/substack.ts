@@ -12,6 +12,7 @@
  */
 
 import { SITE_METADATA } from '@/consts';
+import { countOpeners, elements, feedXml, find, hasStructure } from '@/lib/feed-xml';
 
 const BASE_URL = SITE_METADATA.substack.replace(/\/$/, '');
 
@@ -35,23 +36,27 @@ function unwrapCdata(value: string): string {
   return value.replace(/^<!\[CDATA\[/, '').replace(/\]\]>$/, '').trim();
 }
 
-export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
+export async function fetchLatestPostsResult(limit = 3): Promise<{ items: SubstackPost[]; degraded: boolean }> {
   try {
     const res = await fetch(FEED_URL, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`feed ${res.status}`);
-    const xml = await res.text();
+    const xml = feedXml(await res.text());
+    // A 200 that is not a complete RSS channel (an HTML error page, a captcha,
+    // a body cut off mid-transfer) is a failure, not an empty newsletter.
+    if (!hasStructure(xml, /<rss\b[\s\S]*<channel\b[\s\S]*<\/channel>\s*<\/rss>\s*$/)) throw new Error('feed body is not a complete RSS channel');
 
-    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => m[1]);
+    const items = elements(xml, 'item');
+    if (countOpeners(xml, 'item') !== items.length) throw new Error('feed has unclosed items');
     const posts: SubstackPost[] = items.flatMap((item) => {
-      const title = item.match(/<title>([\s\S]*?)<\/title>/)?.[1];
-      const url = item.match(/<link>([\s\S]*?)<\/link>/)?.[1];
-      const published = item.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1];
+      const title = find(item, /<title>([\s\S]*?)<\/title>/);
+      const url = find(item, /<link>([\s\S]*?)<\/link>/);
+      const published = find(item, /<pubDate>([\s\S]*?)<\/pubDate>/);
       if (!title || !url || !published) return [];
 
-      const subtitle = item.match(/<description>([\s\S]*?)<\/description>/)?.[1] ?? '';
+      const subtitle = find(item, /<description>([\s\S]*?)<\/description>/) ?? '';
       // Attribute order inside <enclosure> is not guaranteed, so pull
       // url and type out of the tag independently.
-      const enclosureTag = item.match(/<enclosure\b[^>]*>/)?.[0];
+      const enclosureTag = find(item, /<enclosure\b[^>]*>/);
       const enclosureUrl = enclosureTag?.match(/url="([^"]+)"/)?.[1];
       const enclosureType = enclosureTag?.match(/type="([^"]+)"/)?.[1];
       const cover = enclosureUrl && enclosureType?.startsWith('image/') ? enclosureUrl : null;
@@ -65,9 +70,17 @@ export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
       }];
     });
 
-    return posts.slice(0, limit);
+    // Items that exist but none of which parse mean the feed shape changed.
+    if (items.length > 0 && posts.length === 0) throw new Error('feed items unparseable');
+
+    return { items: posts.slice(0, limit), degraded: false };
   } catch (error) {
     console.warn('[substack] feed unavailable, rendering subscribe card only:', (error as Error).message);
-    return [];
+    return { items: [], degraded: true };
   }
+}
+
+// Preserve the profile reader API.
+export async function fetchLatestPosts(limit = 3): Promise<SubstackPost[]> {
+  return (await fetchLatestPostsResult(limit)).items;
 }

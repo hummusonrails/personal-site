@@ -1657,6 +1657,13 @@ a.tile:hover { background: var(--dark-bg); border-color: var(--dark-border); }
 @media (max-width: 820px) {
   .cc-posts { grid-template-columns: 1fr; }
 }
+/* A modest hold while the feed island loads. It stays under the loaded
+   section at every width, even with a single essay, and if the island never
+   arrives the subscribe card is left with only a little extra room. Without
+   scripting the island never loads, so nothing is held. */
+@media (scripting: enabled) {
+  .cc--pending { min-height: 21rem; }
+}
 
 /* --- YouTube channel section --- */
 .yt {
@@ -1765,4 +1772,10 @@ a.tile:hover { background: var(--dark-bg); border-color: var(--dark-border); }
 }
 @media (max-width: 820px) {
   .yt-videos { grid-template-columns: 1fr; }
+}
+/* A modest hold while the feed island loads, under the loaded section at
+   every width even with a single video, and only a little taller than the
+   channel card alone. */
+@media (scripting: enabled) {
+  .yt--pending { min-height: 28rem; }
 }
