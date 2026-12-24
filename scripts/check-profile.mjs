@@ -1,8 +1,7 @@
 // Checks greenberg.md the way an agent and a browser see it: the Markdown and
 // HTML versions answer, the facts were reviewed in the last 90 days, and no
-// link on the page is dead. Writes what it found to profile-check.md and exits
-// 1 when anything needs Ben's attention.
-import { writeFileSync } from 'node:fs';
+// link on the page is dead. Prints what it found and exits 1 when anything
+// needs Ben's attention.
 
 const URL_ = process.env.PROFILE_URL || 'https://greenberg.md/';
 const MAX_AGE_DAYS = 90;
@@ -59,6 +58,5 @@ if (dead.length) problems.push(`Dead links on the page:\n${dead.sort().map((d) =
 const report = problems.length
   ? `greenberg.md needs attention (checked ${new Date().toISOString().slice(0, 10)}, ${links.length} links):\n\n${problems.map((p) => `- ${p}`).join('\n')}\n`
   : `greenberg.md is healthy: both formats answer, facts reviewed ${reviewed}, ${links.length} links checked.\n`;
-writeFileSync('profile-check.md', report);
 console.log(report);
 process.exit(problems.length ? 1 : 0);
