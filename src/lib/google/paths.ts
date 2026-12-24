@@ -1,9 +1,5 @@
 // one name per page across search console and google analytics and the first-party counts
-import { SITE_METADATA } from '../../consts';
-
-export const SITE = SITE_METADATA.siteUrl;
-/** hosts the first-party analytics count */
-export const SITE_HOSTS = ['www.bengreenberg.dev', 'bengreenberg.dev'];
+import type { GoogleSite } from './sites';
 
 const decode = (v: string) => {
   try {
@@ -26,9 +22,11 @@ export function pathVariants(path: string): string[] {
   return [...new Set([clean, encodeURI(clean)].flatMap((p) => [p, `${p}/`]))];
 }
 
-/** re2 pattern for the page's urls in search console on either host */
-export function pageRegex(path: string): string {
+const literal = (v: string) => v.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+
+/** re2 pattern for the page's urls in search console on any host of the site */
+export function pageRegex(site: GoogleSite, path: string): string {
   const clean = pagePath(path);
-  const body = clean === '/' ? '' : encodeURI(clean).replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
-  return `^https?://(www\\.)?bengreenberg\\.dev${body}/?([?#].*)?$`;
+  const body = clean === '/' ? '' : literal(encodeURI(clean));
+  return `^https?://(${site.hosts.map(literal).join('|')})${body}/?([?#].*)?$`;
 }

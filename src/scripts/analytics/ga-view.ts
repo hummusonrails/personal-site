@@ -1,7 +1,7 @@
 // draws the google analytics report
 import type { AnalyticsReport, DayPoint, EventNumbers, PageNumbers, Row, SessionNumbers, Totals } from '../../lib/google/analytics-report';
 import {
-  compactOr, country, dur, el, flag, lineChart, nf, pct, rangeHash, rankList, share, signed, tile, ymd, type Col, type TileDef,
+  compactOr, country, dur, el, flag, lineChart, nf, pageSite, pct, rangeHash, rankList, share, signed, tile, ymd, type Col, type TileDef,
 } from './desk-kit';
 import { fill, googleView, rangeText, tabs, type View } from './google-view';
 
@@ -248,8 +248,8 @@ export function start(board: HTMLElement) {
     }),
     chipLinks(view) {
       const { page } = view.filters;
-      // rows such as (not set) are no page
-      if (!page?.startsWith('/')) return [];
+      // rows such as (not set) are no page and the pages view covers the main site
+      if (!page?.startsWith('/') || pageSite()) return [];
       const link = el('a', '', 'Open in Pages');
       link.href = `/admin/analytics/pages${rangeHash(view.range, { path: page })}`;
       return [link];

@@ -2,6 +2,7 @@
 // greenberg.md for people: the same Markdown agents read, rendered for a
 // browser, with the schema.org Person alongside it.
 import { marked } from 'marked';
+import GoogleTag from '@/components/GoogleTag.astro';
 import { buildProfile } from '@/lib/profile';
 import { personJsonLd } from '@/lib/structured-data';
 import { PROFILE } from '@/data/profile';
@@ -195,5 +196,7 @@ Astro.response.headers.set('Link', `<${PROFILE.canonical}index.md>; rel="alterna
         }, { capture: true });
       })();
     </script>
+    {/* after the script above so a browser that just opted out is already marked */}
+    <GoogleTag id="G-T6EP243KD6" skipKey="gm_ignore" />
   </body>
 </html>

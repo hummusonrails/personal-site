@@ -5,9 +5,11 @@ import { VALID_TZ, localSql, offsetMs, offsetSegments, zonedStart } from '../ana
 import { gaDay, propertyTimeZone, runReports, type GaAnswer, type GaFilter } from './analytics-data';
 import { NotConfigured } from './client';
 import { addDays, readRange, today, type DayRange } from './dates';
-import { SITE_HOSTS, pagePath, pageRegex, pathVariants } from './paths';
+import { pagePath, pageRegex, pathVariants } from './paths';
 import { failure, type Failure } from './respond';
 import { coverage, searchAnalytics, searchTotals, type Coverage, type SearchRow, type SearchTotals } from './search-console';
+// the first-party counts cover this site alone
+import { MAIN_SITE as SITE } from './sites';
 
 const PAGE_ROWS = 5000;
 const DAY_ROWS = 10_000;
@@ -124,7 +126,7 @@ interface Dates { range: DayRange; zone: string; cover: Settled<Coverage>; gaZon
 
 /** one range for every source or null when the range is bad */
 async function readDates(p: URLSearchParams): Promise<Dates | null> {
-  const [cover, gaZone] = await Promise.all([settle(coverage), settle(propertyTimeZone)]);
+  const [cover, gaZone] = await Promise.all([settle(() => coverage(SITE)), settle(() => propertyTimeZone(SITE))]);
   const zone = failed(gaZone) ? browserZone(p.get('tz')) : gaZone;
   const now = today(zone);
   const yesterday = addDays(now, -1);
@@ -146,7 +148,7 @@ function searchSpan(cover: Coverage, range: DayRange) {
 async function searchPages(range: DayRange, cover: Coverage) {
   const span = searchSpan(cover, range);
   const load = async (from: string, to: string) => {
-    const { rows } = await searchAnalytics({ startDate: from, endDate: to, dimensions: ['page'], rowLimit: PAGE_ROWS });
+    const { rows } = await searchAnalytics(SITE, { startDate: from, endDate: to, dimensions: ['page'], rowLimit: PAGE_ROWS });
     return groupBy(rows, (r) => pagePath(r.keys[0]));
   };
   const none = new Map<string, SearchRow[]>();
@@ -159,12 +161,12 @@ async function searchPages(range: DayRange, cover: Coverage) {
 async function searchPage(range: DayRange, cover: Coverage, path: string): Promise<SearchDetail> {
   const span = searchSpan(cover, range);
   if (!span) return { ...searchDays(cover), current: searchTotals([]), previous: null, days: [], queries: [] };
-  const filters = [{ dimension: 'page' as const, operator: 'includingRegex' as const, expression: pageRegex(path) }];
+  const filters = [{ dimension: 'page' as const, operator: 'includingRegex' as const, expression: pageRegex(SITE, path) }];
   const [days, queries] = await Promise.all([
-    searchAnalytics({
+    searchAnalytics(SITE, {
       startDate: span.compared ? range.prevFrom : span.from, endDate: span.to, dimensions: ['date'], filters, rowLimit: DAY_ROWS,
     }),
-    searchAnalytics({ startDate: span.from, endDate: span.to, dimensions: ['query'], filters, rowLimit: LIST_ROWS }),
+    searchAnalytics(SITE, { startDate: span.from, endDate: span.to, dimensions: ['query'], filters, rowLimit: LIST_ROWS }),
   ]);
   return {
     ...searchDays(cover),
@@ -177,7 +179,7 @@ async function searchPage(range: DayRange, cover: Coverage, path: string): Promi
 
 // ---- google analytics
 
-const ON_SITE: GaFilter = { field: 'hostName', values: SITE_HOSTS };
+const ON_SITE: GaFilter = { field: 'hostName', values: SITE.hosts };
 const GA_TOTALS = ['screenPageViews', 'activeUsers', 'userEngagementDuration'];
 
 /** rebuilds the average from the sums of views and users and seconds */
@@ -210,7 +212,7 @@ function topTitle(rows: { period: string; title: string; views: number }[]): str
 }
 
 async function googlePages(range: DayRange) {
-  const [totals, titles] = await runReports(range, [
+  const [totals, titles] = await runReports(SITE, range, [
     { dimensions: ['pagePath'], metrics: GA_TOTALS, filters: [ON_SITE], orderBy: 'screenPageViews', limit: PAGE_ROWS },
     { dimensions: ['pagePath', 'pageTitle'], metrics: ['screenPageViews'], filters: [ON_SITE], orderBy: 'screenPageViews', limit: PAGE_ROWS },
   ]);
@@ -228,7 +230,7 @@ async function googlePages(range: DayRange) {
 
 async function googlePage(range: DayRange, path: string) {
   const filters = [ON_SITE, { field: 'pagePath', values: pathVariants(path) }];
-  const [totals, days, sources] = await runReports(range, [
+  const [totals, days, sources] = await runReports(SITE, range, [
     { metrics: GA_TOTALS, filters },
     { dimensions: ['date', 'pageTitle'], metrics: ['screenPageViews'], filters, limit: DAY_ROWS },
     {

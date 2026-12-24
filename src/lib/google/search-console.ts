@@ -1,15 +1,14 @@
-// search console api for the property in GSC_SITE_URL with days in pacific time
+// search console api for the property of a site with days in pacific time
 import { SITEMAP_SCOPE, cached, forget, google, required } from './client';
 import { addDays, today } from './dates';
-import { SITE } from './paths';
+import type { GoogleSite } from './sites';
 
 const API = 'https://www.googleapis.com/webmasters/v3/sites';
 const HOUR = 3600_000;
 export const SEARCH_TZ = 'America/Los_Angeles';
-export const SITEMAP_URL = `${SITE}/sitemap-index.xml`;
 
-const property = () => required('GSC_SITE_URL');
-const site = () => `${API}/${encodeURIComponent(property())}`;
+const property = (site: GoogleSite) => required(site.searchEnv);
+const base = (site: GoogleSite) => `${API}/${encodeURIComponent(property(site))}`;
 
 export type SearchDimension = 'date' | 'query' | 'page' | 'country' | 'device' | 'searchAppearance';
 
@@ -44,7 +43,7 @@ export interface SearchAnswer {
 }
 
 /** one query with preliminary days included and kept for an hour */
-export function searchAnalytics(q: SearchQuery): Promise<SearchAnswer> {
+export function searchAnalytics(site: GoogleSite, q: SearchQuery): Promise<SearchAnswer> {
   const body = {
     startDate: q.startDate,
     endDate: q.endDate,
@@ -53,8 +52,8 @@ export function searchAnalytics(q: SearchQuery): Promise<SearchAnswer> {
     rowLimit: q.rowLimit ?? 1000,
     ...(q.filters?.length ? { dimensionFilterGroups: [{ filters: q.filters }] } : {}),
   };
-  const url = `${site()}/searchAnalytics/query`;
-  return cached(`gsc:${JSON.stringify(body)}`, HOUR, async () => {
+  const url = `${base(site)}/searchAnalytics/query`;
+  return cached(`gsc:${site.key}:${JSON.stringify(body)}`, HOUR, async () => {
     const res = await google<{
       rows?: SearchRow[];
       metadata?: { first_incomplete_date?: string; firstIncompleteDate?: string };
@@ -78,11 +77,11 @@ export interface Coverage {
 }
 
 /** the 16 months search console keeps by day so one call answers every range */
-export async function coverage(): Promise<Coverage> {
+export async function coverage(site: GoogleSite): Promise<Coverage> {
   const now = today(SEARCH_TZ);
   const start = new Date(`${now}T00:00:00Z`);
   start.setUTCMonth(start.getUTCMonth() - 16);
-  const { rows, firstIncomplete } = await searchAnalytics({
+  const { rows, firstIncomplete } = await searchAnalytics(site, {
     startDate: start.toISOString().slice(0, 10), endDate: now, dimensions: ['date'],
   });
   const first = rows[0]?.keys[0] ?? null;
@@ -134,9 +133,9 @@ interface RawSitemap {
   contents?: { type: string; submitted?: string }[];
 }
 
-const listSitemaps = async (parent: string | null = null): Promise<Sitemap[]> => {
+const listSitemaps = async (site: GoogleSite, parent: string | null = null): Promise<Sitemap[]> => {
   const query = parent ? `?sitemapIndex=${encodeURIComponent(parent)}` : '';
-  const answer = await google<{ sitemap?: RawSitemap[] }>('GET', `${site()}/sitemaps${query}`);
+  const answer = await google<{ sitemap?: RawSitemap[] }>('GET', `${base(site)}/sitemaps${query}`);
   return (answer?.sitemap ?? []).map((s) => ({
     path: s.path,
     parent,
@@ -151,17 +150,17 @@ const listSitemaps = async (parent: string | null = null): Promise<Sitemap[]> =>
 };
 
 /** submitted sitemaps with each index followed by the sitemaps inside it */
-export const sitemaps = (): Promise<Sitemap[]> =>
-  cached('sitemaps:', 5 * 60_000, async () => {
-    const all = await listSitemaps();
-    const inside = await Promise.all(all.map((s) => (s.isIndex ? listSitemaps(s.path) : [])));
+export const sitemaps = (site: GoogleSite): Promise<Sitemap[]> =>
+  cached(`sitemaps:${site.key}`, 5 * 60_000, async () => {
+    const all = await listSitemaps(site);
+    const inside = await Promise.all(all.map((s) => (s.isIndex ? listSitemaps(site, s.path) : [])));
     return all.flatMap((s, i) => [s, ...inside[i]]);
   });
 
-/** submits the sitemap index with the write scope that only this call uses */
-export async function submitSitemap(): Promise<void> {
-  await google('PUT', `${site()}/sitemaps/${encodeURIComponent(SITEMAP_URL)}`, undefined, SITEMAP_SCOPE);
-  forget('sitemaps:');
+/** submits a sitemap of the site with the write scope that only this call uses */
+export async function submitSitemap(site: GoogleSite, sitemap: string): Promise<void> {
+  await google('PUT', `${base(site)}/sitemaps/${encodeURIComponent(sitemap)}`, undefined, SITEMAP_SCOPE);
+  forget(`sitemaps:${site.key}`);
 }
 
 export interface Inspection {
@@ -193,8 +192,8 @@ interface RawInspection {
 }
 
 /** what google's index holds for one url and kept for an hour */
-export function inspect(url: string): Promise<Inspection> {
-  const siteUrl = property();
+export function inspect(site: GoogleSite, url: string): Promise<Inspection> {
+  const siteUrl = property(site);
   return cached(`inspect:${url}`, HOUR, async () => {
     const { inspectionResult: r } = await google<RawInspection>(
       'POST', 'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { inspectionUrl: url, siteUrl },

@@ -7,12 +7,14 @@ interface Props {
   view: 'visitors' | 'search' | 'google' | 'pages';
   heading: string;
   site: string;
+  /** every site the view can show with the main one first */
+  sites?: string[];
   ranges?: [string, string][];
 }
 const GOOGLE_RANGES: [string, string][] = [
   ['7d', '7 days'], ['30d', '30 days'], ['90d', '90 days'], ['12m', '12 months'], ['custom', 'Custom'],
 ];
-const { view, heading, site, ranges = GOOGLE_RANGES } = Astro.props;
+const { view, heading, site, sites, ranges = GOOGLE_RANGES } = Astro.props;
 ---
 
 <AdminLayout title={heading} activeSection="analytics" analyticsView={view}>
@@ -27,7 +29,14 @@ const { view, heading, site, ranges = GOOGLE_RANGES } = Astro.props;
   <div class="desk">
     <header class="top">
       <div class="top-inner">
-        <h1 class="brand">{heading} <span>{site}</span></h1>
+        <h1 class="brand">{heading} {!sites && <span>{site}</span>}</h1>
+        {sites && (
+          <nav class="seg sites" aria-label="Site">
+            {sites.map((key, i) => (
+              <a href={i ? `${Astro.url.pathname}?site=${encodeURIComponent(key)}` : Astro.url.pathname} aria-current={key === site ? 'page' : undefined}>{key}</a>
+            ))}
+          </nav>
+        )}
         <slot name="status" />
       </div>
     </header>
@@ -49,7 +58,7 @@ const { view, heading, site, ranges = GOOGLE_RANGES } = Astro.props;
       </div>
     </div>
 
-    <main class="board" id="board" aria-busy="true">
+    <main class="board" id="board" aria-busy="true" data-site={sites && site !== sites[0] ? site : undefined}>
       {view === 'visitors'
         ? <p class="notice" id="notice" hidden></p>
         : <section class="card span-all" id="state" role="status" hidden></section>}

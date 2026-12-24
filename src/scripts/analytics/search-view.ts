@@ -3,7 +3,8 @@ import type { SearchTotals, Sitemap } from '../../lib/google/search-console';
 import type { SearchFilterKey, SearchListRow, SearchPoint, SearchReport } from '../../lib/google/search-report';
 import { toast } from '../admin/cms';
 import {
-  addDays, compact, compactOr, country, el, flag, fmtDay, lineChart, nf, parseYmd, pct, rangeHash, rankList, share, signed, tile, ymd, type Col,
+  addDays, compact, compactOr, country, el, flag, fmtDay, lineChart, nf, pageSite, parseYmd, pct, rangeHash, rankList, share, signed, siteParams, tile,
+  ymd, type Col,
 } from './desk-kit';
 import { facts, inspectInto, moment } from './google-inspect';
 import {
@@ -11,7 +12,7 @@ import {
 } from './google-view';
 
 const SOURCE = 'Search Console';
-const SITEMAPS = '/api/admin/search-console/sitemaps';
+const sitemapsUrl = () => `/api/admin/search-console/sitemaps?${siteParams()}`;
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 interface Metric {
@@ -185,6 +186,8 @@ function drawSitemaps(host: HTMLElement, { url, sitemaps }: SitemapAnswer) {
 
 function sitemapCard() {
   const host = $('sitemaps');
+  // a site without a sitemap has no card
+  if (!host) return;
   const submit = $<HTMLButtonElement>('sitemap-submit');
   const show = (answer: SitemapAnswer) => {
     drawSitemaps(host, answer);
@@ -194,7 +197,7 @@ function sitemapCard() {
   const load = async () => {
     host.replaceChildren(el('p', 'note', 'Loading'));
     try {
-      show(await call<SitemapAnswer>(SITEMAPS));
+      show(await call<SitemapAnswer>(sitemapsUrl()));
     } catch (err) {
       const f = failureOf(err);
       host.replaceChildren(messageBox(failureMessage(f, SOURCE), f.code === 'unconfigured' ? undefined : load));
@@ -203,7 +206,7 @@ function sitemapCard() {
   submit.addEventListener('click', async () => {
     submit.disabled = true;
     try {
-      show(await call<SitemapAnswer>(SITEMAPS, { method: 'POST' }));
+      show(await call<SitemapAnswer>(sitemapsUrl(), { method: 'POST' }));
       toast('Sitemap submitted to Google', 'success');
     } catch (err) {
       submit.disabled = false;
@@ -249,7 +252,8 @@ export function start() {
     chipLinks: (view) => {
       const { page } = view.filters;
       prefill(page);
-      if (!page) return [];
+      // the pages view covers the main site
+      if (!page || pageSite()) return [];
       const link = el('a', '', 'Open in Pages');
       link.href = `/admin/analytics/pages${rangeHash(view.range, { path: page })}`;
       return [link];

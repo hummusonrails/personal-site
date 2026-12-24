@@ -1,17 +1,33 @@
 ---
+// google analytics tag for one measurement id
+interface Props {
+  id?: string;
+  /** localStorage key that keeps a browser out of the count when it holds 1 */
+  skipKey?: string;
+}
+const { id = 'G-7R6R8YMK7K', skipKey } = Astro.props;
 // visits are counted on the production deployment only
 const live = process.env.VERCEL_ENV === 'production';
+const src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
+const start = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', ${JSON.stringify(id)});`;
+// the tag is added by the script so the browser's mark is read before anything loads
+const guarded = `(() => {
+  try { if (localStorage.getItem(${JSON.stringify(skipKey)}) === '1') return; } catch {}
+  ${start}
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = ${JSON.stringify(src)};
+  document.head.append(tag);
+})();`;
 ---
 
-{live && (
+{live && !skipKey && (
   <Fragment>
-    <script is:inline async fetchpriority="low" src="https://www.googletagmanager.com/gtag/js?id=G-7R6R8YMK7K"></script>
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-7R6R8YMK7K');
-    </script>
+    <script is:inline async fetchpriority="low" src={src}></script>
+    <script is:inline set:html={start} />
   </Fragment>
 )}
+{live && skipKey && <script is:inline set:html={guarded} />}

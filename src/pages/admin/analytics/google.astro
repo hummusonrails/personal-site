@@ -1,13 +1,17 @@
 ---
 import AnalyticsDesk from '../../../components/admin/AnalyticsDesk.astro';
+import { SITES, siteOf } from '../../../lib/google/sites';
 import '../../../scripts/analytics/ga.css';
 
 export const prerender = false;
 
 const tabs = (list: [string, string][]) => list;
+
+const site = siteOf(Astro.url.searchParams);
+if (!site) return Astro.redirect(Astro.url.pathname);
 ---
 
-<AnalyticsDesk view="google" heading="Google Analytics" site="bengreenberg.dev">
+<AnalyticsDesk view="google" heading="Google Analytics" site={site.key} sites={SITES.map((s) => s.key)}>
   <section class="tiles tiles-4" id="tiles" aria-label="Summary" data-report></section>
 
   <section class="card span-all" data-report>

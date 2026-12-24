@@ -1,6 +1,7 @@
-// google analytics data api for the property in GA4_PROPERTY_ID
+// google analytics data api for the property of a site
 import { cached, google, required } from './client';
 import type { DayRange } from './dates';
+import type { GoogleSite } from './sites';
 
 const API = 'https://analyticsdata.googleapis.com/v1beta';
 const BATCH = 5;
@@ -47,7 +48,7 @@ interface RawReport {
   metadata?: { timeZone?: string; dataLossFromOtherRow?: boolean; subjectToThresholding?: boolean };
 }
 
-const property = () => `${API}/properties/${encodeURIComponent(required('GA4_PROPERTY_ID').replace(/^properties\//, ''))}`;
+const property = (site: GoogleSite) => `${API}/properties/${encodeURIComponent(required(site.analyticsEnv).replace(/^properties\//, ''))}`;
 
 const filterOf = (filters: GaFilter[] = []) => {
   const expressions = filters.map((f) => ({ filter: { fieldName: f.field, inListFilter: { values: f.values, caseSensitive: true } } }));
@@ -63,7 +64,7 @@ function inTurn<T>(run: () => Promise<T>): Promise<T> {
 }
 
 /** runs the reports for the range and the one before it and keeps them for 30 minutes */
-export function runReports(range: DayRange, reports: GaReport[]): Promise<GaAnswer[]> {
+export function runReports(site: GoogleSite, range: DayRange, reports: GaReport[]): Promise<GaAnswer[]> {
   const requests = reports.map((r) => ({
     dateRanges: [
       { startDate: range.from, endDate: range.to, name: 'current' },
@@ -75,8 +76,8 @@ export function runReports(range: DayRange, reports: GaReport[]): Promise<GaAnsw
     ...(r.orderBy ? { orderBys: [{ metric: { metricName: r.orderBy }, desc: true }] } : {}),
     limit: String(r.limit ?? 1000),
   }));
-  const url = `${property()}:batchRunReports`;
-  return cached(`ga:${JSON.stringify(requests)}`, HALF_HOUR, async () => {
+  const url = `${property(site)}:batchRunReports`;
+  return cached(`ga:${site.key}:${JSON.stringify(requests)}`, HALF_HOUR, async () => {
     const out: GaAnswer[] = [];
     for (let i = 0; i < requests.length; i += BATCH) {
       const chunk = requests.slice(i, i + BATCH);
@@ -102,8 +103,8 @@ function answer(r: RawReport): GaAnswer {
 }
 
 /** the time zone that decides where the property's days start */
-export function propertyTimeZone(): Promise<string> {
-  const url = `${property()}:runReport`;
+export function propertyTimeZone(site: GoogleSite): Promise<string> {
+  const url = `${property(site)}:runReport`;
   return cached(`ga-tz:${url}`, DAY, async () => {
     const res = await google<RawReport>('POST', url, {
       dateRanges: [{ startDate: 'yesterday', endDate: 'yesterday' }], metrics: [{ name: 'sessions' }],

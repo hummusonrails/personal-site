@@ -3,6 +3,7 @@ import countries from 'i18n-iso-countries/index.js';
 import type { DayRange } from './dates';
 import { pagePath, pageRegex } from './paths';
 import { searchAnalytics, searchTotals, type Coverage, type SearchFilter, type SearchRow, type SearchTotals } from './search-console';
+import type { GoogleSite } from './sites';
 
 const ROW_LIMIT = 5000;
 /** a list keeps the rows with the most clicks and adds the most seen of the rest */
@@ -23,18 +24,18 @@ const ACCEPTED: Record<SearchFilterKey, RegExp> = {
   query: /\S/, page: /^\//, country: /^[a-z]{3}$/, device: /^(DESKTOP|MOBILE|TABLET)$/, appearance: /^[A-Z][A-Z0-9_]*$/,
 };
 
-const filterOf = (key: SearchFilterKey, value: string): SearchFilter => (key === 'page'
-  ? { dimension: 'page', operator: 'includingRegex', expression: pageRegex(value) }
+const filterOf = (site: GoogleSite, key: SearchFilterKey, value: string): SearchFilter => (key === 'page'
+  ? { dimension: 'page', operator: 'includingRegex', expression: pageRegex(site, value) }
   : { dimension: DIMENSIONS[key], operator: 'equals', expression: value });
 
 /** filters from the query string and null when a value cannot be one */
-export function readFilters(p: URLSearchParams): SearchFilters | null {
+export function readFilters(site: GoogleSite, p: URLSearchParams): SearchFilters | null {
   const filters: SearchFilters = {};
   for (const key of KEYS) {
     const raw = p.get(key);
     if (!raw) continue;
     const value = key === 'page' ? pagePath(raw) : raw;
-    if (!ACCEPTED[key].test(value) || filterOf(key, value).expression.length > MAX_EXPRESSION) return null;
+    if (!ACCEPTED[key].test(value) || filterOf(site, key, value).expression.length > MAX_EXPRESSION) return null;
     filters[key] = value;
   }
   return filters;
@@ -100,15 +101,15 @@ function ranked(now: Map<string, SearchTotals>, before: Map<string, SearchTotals
 
 const point = ({ keys, clicks, impressions, ctr, position }: SearchRow): SearchPoint => ({ day: keys[0], clicks, impressions, ctr, position });
 
-export async function searchReport(range: DayRange, filters: SearchFilters, cover: Coverage): Promise<SearchReport> {
+export async function searchReport(site: GoogleSite, range: DayRange, filters: SearchFilters, cover: Coverage): Promise<SearchReport> {
   const { first, last, firstIncomplete } = cover;
   const active = KEYS.filter((key) => filters[key] !== undefined);
-  const where = active.map((key) => filterOf(key, filters[key]!));
+  const where = active.map((key) => filterOf(site, key, filters[key]!));
   const covered = first !== null && last !== null && range.from <= last && range.to >= first;
   const compared = covered && range.prevFrom >= first;
 
   const ask = async (dimension: SearchFilter['dimension'] | 'date', startDate: string, endDate: string) =>
-    (await searchAnalytics({ startDate, endDate, dimensions: [dimension], filters: where, rowLimit: ROW_LIMIT })).rows;
+    (await searchAnalytics(site, { startDate, endDate, dimensions: [dimension], filters: where, rowLimit: ROW_LIMIT })).rows;
 
   const daily = !covered ? Promise.resolve([])
     : where.length ? ask('date', compared ? range.prevFrom : range.from, range.to)

@@ -223,6 +223,11 @@
 .desk .action:disabled { opacity: 0.5; cursor: default; }
 .desk .message .action { margin-top: 8px; }
 
+/* site switch in the header */
+.desk .sites a { padding: 5px 10px; border-radius: 6px; color: var(--ink-2); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.desk .sites a:hover { background: var(--ring); }
+.desk .sites a[aria-current='page'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring), var(--shadow); }
+
 /* header status and links */
 .desk .status { margin-left: auto; font-size: 13px; color: var(--ink-2); }
 .desk .status a, .desk .chips a, .desk .card a.more { color: var(--gold); text-decoration: none; font-size: 13px; }

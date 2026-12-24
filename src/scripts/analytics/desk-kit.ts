@@ -305,13 +305,22 @@ export interface ListState {
 }
 export const listState = (): ListState => ({ expanded: new Set(), sort: new Map() });
 
+/** the site a view was opened for when it is not the main one */
+export const pageSite = () => document.getElementById('board')?.dataset.site ?? '';
+/** query parameters of a call to the admin with the view's site */
+export function siteParams(init: Record<string, string> = {}) {
+  const p = new URLSearchParams(init);
+  if (pageSite()) p.set('site', pageSite());
+  return p;
+}
+
 export function saveCsv(name: string, lines: string[][]) {
   // a leading quote keeps a spreadsheet from running a cell as a formula
   const plain = (s: string) => (/^[=+@\t\r]/.test(s) || /^-(?![\d.])/.test(s) ? `'${s}` : s);
   const q = (s: string) => `"${plain(s).replace(/"/g, '""')}"`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(q).join(',')).join('\n')], { type: 'text/csv' }));
-  a.download = `bengreenberg-${name}-${ymd(new Date())}.csv`;
+  a.download = `${pageSite().replace(/\./g, '-') || 'bengreenberg'}-${name}-${ymd(new Date())}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

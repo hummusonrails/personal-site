@@ -1,5 +1,5 @@
 // index status of one url as search console reports it
-import { el } from './desk-kit';
+import { el, siteParams } from './desk-kit';
 import { webHref } from './desk-links';
 import { call, failureMessage, failureOf, messageBox } from './google-view';
 
@@ -101,7 +101,7 @@ export async function inspectInto(host: HTMLElement, url: string, ask?: HTMLButt
   host.replaceChildren(el('p', 'note', 'Asking Google'));
   if (ask) ask.disabled = true;
   try {
-    const answer = await call<Inspection>(`/api/admin/search-console/inspect?${new URLSearchParams({ url })}`);
+    const answer = await call<Inspection>(`/api/admin/search-console/inspect?${siteParams({ url })}`);
     if (mine === seq) draw(host, answer);
   } catch (err) {
     if (mine !== seq) return;

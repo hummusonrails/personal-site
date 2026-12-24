@@ -1,12 +1,16 @@
 ---
 import AnalyticsDesk from '../../../components/admin/AnalyticsDesk.astro';
 import { countryCodes } from '../../../lib/google/search-report';
+import { SITES, siteOf } from '../../../lib/google/sites';
 import '../../../scripts/analytics/search.css';
 
 export const prerender = false;
+
+const site = siteOf(Astro.url.searchParams);
+if (!site) return Astro.redirect(Astro.url.pathname);
 ---
 
-<AnalyticsDesk view="search" heading="Search Console" site="bengreenberg.dev">
+<AnalyticsDesk view="search" heading="Search Console" site={site.key} sites={SITES.map((s) => s.key)}>
   <div class="status" id="through" slot="status"></div>
 
   <section class="tiles tiles-4" id="tiles" aria-label="Summary" data-report></section>
@@ -51,20 +55,22 @@ export const prerender = false;
     <div class="list search-list" data-body></div>
   </section>
 
-  <section class="card">
-    <div class="card-head">
-      <h2>Sitemaps</h2>
-      <button type="button" class="action" id="sitemap-submit" disabled>Submit sitemap</button>
-    </div>
-    <div id="sitemaps"></div>
-  </section>
+  {site.sitemap && (
+    <section class="card">
+      <div class="card-head">
+        <h2>Sitemaps</h2>
+        <button type="button" class="action" id="sitemap-submit" disabled>Submit sitemap</button>
+      </div>
+      <div id="sitemaps"></div>
+    </section>
+  )}
 
   <section class="card">
     <div class="card-head">
       <h2>URL inspection</h2>
     </div>
     <form class="ask" id="inspect">
-      <input type="text" id="inspect-url" aria-label="Page address" placeholder="/about or a full address" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+      <input type="text" id="inspect-url" aria-label="Page address" placeholder={`${site.sample} or a full address`} autocomplete="off" autocapitalize="off" spellcheck="false" required />
       <button type="submit" class="action" id="inspect-ask">Inspect</button>
     </form>
     <div class="inspection" id="inspection"></div>

@@ -2,6 +2,7 @@
 import { gaDay, runReports, type GaAnswer, type GaFilter } from './analytics-data';
 import { addDays, today, type DayRange } from './dates';
 import { pagePath, pathVariants } from './paths';
+import type { GoogleSite } from './sites';
 
 export interface Totals {
   users: number;
@@ -150,10 +151,10 @@ function points(answer: GaAnswer, period: 'current' | 'previous'): DayPoint[] {
 }
 
 /** builds the report with filters read from the page's parameters */
-export async function analyticsReport(range: DayRange, timeZone: string, params: URLSearchParams): Promise<AnalyticsReport> {
+export async function analyticsReport(site: GoogleSite, range: DayRange, timeZone: string, params: URLSearchParams): Promise<AnalyticsReport> {
   const filters = filtersOf(params);
   const bySessions = (dimension: string, limit: number) => ({ dimensions: [dimension], metrics: SESSIONS, filters, orderBy: 'sessions', limit });
-  const answers = await runReports(range, [
+  const answers = await runReports(site, range, [
     { metrics: TOTALS, filters },
     // every day of both periods can come back once per period
     { dimensions: ['date'], metrics: DAILY, filters, limit: range.days * 4 },

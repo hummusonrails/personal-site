@@ -1,5 +1,6 @@
 ---
 import AnalyticsDesk from '../../components/admin/AnalyticsDesk.astro';
+import { PROFILE_SITE } from '../../lib/google/sites';
 
 export const prerender = false;
 
@@ -222,7 +223,9 @@ const tabs = (list: [string, string][]) => list;
       devices, time on page and links followed are for people only. A reader is one address and user agent on one
       UTC day. People who click through to this site are tagged and show up in full above. Your own browser is left
       out once you open <a href="https://greenberg.md/#not-me" target="_blank" rel="noopener noreferrer">greenberg.md/#not-me</a>
-      in it; your own curl requests still count. The site filters do not apply to this card.
+      in it; your own curl requests still count. The site filters do not apply to this card. Google's numbers for it
+      are in <a href={`/admin/analytics/search?site=${PROFILE_SITE.key}`}>Search Console</a> and
+      <a href={`/admin/analytics/google?site=${PROFILE_SITE.key}`}>Google Analytics</a>.
     </p>
   </section>
 

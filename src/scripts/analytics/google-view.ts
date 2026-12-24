@@ -1,6 +1,6 @@
 // dates and filters and loading and failure states for the views that read from google
 import {
-  addDays, button, carryRange, day0, el, fmtDay, listState, parseYmd, tooltip, ymd, type ListState, type Tip,
+  addDays, button, carryRange, day0, el, fmtDay, listState, parseYmd, siteParams, tooltip, ymd, type ListState, type Tip,
 } from './desk-kit';
 
 export interface GoogleRange { from: string; to: string; prevFrom: string; prevTo: string; days: number }
@@ -143,7 +143,7 @@ export function googleView<R extends GoogleReport>(o: ViewOptions<R>): View {
     option: (key) => options[key],
     setOption(key, value) { options[key] = value; writeHash(); redraw(); },
     params() {
-      const p = new URLSearchParams({ range: range.range });
+      const p = siteParams({ range: range.range });
       if (range.range === 'custom') { p.set('from', range.from); p.set('to', range.to); }
       for (const [k, v] of Object.entries(filters)) p.set(k, v);
       return p;
