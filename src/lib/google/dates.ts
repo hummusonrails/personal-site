@@ -36,8 +36,7 @@ const range = (from: string, to: string): DayRange => {
 export function readRange(p: URLSearchParams, end: string, latest = end): DayRange | null {
   const key = p.get('range') || '30d';
   if (key !== 'custom') {
-    const days = PRESETS[key];
-    return days ? range(addDays(end, 1 - days), end) : null;
+    return Object.hasOwn(PRESETS, key) ? range(addDays(end, 1 - PRESETS[key]), end) : null;
   }
   const from = p.get('from');
   let to = p.get('to');

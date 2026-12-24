@@ -306,7 +306,9 @@ export interface ListState {
 export const listState = (): ListState => ({ expanded: new Set(), sort: new Map() });
 
 export function saveCsv(name: string, lines: string[][]) {
-  const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
+  // a leading quote keeps a spreadsheet from running a cell as a formula
+  const plain = (s: string) => (/^[=+@\t\r]/.test(s) || /^-(?![\d.])/.test(s) ? `'${s}` : s);
+  const q = (s: string) => `"${plain(s).replace(/"/g, '""')}"`;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([lines.map((l) => l.map(q).join(',')).join('\n')], { type: 'text/csv' }));
   a.download = `bengreenberg-${name}-${ymd(new Date())}.csv`;
