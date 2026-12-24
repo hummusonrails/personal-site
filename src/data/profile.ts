@@ -1,7 +1,7 @@
 // The facts about Ben that greenberg.md, llms.txt, the JSON-LD and the site's
 // own pages all read. Change a fact here and every one of them changes with it.
 // Bump `reviewed` whenever you check this file against reality: greenberg.md
-// shows it to agents, and the weekly profile check opens an issue once it is
+// shows it to agents, and the weekly profile check fails once it is
 // more than 90 days old.
 
 export const PROFILE = {
@@ -87,3 +87,5 @@ export const FORMER_RECOGNITION = PROFILE.recognition.filter((r) => !r.current).
 
 export const PROFILE_HOSTS = new Set(['greenberg.md', 'www.greenberg.md']);
 export const isProfileHost = (host: string) => PROFILE_HOSTS.has(host.toLowerCase().replace(/:\d+$/, ''));
+/** the site's files those hosts serve beside the profile, its fonts and icon and the search console check, as alternatives of a path pattern after the first slash */
+export const PROFILE_FILES = 'fonts/|favicon\\.svg$|google0e66e5e4c81e1c82\\.html$';
