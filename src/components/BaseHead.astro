@@ -76,5 +76,6 @@ const schema = !noindex && JSON.stringify(pageJsonLd({ ...Astro.props, descripti
 <link rel="author" type="text/markdown" href={`${PROFILE.canonical}index.md`} title="Ben Greenberg’s profile" />
 <link rel="help" type="text/markdown" href={pathUrl('/llms.txt')} title="Site index for AI assistants" />
 {schema && <script type="application/ld+json" set:html={schema} />}
+<meta name="google-site-verification" content="NEurBitaE8qn3kaN6-L7Hy6u9vnim2E96r8YEwD6EBg" />
 <GoogleTag />
 <Track />
