@@ -1,0 +1,60 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import '../../scripts/analytics/desk.css';
+
+// frame of every analytics view with its heading and dates and filters and board
+interface Props {
+  view: 'visitors' | 'search' | 'google' | 'pages';
+  heading: string;
+  site: string;
+  ranges?: [string, string][];
+}
+const GOOGLE_RANGES: [string, string][] = [
+  ['7d', '7 days'], ['30d', '30 days'], ['90d', '90 days'], ['12m', '12 months'], ['custom', 'Custom'],
+];
+const { view, heading, site, ranges = GOOGLE_RANGES } = Astro.props;
+---
+
+<AdminLayout title={heading} activeSection="analytics" analyticsView={view}>
+  <Fragment slot="breadcrumb">
+    <a href="/admin">Dashboard</a>
+    <span class="cms-breadcrumb-sep">/</span>
+    <a href="/admin/analytics">Analytics</a>
+    <span class="cms-breadcrumb-sep">/</span>
+    <span class="cms-breadcrumb-current">{heading}</span>
+  </Fragment>
+
+  <div class="desk">
+    <header class="top">
+      <div class="top-inner">
+        <h1 class="brand">{heading} <span>{site}</span></h1>
+        <slot name="status" />
+      </div>
+    </header>
+
+    <div class="controls" id="controls">
+      <div class="controls-inner">
+        <div class="ranges" role="radiogroup" aria-label="Date range" id="ranges">
+          {ranges.map(([key, label]) => (
+            <button type="button" data-range={key} role="radio" aria-checked="false">{label}</button>
+          ))}
+        </div>
+        <div class="custom" id="custom" hidden>
+          <label>From <input type="date" id="from" /></label>
+          <label>To <input type="date" id="to" /></label>
+          <button type="button" id="apply">Apply</button>
+        </div>
+        <div class="chips" id="chips" aria-label="Active filters"></div>
+        <div class="range-label" id="range-label"></div>
+      </div>
+    </div>
+
+    <main class="board" id="board" aria-busy="true">
+      {view === 'visitors'
+        ? <p class="notice" id="notice" hidden></p>
+        : <section class="card span-all" id="state" role="status" hidden></section>}
+      <slot />
+    </main>
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+  </div>
+</AdminLayout>

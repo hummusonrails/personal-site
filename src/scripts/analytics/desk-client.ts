@@ -4,6 +4,10 @@
 // everything down.
 
 import { pageHref, webHref } from './desk-links';
+import {
+  addDays, carryRange, compact, compactOr, country, cssVar, day0, dur, el, flag, fmtDay, language, lineChart, listState, nf, niceMax,
+  pad, parseYmd, pct, rankList, signed, svgEl, tile, tooltip, ymd, type Col as RankCol, type TileDef,
+} from './desk-kit';
 import { IGNORE_KEY } from './track';
 
 // Mirror GITHUB_REF and PROFILE_REF in lib/analytics/report.ts, the tags on
@@ -41,10 +45,6 @@ export function start(board: HTMLElement): () => void {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   // Earliest data on record; updated from each report's first hit.
   let EPOCH = new Date(2026, 0, 1);
-  const nf = new Intl.NumberFormat('en-US');
-  const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
-  const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-  const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
   const FILTER_LABEL: Record<string, string> = {
     page: 'Page', ref: 'Referrer', channel: 'Channel', country: 'Country', region: 'Region', city: 'City',
     source: 'UTM source', medium: 'UTM medium', campaign: 'UTM campaign', content: 'UTM content', term: 'UTM term',
@@ -77,16 +77,11 @@ export function start(board: HTMLElement): () => void {
     if (state.gmMetric !== 'views') h.set('gm', state.gmMetric);
     for (const [k, v] of Object.entries(state.filters)) h.set(`f.${k}`, v);
     history.replaceState(null, '', `#${h}`);
+    carryRange(state);
   };
 
   // ---- dates
-  const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, d.getHours());
-  const pad = (n: number) => String(n).padStart(2, '0');
-  const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const keyOf = (d: Date, hourly: boolean) => `${ymd(d)}T${hourly ? pad(d.getHours()) : '00'}`;
-  const parseYmd = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-  const fmtDay = (d: Date, year = false) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}) });
 
   function window_(): { from: Date; to: Date; label: string } {
     const now = new Date();
@@ -123,55 +118,10 @@ export function start(board: HTMLElement): () => void {
     return out;
   }
 
-  // ---- formatting
-  const dur = (ms: number) => {
-    const s = Math.round(ms / 1000);
-    if (s < 60) return `${s}s`;
-    return `${Math.floor(s / 60)}m ${pad(s % 60)}s`;
-  };
-  const pct = (a: number, b: number) => (b ? (a - b) / b : null);
-  const signed = (x: number | null, digits = 0) =>
-    x === null ? '' : `${x > 0 ? '+' : x < 0 ? '−' : '±'}${Math.abs(x * 100).toFixed(digits)}%`;
-  const flag = (cc: string) => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '';
-  const country = (cc: string) => { try { return regionNames.of(cc) || cc; } catch { return cc; } };
-  const language = (l: string) => { try { return languageNames.of(l) || l; } catch { return l; } };
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-    const e = document.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  };
-  const svgEl = (tag: string, attrs: Record<string, string | number> = {}) => {
-    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-    return e;
-  };
-  const niceMax = (v: number) => {
-    if (v <= 4) return 4;
-    const p = 10 ** Math.floor(Math.log10(v));
-    for (const m of [1, 2, 2.5, 4, 5, 10]) if (m * p >= v) return m * p;
-    return 10 * p;
-  };
-
   // ---- tooltip
-  const tip = $('tip');
-  function showTip(x: number, y: number, title: string, rows: { color?: string; value: string; label: string }[]) {
-    tip.replaceChildren();
-    tip.append(el('div', 'tip-title', title));
-    for (const r of rows) {
-      const row = el('div', 'tip-row');
-      if (r.color) { const i = el('i'); i.style.background = r.color; row.append(i); }
-      row.append(el('b', '', r.value), el('span', '', r.label));
-      tip.append(row);
-    }
-    tip.hidden = false;
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = `${Math.min(innerWidth - w - 8, Math.max(8, x + 14))}px`;
-    tip.style.top = `${Math.min(innerHeight - h - 8, Math.max(8, y - h - 10))}px`;
-  }
-  const hideTip = () => { tip.hidden = true; };
-  // The palette lives on the desk, not the document root.
-  const cssVar = (n: string) => getComputedStyle(board).getPropertyValue(n).trim();
+  const tip = tooltip($('tip'));
+  const showTip = tip.show;
+  const hideTip = tip.hide;
 
   // ---- stat tiles
   function tiles(cur: Summary, prev: Summary, prevLabel: string) {
@@ -188,22 +138,6 @@ export function start(board: HTMLElement): () => void {
     ];
     host.append(...defs.map((d) => tile(d, prevLabel)));
   }
-  type TileDef = { label: string; value: string; delta: number | null; good: boolean; pp?: boolean };
-  function tile(d: TileDef, prevLabel: string) {
-    const t = el('div', 'tile');
-    t.append(el('div', 'tile-label', d.label), el('div', 'tile-value', d.value));
-    const delta = el('div', 'tile-delta');
-    if (d.delta === null || !Number.isFinite(d.delta)) delta.textContent = `nothing to compare in ${prevLabel}`;
-    else {
-      const better = d.good ? d.delta > 0 : d.delta < 0;
-      const txt = d.pp ? `${d.delta > 0 ? '+' : d.delta < 0 ? '−' : '±'}${Math.abs(Math.round(d.delta * 100))} pts` : signed(d.delta);
-      const s = el('span', d.delta === 0 ? '' : better ? 'up' : 'down', `${d.delta > 0 ? '▲' : d.delta < 0 ? '▼' : ''} ${txt}`.trim());
-      delta.append(s, document.createTextNode(` vs ${prevLabel}`));
-    }
-    t.append(delta);
-    return t;
-  }
-  const compactOr = (n: number) => (n >= 10000 ? compact.format(n) : nf.format(n));
 
   // ---- trend line with previous period
   function trend(r: Report, from: Date, to: Date) {
@@ -217,80 +151,16 @@ export function start(board: HTMLElement): () => void {
     host: HTMLElement, legend: HTMLElement, series: { current: Point[]; previous: Point[] }, m: 'visitors' | 'views',
     hourly: boolean, from: Date, to: Date, words: { name: string; title: string; empty: string },
   ) {
-    const cur = buckets(from, to, hourly);
+    const days = buckets(from, to, hourly);
     const n0 = shiftDays(from, to);
-    const prev = cur.map((d) => back(d, n0));
+    const prevDays = days.map((d) => back(d, n0));
     const index = (pts: Point[]) => new Map(pts.map((p) => [p.t, p]));
     const ci = index(series.current), pi = index(series.previous);
-    const a = cur.map((d) => ci.get(keyOf(d, hourly))?.[m] ?? 0);
-    const b = prev.map((d) => pi.get(keyOf(d, hourly))?.[m] ?? 0);
-    legend.replaceChildren();
-    const li = (cls: string, text: string) => { const s = el('span'); s.append(el('i', cls), document.createTextNode(text)); return s; };
-    legend.append(li('', window_().label), li('prev', 'Previous period'));
-
-    host.replaceChildren();
-    if (!a.some(Boolean) && !b.some(Boolean)) { host.append(el('div', 'empty', words.empty)); return; }
-    const W = host.clientWidth, H = host.clientHeight;
-    const pl = 40, pr = 12, pt = 8, pb = 24;
-    const iw = W - pl - pr, ih = H - pt - pb;
-    const max = niceMax(Math.max(...a, ...b));
-    const n = cur.length;
-    const x = (i: number) => pl + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
-    const y = (v: number) => pt + ih - (v / max) * ih;
-    const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${words.title} over time` });
-    const grid = svgEl('g', { class: 'grid' }), axis = svgEl('g', { class: 'axis' });
-    for (let k = 0; k <= 4; k++) {
-      const v = (max / 4) * k;
-      if (k) grid.append(svgEl('line', { x1: pl, x2: W - pr, y1: y(v), y2: y(v) }));
-      const t = svgEl('text', { x: pl - 8, y: y(v) + 4, 'text-anchor': 'end' }); t.textContent = compact.format(v); axis.append(t);
-    }
-    const ticks = Math.min(n, Math.max(2, Math.floor(iw / 80)));
-    for (let k = 0; k < ticks; k++) {
-      const i = Math.round((k / Math.max(1, ticks - 1)) * (n - 1));
-      const d = cur[i];
-      const t = svgEl('text', { x: x(i), y: H - 6, 'text-anchor': k === 0 ? 'start' : k === ticks - 1 ? 'end' : 'middle' });
-      t.textContent = hourly ? d.toLocaleTimeString('en-US', { hour: 'numeric' }) : fmtDay(d);
-      axis.append(t);
-    }
-    svg.append(grid, svgEl('line', { class: 'baseline', x1: pl, x2: W - pr, y1: y(0), y2: y(0) }), axis);
-    const path = (vals: number[]) => vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
-    svg.append(svgEl('path', { class: 'line-prev', d: path(b) }));
-    svg.append(svgEl('path', { class: 'area', d: `${path(a)}L${x(n - 1)},${y(0)}L${x(0)},${y(0)}Z` }));
-    svg.append(svgEl('path', { class: 'line', d: path(a) }));
-    if (n <= 60) a.forEach((v, i) => { if (v && n <= 31) svg.append(svgEl('circle', { class: 'dot', cx: x(i), cy: y(v), r: 3 })); });
-    const cross = svgEl('line', { class: 'cross', y1: pt, y2: pt + ih, visibility: 'hidden' });
-    const hot = svgEl('circle', { class: 'dot', r: 5, visibility: 'hidden' });
-    svg.append(cross, hot);
-    const hit = svgEl('rect', { x: pl, y: pt, width: iw, height: ih, fill: 'transparent', tabindex: 0 });
-    svg.append(hit);
-    const at = (i: number, cx: number, cy: number) => {
-      cross.setAttribute('x1', String(x(i))); cross.setAttribute('x2', String(x(i))); cross.setAttribute('visibility', 'visible');
-      hot.setAttribute('cx', String(x(i))); hot.setAttribute('cy', String(y(a[i]))); hot.setAttribute('visibility', 'visible');
-      const label = (d: Date) => (hourly ? `${fmtDay(d)}, ${d.toLocaleTimeString('en-US', { hour: 'numeric' })}` : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }));
-      const name = words.name;
-      showTip(cx, cy, label(cur[i]), [
-        { color: cssVar('--series'), value: nf.format(a[i]), label: name },
-        { color: cssVar('--prev'), value: nf.format(b[i]), label: `${name} on ${label(prev[i])}` },
-      ]);
-    };
-    let focusI = n - 1;
-    hit.addEventListener('pointermove', (e) => {
-      const rect = svg.getBoundingClientRect();
-      const px = ((e.clientX - rect.left) / rect.width) * W;
-      focusI = Math.max(0, Math.min(n - 1, Math.round(((px - pl) / iw) * (n - 1))));
-      at(focusI, e.clientX, e.clientY);
+    lineChart(host, legend, tip, {
+      ...words, hourly, days, prevDays, label: window_().label,
+      current: days.map((d) => ci.get(keyOf(d, hourly))?.[m] ?? 0),
+      previous: prevDays.map((d) => pi.get(keyOf(d, hourly))?.[m] ?? 0),
     });
-    const off = () => { hideTip(); cross.setAttribute('visibility', 'hidden'); hot.setAttribute('visibility', 'hidden'); };
-    hit.addEventListener('pointerleave', off);
-    hit.addEventListener('blur', off);
-    hit.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      focusI = Math.max(0, Math.min(n - 1, focusI + (e.key === 'ArrowRight' ? 1 : -1)));
-      const rect = svg.getBoundingClientRect();
-      at(focusI, rect.left + (x(focusI) / W) * rect.width, rect.top + (y(a[focusI]) / H) * rect.height);
-    });
-    host.append(svg);
   }
 
   // ---- GitHub profile views, which the site filters never touch
@@ -416,7 +286,7 @@ export function start(board: HTMLElement): () => void {
         const prevV = last ? soFar[m] : i ? rows[i - 1].v[m] : null;
         const ch = prevV === null ? null : pct(v, prevV);
         showTip(e.clientX, e.clientY, `${name(r.d)}${last ? ' (so far)' : ''}`, [
-          { color: cssVar('--series'), value: nf.format(v), label: m === 'visitors' ? 'visitors' : 'page views' },
+          { color: cssVar(board, '--series'), value: nf.format(v), label: m === 'visitors' ? 'visitors' : 'page views' },
           ...(ch === null ? [] : [{ value: signed(ch), label: last ? `vs same point last ${unit}` : `vs ${unit} before` }]),
         ]);
       });
@@ -452,7 +322,7 @@ export function start(board: HTMLElement): () => void {
   }
 
   // ---- ranked lists
-  type Col = { label: string; value: (r: Row) => string };
+  type Col = RankCol<Row>;
   type ListDef = {
     rows: (r: Report) => Row[];
     filter?: string | ((row: Row) => Record<string, string>);
@@ -573,96 +443,30 @@ export function start(board: HTMLElement): () => void {
       label: (x) => (x.key === '(none)' ? 'Unknown' : `${language(x.key)} (${x.key})`),
     },
   };
-  const expanded = new Set<string>();
+  const lists = listState();
 
   function list(panel: HTMLElement, r: Report) {
     const tabs = [...panel.querySelectorAll<HTMLButtonElement>('[data-tab]')];
     const name = state.tabs[panel.dataset.panel!] || tabs[0].dataset.tab!;
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
     const def = LISTS[name];
-    const rows = def.rows(r) || [];
-    const body = panel.querySelector<HTMLElement>('[data-body]')!;
-    body.replaceChildren();
-    if (!rows.length) {
-      const hint = def.empty ?? (name === 'campaigns' || LISTS[name] === LISTS.source || ['medium', 'campaign', 'content', 'term'].includes(name)
+    const tagged = ['campaigns', 'source', 'medium', 'campaign', 'content', 'term'].includes(name);
+    rankList(panel.querySelector<HTMLElement>('[data-body]')!, lists, {
+      ...def,
+      name,
+      rows: def.rows(r) || [],
+      cols: def.cols || [visitorsCol, views('Views')],
+      bar: (x) => x.visitors,
+      empty: def.empty ?? (tagged
         ? 'No tagged visits in this range. Add ?utm_source=…&utm_medium=…&utm_campaign=… to links you share.'
-        : 'Nothing here for this range yet.');
-      body.append(el('div', 'empty', hint));
-      return;
-    }
-    const cols = def.cols || [visitorsCol, views('Views')];
-    const shown = expanded.has(name) ? rows : rows.slice(0, 10);
-    const top = Math.max(...rows.map((x) => x.visitors), 1);
-    const table = el('table', 'rows');
-    const head = el('tr');
-    head.append(el('th', '', ''));
-    for (const c of cols) head.append(el('th', 'num', c.label));
-    const thead = el('thead');
-    thead.append(head);
-    table.append(thead);
-    const tb = el('tbody');
-    for (const row of shown) {
-      const tr = el('tr');
-      const key = el('td', 'key');
-      const bar = el('span', 'bar');
-      bar.style.width = `${(row.visitors / top) * 100}%`;
-      const label = def.label(row);
-      const href = def.href?.(row);
-      let lab: HTMLElement;
-      if (href) {
-        lab = el('a', 'label', label) as HTMLAnchorElement;
-        (lab as HTMLAnchorElement).href = href;
-        (lab as HTMLAnchorElement).target = '_blank';
-        (lab as HTMLAnchorElement).rel = 'noopener noreferrer';
-        lab.addEventListener('click', (e) => e.stopPropagation());
-      } else lab = el('span', 'label', label);
-      key.append(bar, lab);
-      const sub = def.sub?.(row);
-      if (sub) key.append(el('span', 'sub', sub));
-      key.title = [label, def.title?.(row)].filter(Boolean).join('\n');
-      tr.append(key);
-      for (const c of cols) tr.append(el('td', 'num', c.value(row)));
-      if (def.filter) {
-        tr.tabIndex = 0;
-        const apply = () => {
-          const add = typeof def.filter === 'string' ? { [def.filter]: row.key } : def.filter!(row);
-          Object.assign(state.filters, add);
+        : 'Nothing here for this range yet.'),
+      pick: def.filter
+        ? (row) => {
+          Object.assign(state.filters, typeof def.filter === 'string' ? { [def.filter]: row.key } : def.filter!(row));
           load();
-        };
-        tr.addEventListener('click', apply);
-        tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') apply(); });
-        tr.setAttribute('aria-label', `Filter by ${label}`);
-      } else tr.className = 'static';
-      tb.append(tr);
-    }
-    table.append(tb);
-    body.append(table);
-
-    const foot = el('div', 'list-foot');
-    if (rows.length > 10) {
-      const more = el('button', '', expanded.has(name) ? 'Show top 10' : `Show all ${rows.length}`) as HTMLButtonElement;
-      more.type = 'button';
-      more.addEventListener('click', () => { if (expanded.has(name)) expanded.delete(name); else expanded.add(name); list(panel, r); });
-      foot.append(more);
-    } else foot.append(el('span'));
-    const csv = el('button', '', 'Download CSV') as HTMLButtonElement;
-    csv.type = 'button';
-    csv.addEventListener('click', () => {
-      const q = (s: string) => `"${s.replace(/"/g, '""')}"`;
-      const detail = def.sub ? [q('Detail')] : [];
-      const lines = [[q('Item'), ...detail, ...cols.map((c) => q(c.label))].join(',')];
-      for (const row of rows) {
-        const sub = def.sub ? [q(def.sub(row))] : [];
-        lines.push([q(def.label(row).trim()), ...sub, ...cols.map((c) => q(c.value(row)))].join(','));
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-      a.download = `bengreenberg-${name}-${ymd(new Date())}.csv`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        : undefined,
     });
-    foot.append(csv);
-    body.append(foot);
   }
 
   // ---- map (loaded on demand, it carries the world outline)

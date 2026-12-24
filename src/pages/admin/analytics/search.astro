@@ -1,0 +1,81 @@
+---
+import AnalyticsDesk from '../../../components/admin/AnalyticsDesk.astro';
+import { countryCodes } from '../../../lib/google/search-report';
+import '../../../scripts/analytics/search.css';
+
+export const prerender = false;
+---
+
+<AnalyticsDesk view="search" heading="Search Console" site="bengreenberg.dev">
+  <div class="status" id="through" slot="status"></div>
+
+  <section class="tiles tiles-4" id="tiles" aria-label="Summary" data-report></section>
+
+  <section class="card span-all" data-report>
+    <div class="card-head">
+      <h2 id="trend-title">Clicks</h2>
+    </div>
+    <div class="legend" id="trend-legend"></div>
+    <div class="chart" id="trend"></div>
+  </section>
+
+  <section class="card" data-report>
+    <div class="card-head">
+      <h2>Queries</h2>
+    </div>
+    <div class="list search-list" id="queries"></div>
+  </section>
+
+  <section class="card" data-report>
+    <div class="card-head">
+      <h2>Pages</h2>
+    </div>
+    <div class="list search-list" id="pages"></div>
+  </section>
+
+  <section class="card" data-report>
+    <div class="card-head">
+      <h2>Countries</h2>
+    </div>
+    <div class="list search-list" id="countries" data-codes={JSON.stringify(countryCodes())}></div>
+  </section>
+
+  <section class="card" data-report data-panel="kinds">
+    <div class="card-head">
+      <h2>Devices and appearance</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="device">Devices</button>
+        <button type="button" role="tab" data-tab="appearance">Search appearance</button>
+      </div>
+    </div>
+    <div class="list search-list" data-body></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Sitemaps</h2>
+      <button type="button" class="action" id="sitemap-submit" disabled>Submit sitemap</button>
+    </div>
+    <div id="sitemaps"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>URL inspection</h2>
+    </div>
+    <form class="ask" id="inspect">
+      <input type="text" id="inspect-url" aria-label="Page address" placeholder="/about or a full address" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+      <button type="submit" class="action" id="inspect-ask">Inspect</button>
+    </form>
+    <div class="inspection" id="inspection"></div>
+  </section>
+
+  <p class="foot" data-report>
+    Google leaves out rare queries, so rows can add up to less than the totals. Days are in Pacific Time.
+  </p>
+</AnalyticsDesk>
+
+<script>
+  import { start } from '../../../scripts/analytics/search-view';
+  start();
+</script>

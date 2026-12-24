@@ -1,6 +1,5 @@
 ---
-import AdminLayout from '../../layouts/AdminLayout.astro';
-import '../../scripts/analytics/desk.css';
+import AnalyticsDesk from '../../components/admin/AnalyticsDesk.astro';
 
 export const prerender = false;
 
@@ -16,258 +15,223 @@ const RANGES: [string, string][] = [
 const tabs = (list: [string, string][]) => list;
 ---
 
-<AdminLayout title="Site analytics" activeSection="analytics">
-  <Fragment slot="breadcrumb">
-    <a href="/admin">Dashboard</a>
-    <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">Analytics</span>
-  </Fragment>
+<AnalyticsDesk view="visitors" heading="Visitors" site="bengreenberg.dev" ranges={RANGES}>
+  <div class="live" id="live" aria-live="polite" slot="status">
+    <span class="pulse" aria-hidden="true"></span>
+    <b id="live-n">0</b> on the site now
+  </div>
 
-  <div class="desk">
-    <header class="top">
-      <div class="top-inner">
-        <h1 class="brand">Site analytics <span>bengreenberg.dev</span></h1>
-        <div class="live" id="live" aria-live="polite">
-          <span class="pulse" aria-hidden="true"></span>
-          <b id="live-n">0</b> on the site now
-        </div>
-      </div>
-    </header>
+  <section class="tiles" id="tiles" aria-label="Summary"></section>
 
-    <div class="controls" id="controls">
-      <div class="controls-inner">
-        <div class="ranges" role="radiogroup" aria-label="Date range" id="ranges">
-          {RANGES.map(([key, label]) => (
-            <button type="button" data-range={key} role="radio" aria-checked="false">{label}</button>
-          ))}
-        </div>
-        <div class="custom" id="custom" hidden>
-          <label>From <input type="date" id="from" /></label>
-          <label>To <input type="date" id="to" /></label>
-          <button type="button" id="apply">Apply</button>
-        </div>
-        <div class="chips" id="chips" aria-label="Active filters"></div>
-        <div class="range-label" id="range-label"></div>
+  <section class="card span-all">
+    <div class="card-head">
+      <h2 id="trend-title">Visitors</h2>
+      <div class="seg" role="radiogroup" aria-label="Metric" id="metric">
+        <button type="button" data-metric="visitors" role="radio" aria-checked="false">Visitors</button>
+        <button type="button" data-metric="views" role="radio" aria-checked="false">Page views</button>
       </div>
     </div>
+    <div class="legend" id="trend-legend"></div>
+    <div class="chart" id="trend"></div>
+  </section>
 
-    <main class="board" id="board" aria-busy="true">
-      <p class="notice" id="notice" hidden></p>
+  <section class="card">
+    <div class="card-head">
+      <h2>Week over week</h2>
+      <span class="hint">Mon to Sun, last 13 weeks</span>
+    </div>
+    <div class="chart chart-sm" id="weeks"></div>
+    <div class="table-wrap" id="weeks-table"></div>
+  </section>
+  <section class="card">
+    <div class="card-head">
+      <h2>Month over month</h2>
+      <span class="hint">last 13 months</span>
+    </div>
+    <div class="chart chart-sm" id="months"></div>
+    <div class="table-wrap" id="months-table"></div>
+  </section>
 
-      <section class="tiles" id="tiles" aria-label="Summary"></section>
+  <section class="card" data-panel="sources">
+    <div class="card-head">
+      <h2>Sources</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['channels', 'Channels'], ['referrers', 'Referrers'], ['referrerUrls', 'Landed on']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
 
-      <section class="card span-all">
-        <div class="card-head">
-          <h2 id="trend-title">Visitors</h2>
-          <div class="seg" role="radiogroup" aria-label="Metric" id="metric">
-            <button type="button" data-metric="visitors" role="radio" aria-checked="false">Visitors</button>
-            <button type="button" data-metric="views" role="radio" aria-checked="false">Page views</button>
-          </div>
-        </div>
-        <div class="legend" id="trend-legend"></div>
-        <div class="chart" id="trend"></div>
-      </section>
+  <section class="card" data-panel="utm">
+    <div class="card-head">
+      <h2>Campaigns (UTM)</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['campaigns', 'All tags'], ['source', 'Source'], ['medium', 'Medium'], ['campaign', 'Campaign'], ['content', 'Content'], ['term', 'Term']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
 
-      <section class="card">
-        <div class="card-head">
-          <h2>Week over week</h2>
-          <span class="hint">Mon to Sun, last 13 weeks</span>
-        </div>
-        <div class="chart chart-sm" id="weeks"></div>
-        <div class="table-wrap" id="weeks-table"></div>
-      </section>
-      <section class="card">
-        <div class="card-head">
-          <h2>Month over month</h2>
-          <span class="hint">last 13 months</span>
-        </div>
-        <div class="chart chart-sm" id="months"></div>
-        <div class="table-wrap" id="months-table"></div>
-      </section>
-
-      <section class="card" data-panel="sources">
-        <div class="card-head">
-          <h2>Sources</h2>
-          <div class="tabs" role="tablist">
-            {tabs([['channels', 'Channels'], ['referrers', 'Referrers'], ['referrerUrls', 'Landed on']]).map(([k, l]) => (
-              <button type="button" role="tab" data-tab={k}>{l}</button>
-            ))}
-          </div>
+  <section class="card span-all geo">
+    <div class="card-head">
+      <h2>Where visitors are</h2>
+    </div>
+    <div class="geo-grid">
+      <div class="map" id="map" role="img" aria-label="World map of visitors by country"></div>
+      <div data-panel="geo">
+        <div class="tabs" role="tablist">
+          {tabs([['countries', 'Countries'], ['regions', 'Regions'], ['cities', 'Cities']]).map(([k, l]) => (
+            <button type="button" role="tab" data-tab={k}>{l}</button>
+          ))}
         </div>
         <div class="list" data-body></div>
-      </section>
+      </div>
+    </div>
+  </section>
 
-      <section class="card" data-panel="utm">
-        <div class="card-head">
-          <h2>Campaigns (UTM)</h2>
-          <div class="tabs" role="tablist">
-            {tabs([['campaigns', 'All tags'], ['source', 'Source'], ['medium', 'Medium'], ['campaign', 'Campaign'], ['content', 'Content'], ['term', 'Term']]).map(([k, l]) => (
-              <button type="button" role="tab" data-tab={k}>{l}</button>
-            ))}
-          </div>
+  <section class="card" data-panel="pages">
+    <div class="card-head">
+      <h2>Pages</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['pages', 'Most visited'], ['entries', 'Landing pages']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
+
+  <section class="card" data-panel="actions">
+    <div class="card-head">
+      <h2>Outbound clicks</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="outbound">Links followed</button>
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
+
+  <section class="card" data-panel="ai">
+    <div class="card-head">
+      <h2>AI assistants</h2>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="aiVisits">Visits from AI</button>
+      </div>
+    </div>
+    <div class="list" data-body></div>
+    <p class="note">
+      People who clicked through from ChatGPT, Claude, Perplexity, Gemini and other assistants, with the page they
+      landed on. Assistants never share what the person asked.
+    </p>
+  </section>
+
+  <section class="card" data-panel="tech">
+    <div class="card-head">
+      <h2>Devices</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['devices', 'Device'], ['browsers', 'Browser'], ['os', 'Operating system'], ['languages', 'Language']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
+
+  <section class="card span-all" id="gh">
+    <div class="card-head">
+      <h2>GitHub profile <a class="hint" href="https://github.com/hummusonrails" target="_blank" rel="noopener noreferrer">github.com/hummusonrails</a></h2>
+      <div class="seg" role="radiogroup" aria-label="GitHub profile metric" id="gh-metric">
+        <button type="button" data-gh-metric="views" role="radio" aria-checked="false">Profile views</button>
+        <button type="button" data-gh-metric="visitors" role="radio" aria-checked="false">Viewers</button>
+      </div>
+    </div>
+    <div class="gh-tiles" id="gh-tiles"></div>
+    <div class="gh-grid">
+      <div>
+        <div class="legend" id="gh-legend"></div>
+        <div class="chart chart-sm" id="gh-trend"></div>
+      </div>
+      <div data-panel="gh">
+        <div class="tabs" role="tablist">
+          {tabs([['ghDevices', 'Device'], ['ghScreens', 'Screen'], ['ghInputs', 'Input'], ['ghDensity', 'Display'], ['ghThemes', 'Theme']]).map(([k, l]) => (
+            <button type="button" role="tab" data-tab={k}>{l}</button>
+          ))}
         </div>
         <div class="list" data-body></div>
-      </section>
+      </div>
+    </div>
+    <p class="note">
+      Counted by invisible images in the profile README. GitHub fetches every README image through its own proxy,
+      which hides the viewer's address and browser, so places, languages and browsers cannot be known here, and
+      your own visits count too. What is shown is what each viewer's browser picked by itself: the image matching
+      its screen width, touch or mouse, pixel density and GitHub theme. A viewer is one browser on one UTC day.
+      Profile links to this site are tagged, so anyone who clicks through shows up in full above: use the link on
+      the last tile. The site filters do not apply to this card.
+    </p>
+  </section>
 
-      <section class="card span-all geo">
-        <div class="card-head">
-          <h2>Where visitors are</h2>
-        </div>
-        <div class="geo-grid">
-          <div class="map" id="map" role="img" aria-label="World map of visitors by country"></div>
-          <div data-panel="geo">
-            <div class="tabs" role="tablist">
-              {tabs([['countries', 'Countries'], ['regions', 'Regions'], ['cities', 'Cities']]).map(([k, l]) => (
-                <button type="button" role="tab" data-tab={k}>{l}</button>
-              ))}
-            </div>
-            <div class="list" data-body></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card" data-panel="pages">
-        <div class="card-head">
-          <h2>Pages</h2>
-          <div class="tabs" role="tablist">
-            {tabs([['pages', 'Most visited'], ['entries', 'Landing pages']]).map(([k, l]) => (
-              <button type="button" role="tab" data-tab={k}>{l}</button>
-            ))}
-          </div>
+  <section class="card span-all" id="gm">
+    <div class="card-head">
+      <h2>greenberg.md <a class="hint" href="https://greenberg.md/" target="_blank" rel="noopener noreferrer">profile for AI agents</a></h2>
+      <div class="seg" role="radiogroup" aria-label="greenberg.md metric" id="gm-metric">
+        <button type="button" data-gm-metric="views" role="radio" aria-checked="false">Reads</button>
+        <button type="button" data-gm-metric="visitors" role="radio" aria-checked="false">Readers</button>
+      </div>
+    </div>
+    <div class="gm-tiles" id="gm-tiles"></div>
+    <div class="gh-grid">
+      <div>
+        <div class="legend" id="gm-legend"></div>
+        <div class="chart chart-sm" id="gm-trend"></div>
+      </div>
+      <div data-panel="gm">
+        <div class="tabs" role="tablist">
+          {tabs([['gmReaders', 'Who'], ['gmKinds', 'Type'], ['gmFormats', 'Format'], ['gmRobots', 'robots.txt'], ['gmAgents', 'User agents']]).map(([k, l]) => (
+            <button type="button" role="tab" data-tab={k}>{l}</button>
+          ))}
         </div>
         <div class="list" data-body></div>
-      </section>
-
-      <section class="card" data-panel="actions">
-        <div class="card-head">
-          <h2>Outbound clicks</h2>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" data-tab="outbound">Links followed</button>
-          </div>
+      </div>
+    </div>
+    <div class="gh-grid gm-row">
+      <div data-panel="gmPlaces">
+        <div class="tabs" role="tablist">
+          {tabs([['gmCountries', 'Countries'], ['gmCities', 'Cities']]).map(([k, l]) => (
+            <button type="button" role="tab" data-tab={k}>{l}</button>
+          ))}
         </div>
         <div class="list" data-body></div>
-      </section>
-
-      <section class="card" data-panel="ai">
-        <div class="card-head">
-          <h2>AI assistants</h2>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" data-tab="aiVisits">Visits from AI</button>
-          </div>
+      </div>
+      <div data-panel="gmPeople">
+        <div class="tabs" role="tablist">
+          {tabs([['gmSources', 'Sources'], ['gmOutbound', 'Links followed'], ['gmDevices', 'Device'], ['gmBrowsers', 'Browser'], ['gmOs', 'OS'], ['gmLanguages', 'Language']]).map(([k, l]) => (
+            <button type="button" role="tab" data-tab={k}>{l}</button>
+          ))}
         </div>
         <div class="list" data-body></div>
-        <p class="note">
-          People who clicked through from ChatGPT, Claude, Perplexity, Gemini and other assistants, with the page they
-          landed on. Assistants never share what the person asked.
-        </p>
-      </section>
+      </div>
+    </div>
+    <p class="note">
+      Every request to greenberg.md is counted on the server, so AI assistants, crawlers and terminals show up even
+      though they never run JavaScript. Who is read from the user agent: an AI assistant fetched the page while
+      answering someone, AI search and AI training are crawlers, a person opened the page in a browser. Sources,
+      devices, time on page and links followed are for people only. A reader is one address and user agent on one
+      UTC day. People who click through to this site are tagged and show up in full above. Your own browser is left
+      out once you open <a href="https://greenberg.md/#not-me" target="_blank" rel="noopener noreferrer">greenberg.md/#not-me</a>
+      in it; your own curl requests still count. The site filters do not apply to this card.
+    </p>
+  </section>
 
-      <section class="card" data-panel="tech">
-        <div class="card-head">
-          <h2>Devices</h2>
-          <div class="tabs" role="tablist">
-            {tabs([['devices', 'Device'], ['browsers', 'Browser'], ['os', 'Operating system'], ['languages', 'Language']]).map(([k, l]) => (
-              <button type="button" role="tab" data-tab={k}>{l}</button>
-            ))}
-          </div>
-        </div>
-        <div class="list" data-body></div>
-      </section>
-
-      <section class="card span-all" id="gh">
-        <div class="card-head">
-          <h2>GitHub profile <a class="hint" href="https://github.com/hummusonrails" target="_blank" rel="noopener noreferrer">github.com/hummusonrails</a></h2>
-          <div class="seg" role="radiogroup" aria-label="GitHub profile metric" id="gh-metric">
-            <button type="button" data-gh-metric="views" role="radio" aria-checked="false">Profile views</button>
-            <button type="button" data-gh-metric="visitors" role="radio" aria-checked="false">Viewers</button>
-          </div>
-        </div>
-        <div class="gh-tiles" id="gh-tiles"></div>
-        <div class="gh-grid">
-          <div>
-            <div class="legend" id="gh-legend"></div>
-            <div class="chart chart-sm" id="gh-trend"></div>
-          </div>
-          <div data-panel="gh">
-            <div class="tabs" role="tablist">
-              {tabs([['ghDevices', 'Device'], ['ghScreens', 'Screen'], ['ghInputs', 'Input'], ['ghDensity', 'Display'], ['ghThemes', 'Theme']]).map(([k, l]) => (
-                <button type="button" role="tab" data-tab={k}>{l}</button>
-              ))}
-            </div>
-            <div class="list" data-body></div>
-          </div>
-        </div>
-        <p class="note">
-          Counted by invisible images in the profile README. GitHub fetches every README image through its own proxy,
-          which hides the viewer's address and browser, so places, languages and browsers cannot be known here, and
-          your own visits count too. What is shown is what each viewer's browser picked by itself: the image matching
-          its screen width, touch or mouse, pixel density and GitHub theme. A viewer is one browser on one UTC day.
-          Profile links to this site are tagged, so anyone who clicks through shows up in full above: use the link on
-          the last tile. The site filters do not apply to this card.
-        </p>
-      </section>
-
-      <section class="card span-all" id="gm">
-        <div class="card-head">
-          <h2>greenberg.md <a class="hint" href="https://greenberg.md/" target="_blank" rel="noopener noreferrer">profile for AI agents</a></h2>
-          <div class="seg" role="radiogroup" aria-label="greenberg.md metric" id="gm-metric">
-            <button type="button" data-gm-metric="views" role="radio" aria-checked="false">Reads</button>
-            <button type="button" data-gm-metric="visitors" role="radio" aria-checked="false">Readers</button>
-          </div>
-        </div>
-        <div class="gm-tiles" id="gm-tiles"></div>
-        <div class="gh-grid">
-          <div>
-            <div class="legend" id="gm-legend"></div>
-            <div class="chart chart-sm" id="gm-trend"></div>
-          </div>
-          <div data-panel="gm">
-            <div class="tabs" role="tablist">
-              {tabs([['gmReaders', 'Who'], ['gmKinds', 'Type'], ['gmFormats', 'Format'], ['gmRobots', 'robots.txt'], ['gmAgents', 'User agents']]).map(([k, l]) => (
-                <button type="button" role="tab" data-tab={k}>{l}</button>
-              ))}
-            </div>
-            <div class="list" data-body></div>
-          </div>
-        </div>
-        <div class="gh-grid gm-row">
-          <div data-panel="gmPlaces">
-            <div class="tabs" role="tablist">
-              {tabs([['gmCountries', 'Countries'], ['gmCities', 'Cities']]).map(([k, l]) => (
-                <button type="button" role="tab" data-tab={k}>{l}</button>
-              ))}
-            </div>
-            <div class="list" data-body></div>
-          </div>
-          <div data-panel="gmPeople">
-            <div class="tabs" role="tablist">
-              {tabs([['gmSources', 'Sources'], ['gmOutbound', 'Links followed'], ['gmDevices', 'Device'], ['gmBrowsers', 'Browser'], ['gmOs', 'OS'], ['gmLanguages', 'Language']]).map(([k, l]) => (
-                <button type="button" role="tab" data-tab={k}>{l}</button>
-              ))}
-            </div>
-            <div class="list" data-body></div>
-          </div>
-        </div>
-        <p class="note">
-          Every request to greenberg.md is counted on the server, so AI assistants, crawlers and terminals show up even
-          though they never run JavaScript. Who is read from the user agent: an AI assistant fetched the page while
-          answering someone, AI search and AI training are crawlers, a person opened the page in a browser. Sources,
-          devices, time on page and links followed are for people only. A reader is one address and user agent on one
-          UTC day. People who click through to this site are tagged and show up in full above. Your own browser is left
-          out once you open <a href="https://greenberg.md/#not-me" target="_blank" rel="noopener noreferrer">greenberg.md/#not-me</a>
-          in it; your own curl requests still count. The site filters do not apply to this card.
-        </p>
-      </section>
-
-      <p class="foot">
-        Visitors are counted without cookies: a visitor is one browser on one day, so a person who comes back on three
-        days counts three times across a range. Bots, crawlers, the admin area and your own browser are left out. Click
-        any row to filter the whole page by it.
-      </p>
-    </main>
-    <div class="tip" id="tip" role="tooltip" hidden></div>
-  </div>
-</AdminLayout>
+  <p class="foot">
+    Visitors are counted without cookies: a visitor is one browser on one day, so a person who comes back on three
+    days counts three times across a range. Bots, crawlers, the admin area and your own browser are left out. Click
+    any row to filter the whole page by it.
+  </p>
+</AnalyticsDesk>
 
 <script>
   import { start } from '../../scripts/analytics/desk-client';

@@ -1,0 +1,84 @@
+---
+import AnalyticsDesk from '../../../components/admin/AnalyticsDesk.astro';
+import '../../../scripts/analytics/ga.css';
+
+export const prerender = false;
+
+const tabs = (list: [string, string][]) => list;
+---
+
+<AnalyticsDesk view="google" heading="Google Analytics" site="bengreenberg.dev">
+  <section class="tiles tiles-4" id="tiles" aria-label="Summary" data-report></section>
+
+  <section class="card span-all" data-report>
+    <div class="card-head">
+      <h2 id="trend-title">Users</h2>
+    </div>
+    <div class="legend" id="trend-legend"></div>
+    <div class="chart" id="trend"></div>
+  </section>
+
+  <section class="tiles tiles-4" id="more-tiles" aria-label="More figures" data-report></section>
+
+  <p class="notice" id="gaps" data-report hidden></p>
+
+  <section class="card ga-card" data-report>
+    <div class="card-head">
+      <h2>Pages</h2>
+    </div>
+    <div class="list" id="pages"></div>
+  </section>
+
+  <section class="card ga-card ga-visits" data-report>
+    <div class="card-head">
+      <h2>Landing pages</h2>
+    </div>
+    <div class="list" id="landings"></div>
+  </section>
+
+  <section class="card ga-card ga-visits" data-panel="traffic" data-report>
+    <div class="card-head">
+      <h2>Traffic sources</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['channels', 'Channel'], ['sources', 'Source / medium']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
+
+  <section class="card ga-card ga-visits" data-report>
+    <div class="card-head">
+      <h2>Countries</h2>
+    </div>
+    <div class="list" id="countries"></div>
+  </section>
+
+  <section class="card ga-card ga-visits" data-panel="tech" data-report>
+    <div class="card-head">
+      <h2>Devices and hostnames</h2>
+      <div class="tabs" role="tablist">
+        {tabs([['devices', 'Devices'], ['hosts', 'Hostnames']]).map(([k, l]) => (
+          <button type="button" role="tab" data-tab={k}>{l}</button>
+        ))}
+      </div>
+    </div>
+    <div class="list" data-body></div>
+  </section>
+
+  <section class="card ga-card" data-report>
+    <div class="card-head">
+      <h2>Events</h2>
+      <span class="hint" id="key-events"></span>
+    </div>
+    <div class="list" id="events"></div>
+  </section>
+
+  <p class="foot" id="foot" data-report></p>
+</AnalyticsDesk>
+
+<script>
+  import { start } from '../../../scripts/analytics/ga-view';
+  start(document.getElementById('board')!);
+</script>

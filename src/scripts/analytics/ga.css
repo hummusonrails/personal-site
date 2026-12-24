@@ -1,0 +1,8 @@
+/* lists of the google analytics view with up to five number columns in half a board */
+.desk .ga-card { container-type: inline-size; }
+.desk .ga-card .rows th { white-space: nowrap; }
+.desk .ga-card .rows th.num, .desk .ga-card .rows td.num { width: 70px; padding-left: 5px; padding-right: 5px; }
+/* users make room for key events where all five columns would crowd the names */
+@container (max-width: 540px) { .desk .keyed .ga-visits .rows :is(th, td):nth-child(3) { display: none; } }
+@container (max-width: 420px) { .desk .ga-card .rows .wide:not(:last-child) { display: none; } }
+@container (max-width: 380px) { .desk .ga-card .rows .wide { display: none; } }

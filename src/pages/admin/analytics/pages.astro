@@ -1,0 +1,79 @@
+---
+import AnalyticsDesk from '../../../components/admin/AnalyticsDesk.astro';
+import '../../../scripts/analytics/pages.css';
+
+export const prerender = false;
+
+// the pages view script fills the list or the page named by path in the url hash
+const SOURCES: [string, string][] = [
+  ['search', 'Google Search'], ['google', 'Google Analytics'], ['site', 'This site'],
+];
+---
+
+<AnalyticsDesk view="pages" heading="Pages" site="bengreenberg.dev">
+  <div class="view" id="list" data-report hidden>
+    <section class="card span-all notes" id="notes" aria-label="Sources"></section>
+    <section class="card span-all" id="pages-card">
+      <div class="card-head">
+        <h2>All pages <span class="hint" id="count" role="status"></span></h2>
+        <input type="search" id="find" class="find" placeholder="Filter by path or title" aria-label="Filter by path or title" autocomplete="off" spellcheck="false" />
+      </div>
+      <div id="table"></div>
+    </section>
+  </div>
+
+  <div class="view" id="detail" data-report hidden>
+    <section class="card span-all page-head">
+      <a class="more" id="back" href="/admin/analytics/pages">← All pages</a>
+      <h2 id="page-path" tabindex="-1"></h2>
+      <div class="page-title" id="page-title"></div>
+      <div class="page-links">
+        <a class="more" id="open-page" target="_blank" rel="noopener noreferrer">Open page</a>
+        <a class="more" id="open-search" href="/admin/analytics/search">Open in Search Console view</a>
+        <a class="more" id="open-google" href="/admin/analytics/google">Open in Google Analytics view</a>
+      </div>
+    </section>
+
+    <div class="sources span-all">
+      {SOURCES.map(([key, label]) => (
+        <section class="card source" id={`source-${key}`}>
+          <h2>{label}</h2>
+          <div class="source-body" data-body></div>
+        </section>
+      ))}
+    </div>
+
+    <section class="card span-all" id="queries-card">
+      <div class="card-head"><h2>Top queries</h2></div>
+      <div class="list" id="queries"></div>
+    </section>
+    <section class="card" id="ga-card">
+      <div class="card-head"><h2>Google Analytics sources</h2></div>
+      <div class="list" id="ga-sources"></div>
+    </section>
+    <section class="card" id="site-card" data-panel="page-sources">
+      <div class="card-head">
+        <h2>First-party sources</h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="channels">Channels</button>
+          <button type="button" role="tab" data-tab="referrers">Referrers</button>
+        </div>
+      </div>
+      <div class="list" data-body></div>
+    </section>
+    <section class="card span-all" id="index-card">
+      <div class="card-head"><h2>Index status</h2></div>
+      <div id="index"></div>
+    </section>
+  </div>
+
+  <p class="foot" data-report hidden>
+    Google Search counts clicks on its results, and Google Analytics counts browsers that load its tag. This site
+    counts visitors without cookies: a visitor is one browser on one day.
+  </p>
+</AnalyticsDesk>
+
+<script>
+  import { start } from '../../../scripts/analytics/pages-view';
+  start(document.getElementById('board')!);
+</script>

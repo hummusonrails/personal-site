@@ -1,0 +1,51 @@
+/* pages view of the analytics desk */
+
+/* keeps the cards in the board's grid while they show and hide together */
+.desk .view { display: contents; }
+
+/* messages and notes above the table */
+.desk .notes { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.desk .notes .message { flex: 1 1 280px; }
+.desk .notes .note { flex: 1 1 100%; margin: 0; }
+
+.desk .find { flex: 0 1 280px; min-width: 0; padding: 6px 10px; border: 1px solid var(--axis); border-radius: 6px; background: var(--page); font-size: 13px; color-scheme: dark; }
+.desk #pages-card h2 .hint { font-weight: 400; margin-left: 8px; }
+@media (max-width: 560px) { .desk .find { flex: 1 1 100%; font-size: 16px; } }
+
+/* comparison table that scrolls sideways under a fixed first column with a shade on the side that has more */
+.desk #table .table-wrap { background:
+  linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local,
+  linear-gradient(to left, rgba(255, 255, 255, 0.14), transparent) right / 18px 100% no-repeat scroll; }
+.desk .rows.compare { --page-col: 240px; --num-col: 86px; min-width: calc(var(--page-col) + var(--columns) * var(--num-col)); }
+.desk .compare .num-col { width: var(--num-col); }
+.desk .rows.compare th { padding: 0 8px 8px; white-space: nowrap; }
+.desk .rows.compare .key { position: sticky; left: 0; z-index: 2; background: var(--surface); padding-left: 6px; box-shadow: inset -1px 0 var(--grid); }
+.desk .rows.compare thead td.key { height: auto; }
+.desk .rows.compare th.group { text-align: left; color: var(--ink-2); padding: 0 8px 4px; }
+.desk .rows.compare .edge { box-shadow: inset 1px 0 var(--grid); }
+.desk .rows.compare tbody td { height: 46px; border-top: 1px solid var(--grid); }
+.desk .rows.compare tbody .label, .desk .rows.compare tbody .sub { display: block; overflow: hidden; text-overflow: ellipsis; padding: 0; margin: 0; }
+.desk .rows.compare tbody .label { font-weight: 500; }
+.desk .rows.compare tbody .sub { font-size: 12px; }
+.desk .rows.compare .value, .desk .rows.compare .change { display: block; line-height: 1.3; }
+.desk .rows.compare .change { font-size: 11.5px; }
+.desk .compare .change.up { color: var(--up); }
+.desk .compare .change.down { color: var(--down); }
+@media (max-width: 560px) { .desk .rows.compare { --page-col: 148px; --num-col: 82px; } }
+
+/* one page */
+.desk .page-head h2 { font-size: 20px; margin: 8px 0 2px; overflow-wrap: anywhere; }
+.desk .page-head h2:focus { outline: none; }
+.desk .page-title { color: var(--ink-2); overflow-wrap: anywhere; }
+.desk .page-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+
+.desk #index .message, .desk #index .note { margin-top: 14px; }
+
+.desk .sources { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .desk .sources { grid-template-columns: minmax(0, 1fr); } }
+.desk .source { display: flex; flex-direction: column; }
+.desk .source-body { display: flex; flex: 1; flex-direction: column; margin-top: 12px; }
+.desk .source-body .legend { margin: 0 0 8px; }
+.desk .figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-bottom: 16px; }
+.desk .figures .tile { padding: 0; border-radius: 0; box-shadow: none; background: none; }
+.desk .figures .tile-value { font-size: 22px; }

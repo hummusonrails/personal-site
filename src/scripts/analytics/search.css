@@ -1,0 +1,34 @@
+/* lists with five number columns */
+.desk .search-list { container-type: inline-size; }
+.desk .search-list .rows th, .desk .search-list .rows td { padding-left: 4px; padding-right: 4px; }
+.desk .search-list .rows th.num, .desk .search-list .rows td.num { width: 56px; }
+.desk .search-list .rows th.num:nth-last-child(3) { width: 86px; }
+.desk .search-list .rows th.num:last-child { width: 64px; }
+.desk .search-list .rows .sort { white-space: nowrap; }
+.desk .search-list .rows td.key { white-space: normal; padding-top: 6px; padding-bottom: 6px; }
+.desk .search-list .rows td.key .label { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+/* the name gets its own line above the numbers in a narrow card */
+@container (max-width: 430px) {
+  .desk .search-list .rows, .desk .search-list .rows thead, .desk .search-list .rows tbody { display: block; }
+  .desk .search-list .rows tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+  .desk .search-list .rows tbody tr { border-top: 1px solid var(--grid); padding: 4px 0; }
+  .desk .search-list .rows th.num:nth-child(n), .desk .search-list .rows td.num { width: auto; }
+  .desk .search-list .rows th:first-child, .desk .search-list .rows .wide { display: none; }
+  .desk .search-list .rows td { height: auto; padding-bottom: 4px; }
+  .desk .search-list .rows td.key { grid-column: 1 / -1; }
+}
+
+/* the header status under the heading on narrow screens */
+@media (max-width: 560px) {
+  .desk .top-inner { padding-top: 12px; padding-bottom: 12px; gap: 4px 16px; }
+  .desk .status { margin-left: 0; }
+}
+
+/* sitemaps with the ones inside an index under it */
+.desk .sitemap { font-size: 13px; overflow-wrap: anywhere; }
+.desk .sitemap + .sitemap { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--grid); }
+.desk .sitemap-inside { margin-left: 20px; }
+.desk .sitemap .facts { margin-top: 6px; }
+
+.desk .inspection { margin-top: 12px; }

@@ -2,9 +2,16 @@
 interface Props {
   title: string;
   activeSection?: 'dashboard' | 'blog' | 'talks' | 'projects' | 'analytics' | 'cups';
+  analyticsView?: 'visitors' | 'search' | 'google' | 'pages';
 }
 
-const { title, activeSection = 'dashboard' } = Astro.props;
+const { title, activeSection = 'dashboard', analyticsView } = Astro.props;
+const ANALYTICS = [
+  ['visitors', 'Visitors', '/admin/analytics'],
+  ['search', 'Search Console', '/admin/analytics/search'],
+  ['google', 'Google Analytics', '/admin/analytics/google'],
+  ['pages', 'Pages', '/admin/analytics/pages'],
+];
 ---
 
 <html lang="en">
@@ -143,6 +150,19 @@ const { title, activeSection = 'dashboard' } = Astro.props;
         background: var(--cms-primary);
         border-radius: 0 3px 3px 0;
       }
+
+      .cms-nav-item.open { color: var(--cms-text); }
+
+      .cms-nav-sub {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-left: 20px;
+        padding-left: 8px;
+        border-left: 1px solid var(--cms-border);
+      }
+
+      .cms-nav-sub .cms-nav-item { padding: 7px 12px; font-size: 13.5px; }
 
       .cms-nav-icon {
         width: 18px;
@@ -634,6 +654,9 @@ const { title, activeSection = 'dashboard' } = Astro.props;
         .cms-sidebar .cms-sidebar-footer { flex-direction: row; margin: 0 0 0 auto; }
         .cms-nav-item { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
         .cms-nav-item.active::before { display: none; }
+        .cms-nav-item.open { display: none; }
+        .cms-nav-sub { flex-direction: row; margin: 0; padding: 0; border: 0; }
+        .cms-nav-sub .cms-nav-item { padding: 7px 10px; font-size: 13px; }
         .cms-topbar { padding: 10px 16px; }
         .cms-content { padding: 16px; }
         .cms-form-row { grid-template-columns: 1fr; }
@@ -763,7 +786,7 @@ const { title, activeSection = 'dashboard' } = Astro.props;
           Workshops
         </a>
 
-        <a href="/admin/analytics" class={`cms-nav-item ${activeSection === 'analytics' ? 'active' : ''}`}>
+        <a href="/admin/analytics" class={`cms-nav-item ${analyticsView ? 'open' : ''}`}>
           <svg class="cms-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"/>
             <line x1="12" y1="20" x2="12" y2="4"/>
@@ -771,6 +794,13 @@ const { title, activeSection = 'dashboard' } = Astro.props;
           </svg>
           Analytics
         </a>
+        {analyticsView && (
+          <div class="cms-nav-sub" role="group" aria-label="Analytics">
+            {ANALYTICS.map(([key, label, href]) => (
+              <a href={href} data-analytics-view={key} class={`cms-nav-item ${key === analyticsView ? 'active' : ''}`} aria-current={key === analyticsView ? 'page' : undefined}>{label}</a>
+            ))}
+          </div>
+        )}
 
         <a href="/admin/cups" class={`cms-nav-item ${activeSection === 'cups' ? 'active' : ''}`}>
           <svg class="cms-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -825,6 +855,13 @@ const { title, activeSection = 'dashboard' } = Astro.props;
     <div id="toast-container" class="cms-toast-container"></div>
 
     <script is:inline>
+      // keeps the current item in view where the navigation scrolls sideways
+      (() => {
+        const nav = document.querySelector('.cms-sidebar');
+        const item = nav.querySelector('.cms-nav-item.active');
+        if (item) nav.scrollLeft = item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2;
+      })();
+
       // Logout
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
         await fetch('/api/admin/auth', {
