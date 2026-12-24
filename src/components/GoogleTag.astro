@@ -1,11 +1,17 @@
 ---
+// visits are counted on the production deployment only
+const live = process.env.VERCEL_ENV === 'production';
 ---
 
-<script async fetchpriority="low" src="https://www.googletagmanager.com/gtag/js?id=G-7R6R8YMK7K"></script>
-<script is:inline>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+{live && (
+  <Fragment>
+    <script is:inline async fetchpriority="low" src="https://www.googletagmanager.com/gtag/js?id=G-7R6R8YMK7K"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-  gtag('config', 'G-7R6R8YMK7K');
-</script>
+      gtag('config', 'G-7R6R8YMK7K');
+    </script>
+  </Fragment>
+)}
