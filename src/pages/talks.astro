@@ -47,10 +47,8 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
             <h3>{talk.title}</h3>
             <div>
               <p>{talk.about}</p>
-              {talk.given && <p class="offered-given">{talk.given}</p>}
               <div class="journal-actions">
                 <a class="journal-link" href={`/invite?talk=${talk.id}`} aria-label={`Invite me to give this talk: ${talk.title}`}>Invite me to give this talk <span aria-hidden="true">→</span></a>
-                {talk.recording && <a class="journal-link" href={talk.recording} aria-label={`Watch it: ${talk.title}`}>Watch it <span aria-hidden="true">↗</span></a>}
               </div>
             </div>
           </li>
@@ -169,7 +167,6 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
   .offered li { display: grid; grid-template-columns: 1fr 1.25fr; gap: .6rem 3rem; padding-block: 1.5rem; border-top: 1px solid var(--rule); }
   .offered h3 { font-weight: 500; font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.22; letter-spacing: -.03em; text-wrap: balance; }
   :is(.offered, .topics) p { color: var(--soft-ink); line-height: 1.55; max-width: 60ch; }
-  .offered .offered-given { margin-top: .5rem; color: var(--text-muted); font-size: .9rem; }
   .offered .journal-actions { margin-top: .8rem; }
   .topics ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; margin-top: 1.25rem; }
   .topics li { padding-block: 1.1rem; border-top: 1px solid var(--rule); }

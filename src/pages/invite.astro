@@ -81,7 +81,7 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
               <option value="">Something else, or not sure yet</option>
               {[['Talks', OFFERED_TALKS], ['Topics', TOPICS]].map(([label, subjects]) => (
                 <optgroup label={label as string}>
-                  {(subjects as { id: string; title: string }[]).map(({ id, title }) => <option value={id} selected={id === values.talk}>{title}</option>)}
+                  {(subjects as typeof TOPICS).map(({ id, title }) => <option value={id} selected={id === values.talk}>{title}</option>)}
                 </optgroup>
               ))}
             </select>

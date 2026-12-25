@@ -1,13 +1,9 @@
-interface Talk { id: string; title: string; about: string; given?: string; recording?: string }
-
 /** Talks Ben offers, in the order /talks lists them. `/invite?talk=<id>` opens the form with that talk picked. */
-export const OFFERED_TALKS: Talk[] = [
+export const OFFERED_TALKS = [
   {
     id: 'agent-payments',
     title: 'HTTP-Native Payments for the Agentic Economy',
     about: 'Every checkout page assumes a person with a credit card. I show how an AI agent pays for a request over plain HTTP with x402, and how to make your own service ready for agents that pay.',
-    given: 'DEVWorld and ETHPrague, 2026',
-    recording: 'https://www.youtube.com/watch?v=YNmcn-mLpv8',
   },
   {
     id: 'agent-said-it-worked',
@@ -28,8 +24,6 @@ export const OFFERED_TALKS: Talk[] = [
     id: 'user-uncertainty',
     title: 'How to Decipher User Uncertainty with GenAI and Vector Search',
     about: 'People often can’t say what they want in a search box. I show how to generate embeddings and set up a vector index, so a vague query still finds the right result.',
-    given: 'CityJS Athens and hayaData, 2024',
-    recording: 'https://youtu.be/MK1MymRdrvQ',
   },
 ];
 
