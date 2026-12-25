@@ -29,16 +29,15 @@ export const PROFILE = {
     },
   ],
   recognition: [
-    { name: 'OpenAI Codex Ambassador', title: 'Ambassador', org: 'OpenAI Codex', current: true },
-    { name: 'Docker Captain', title: 'Captain', org: 'Docker', current: true },
+    { name: 'OpenAI Codex Ambassador', program: 'OpenAI Codex', current: true },
+    { name: 'Docker Captain', program: 'Docker Captain', current: true },
     {
-      name: 'Agentic AI Foundation Established Ambassador',
-      title: 'Established Ambassador',
-      org: 'Agentic AI Foundation',
+      name: 'Agentic AI Foundation Ambassador',
+      program: 'Agentic AI Foundation',
       current: true,
       url: 'https://www.credly.com/badges/90596ac1-e38b-47e2-8450-5c22135aaa43',
     },
-    { name: 'Ruby Central board member', title: 'Board member', org: 'Ruby Central', current: false },
+    { name: 'Ruby Central board member', program: 'Ruby Central', current: false },
   ],
   background:
     'Second-career developer. Before software, he spent a decade in adult education, community organizing, and non-profit management.',
