@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2037539537459519623'
+alsoOn: 'https://x.com/hummusonrails/article/2037539537459519623'
 images: 'https://pbs.twimg.com/media/HEbKyf-WsAE0jyt.jpg'
 ---
 
@@ -31,7 +31,7 @@ So when Anthropic changes the terms, you can't even evaluate what it means for y
 
 ## **I got tired of guessing**
 
-Claude Code Inspector is a local analytics dashboard that reads your Claude Code session data and shows you exactly what's going on. One command to launch:
+[Claude Code Inspector](https://github.com/hummusonrails/claude-code-inspector) is a local analytics dashboard that reads your Claude Code session data and shows you exactly what's going on. One command to launch:
 
 ![A subscriber describes canceling over a loss of trust and the risk of depending on one provider for critical workflows.](https://pbs.twimg.com/media/HEbH4v7a0AA_G7w.png)
 *https://x.com/BenjaminBadejo/status/2037265411784192164*
@@ -66,8 +66,8 @@ When the company that controls your AI coding tool can change the economics on y
 
 Claude Code Inspector is free to use for the core features: 3D terrain visualization, project inspection, and session detail modals. There's an Analytics Pro tier at $14.99/year that unlocks the deeper cost analysis, model breakdowns, and cache efficiency tracking.
 
-Check it out: hummusonrails.github.io/claude-code-inspector
+Check it out: [hummusonrails.github.io/claude-code-inspector](https://hummusonrails.github.io/claude-code-inspector)
 
-Source is on GitHub: github.com/hummusonrails/claude-code-inspector
+Source is on GitHub: [github.com/hummusonrails/claude-code-inspector](https://github.com/hummusonrails/claude-code-inspector)
 
 If you're paying for Claude Code and you don't know your token-to-dollar ratio, you're negotiating with one hand behind your back. Stop guessing.

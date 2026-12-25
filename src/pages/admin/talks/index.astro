@@ -116,7 +116,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       try {
         const res = await api<{ commit: string }>('/api/admin/talks', { method: 'DELETE', json: { slug, sha: talk.sha } });
         talks = talks.filter((t) => t.slug !== slug);
-        watchDeploy(res.commit, '/talks/');
+        watchDeploy(res.commit, '/talks');
         toast(`Deleted "${talk.presentation}"`, 'success');
         render();
       } catch (err) {

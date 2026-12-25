@@ -8,11 +8,11 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2047564195193917648'
+alsoOn: 'https://x.com/hummusonrails/article/2047564195193917648'
 images: 'https://pbs.twimg.com/media/HGk9_VnWEAA1mj_.jpg'
 ---
 
-> *tl;dr Agentic payments are not a nice to have anymore, they are becoming a requirement. Arbitrum provides the execution layer to make this reliable and performant. x402 is just the beginning of what agentic development looks like on Arbitrum, this blog post covers more of it.*
+> *tl;dr Agentic payments are not a nice to have anymore, they are becoming a requirement. Arbitrum provides the execution layer to make this reliable and performant. x402 is just the beginning of what agentic development looks like on Arbitrum, [this blog post](https://blog.arbitrum.foundation/ai-and-stylus-the-builders-new-toolkit/) covers more of it.*
 
 Last week Cloudflare shipped a scanner that grades every website on how ready it is for AI agents. Most of what it checks is familiar. Robots.txt. Sitemaps. A few newer things like MCP server cards and markdown content negotiation.
 
@@ -22,7 +22,7 @@ That's the part I want to talk about.
 
 ## The scanner is the real story, not the score
 
-If you actually run your site through isitagentready.com, your score will probably be bad. That's not the interesting part. Almost every site's score is bad. Cloudflare's own Radar data says MCP server cards appear on fewer than 0.019% of sites out of the top 200,000 domains.
+If you actually run your site through [isitagentready.com](https://isitagentready.com/), your score will probably be bad. That's not the interesting part. Almost every site's score is bad. Cloudflare's own Radar data says MCP server cards appear on fewer than 0.019% of sites out of the top 200,000 domains.
 
 ![The readiness checklist covers discovery, accessible content, bot access, protocol discovery and commerce.](https://pbs.twimg.com/media/HGk6aS0W0AAzCcA.png)
 *The new Compliance checklist from Cloudflare*
@@ -68,6 +68,6 @@ That's a pretty short list of chains.
 
 The pattern that's starting to form is not "crypto versus traditional payments." It's crypto becoming the settlement layer under a web flow that otherwise looks exactly like the flow every developer already knows.
 
-Agentic payments is just the tip of the iceberg for what becomes possible and what you need to get ready for. Arbitrum remains the execution layer to help you accomplish all of it. This blog post covers what you need to know about the intersection of AI x Arbitrum, check it out today.
+Agentic payments is just the tip of the iceberg for what becomes possible and what you need to get ready for. Arbitrum remains the execution layer to help you accomplish all of it. [This blog post](https://blog.arbitrum.foundation/ai-and-stylus-the-builders-new-toolkit/) covers what you need to know about the intersection of AI x Arbitrum, check it out today.
 
 ![The client requests a resource, receives payment terms, pays and retries. The server then returns the resource.](https://pbs.twimg.com/media/HGk7a3NXsAAT1D1.jpg)

@@ -8,13 +8,13 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2085370161075294208'
+alsoOn: 'https://x.com/hummusonrails/article/2085370161075294208'
 images: 'https://pbs.twimg.com/media/HPAzqDIaoAAEw_l.jpg'
 ---
 
 Reading one account onchain can cost seven or eight separate lookups on disk. Writing one rewrites a whole chain of records leading back to a single hash. That is fundamental to the core path of each block. It comes from the very shape of the structure holding the state.
 
-@Offchain published an RFC on the Arbitrum forum a few weeks ago asking the community what would change for you if Arbitrum replaced that structure. The work is in research phase now, but before you can even contribute you need to understand what's at stake. So, let's take a look.
+@Offchain published an RFC on the [Arbitrum forum](https://forum.arbitrum.foundation/t/rfc-new-state-representation-for-arbitrum-proof-format-change-and-request-for-feedback/31066) a few weeks ago asking the community what would change for you if Arbitrum replaced that structure. The work is in research phase now, but before you can even contribute you need to understand what's at stake. So, let's take a look.
 
 ## What makes a state root and why it matters
 
@@ -34,7 +34,7 @@ The usual approach addresses this from the storage side. Replace the general-pur
 
 Those fixes work. While also inheriting the very same tree that they are optimizing. If resolving one key requires eight lookups that each depend on the one before it, the fastest storage engine in the world still has to serve eight lookups in sequence.
 
-**This is what Offchain is proposing to improve on Arbitrum. **
+**This is what Offchain is proposing to improve on Arbitrum.** 
 
 Tuning storage under the current structure keeps paying off, but the larger long-run gain may come from changing the structure itself. 
 
@@ -62,13 +62,13 @@ Let's take a minute to figure out if this touches your work at all.
 
 If you call eth_getProof and use the values it returns, you are on the easy side of it. Your code keeps working.
 
-**If you check the proof yourself against a state root you trust, you are on the other side. **
+**If you check the proof yourself against a state root you trust, you are on the other side.** 
 
 That code has assumptions baked into it about how nodes are laid out, how they are encoded, and which hash function stitches them together. Those assumptions stop holding. Bridges, light clients, onchain verifier contracts, ZK circuits proving statements about Arbitrum state, and indexers doing their own validation all potentially impacted.
 
 ![Reading values stays the same. Applications that verify an eth_getProof proof need to update their checker.](https://pbs.twimg.com/media/HPAvyr0aMAArII9.jpg)
 
-If you are in one of those categories of work then you should most definitely join the conversation on the forum and reach out for support.
+If you are in one of those categories of work then you should most definitely [join the conversation on the forum](https://forum.arbitrum.foundation/t/rfc-new-state-representation-for-arbitrum-proof-format-change-and-request-for-feedback/31066) and reach out for support.
 
 ## It's been a few weeks what are people saying?
 

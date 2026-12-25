@@ -4,9 +4,9 @@
  * A few of these are not used yet, and are subject to change, example of this is Author.
  */
 export const SITE_METADATA = {
-    title: 'Ben Greenberg | Developer, Author & Speaker',
+    title: 'Ben Greenberg | Developer Relations Lead, Author & Speaker',
     headerTitle: 'Ben Greenberg',
-    description: 'Technical writing, conference talks, and hands-on workshops from Ben Greenberg, Developer Relations Lead at Arbitrum and author of Vector Search with JavaScript.',
+    description: 'Ben Greenberg (@hummusonrails) is Developer Relations Lead at Arbitrum and the author of Vector Search with JavaScript. Watch his talks, read his writing and invite him to speak.',
     language: 'en-us',
     theme: 'system', // Options: system, light, dark, Does not work yet
     siteUrl: 'https://www.bengreenberg.dev',

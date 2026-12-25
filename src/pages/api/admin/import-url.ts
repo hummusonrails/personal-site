@@ -3,6 +3,7 @@ import { parseHTML } from 'linkedom';
 import { Readability } from '@mozilla/readability';
 import TurndownService from 'turndown';
 import { gfm } from 'turndown-plugin-gfm';
+import { isOwnCopy } from '@/lib/site-url';
 
 export const POST: APIRoute = async ({ request }) => {
   const body = await request.json();
@@ -105,7 +106,8 @@ export const POST: APIRoute = async ({ request }) => {
         summary: metaDescription || article.excerpt || '',
         content: markdown,
         image: metaImage,
-        canonicalUrl: url,
+        // A copy on X or dev.to has its original here. Anything else is another publication's original.
+        ...(isOwnCopy(url) ? { alsoOn: url } : { canonicalUrl: url }),
       }),
       { headers: { 'Content-Type': 'application/json' } }
     );

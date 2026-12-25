@@ -35,6 +35,7 @@ export interface BlogFields {
   summary?: string;
   images?: string;
   canonicalUrl?: string;
+  alsoOn?: string;
   draft?: boolean;
   tags?: string[];
 }
@@ -50,7 +51,7 @@ export function blogFile(fields: BlogFields, content: string, existing: Record<s
   // changes the lines that actually changed.
   const fm: Record<string, unknown> = Object.keys(existing).length
     ? { ...existing }
-    : { title: '', date: '', summary: undefined, tags: [], authors: [], canonicalUrl: undefined, images: undefined };
+    : { title: '', date: '', summary: undefined, tags: [], authors: [], canonicalUrl: undefined, alsoOn: undefined, images: undefined };
   const put = (k: string, v: unknown) => {
     if (v === undefined || v === '') delete fm[k];
     else fm[k] = v;
@@ -61,6 +62,7 @@ export function blogFile(fields: BlogFields, content: string, existing: Record<s
   put('tags', (fields.tags?.length ? fields.tags : ['posts']).map((slug) => ({ slug, collection: 'tags' })));
   put('authors', Array.isArray(existing.authors) && existing.authors.length ? existing.authors : ['default']);
   put('canonicalUrl', fields.canonicalUrl?.trim());
+  put('alsoOn', fields.alsoOn?.trim());
   put('images', fields.images?.trim());
   // Written only when it says something: a draft, or a post that already had it.
   put('draft', fields.draft || 'draft' in existing ? !!fields.draft : undefined);

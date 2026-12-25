@@ -110,7 +110,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
                   <td><span class="cms-badge ${p.draft ? 'cms-badge-yellow' : 'cms-badge-green'}">${p.draft ? 'Draft' : 'Published'}</span></td>
                   <td>
                     <div class="cms-actions">
-                      ${p.draft ? '' : `<a href="https://www.bengreenberg.dev/blog/${esc(p.slug)}/" target="_blank" rel="noopener" class="cms-btn cms-btn-ghost cms-btn-sm">View</a>`}
+                      ${p.draft ? '' : `<a href="https://www.bengreenberg.dev/blog/${esc(p.slug)}" target="_blank" rel="noopener" class="cms-btn cms-btn-ghost cms-btn-sm">View</a>`}
                       <a href="/admin/blog/${esc(p.slug)}" class="cms-btn cms-btn-ghost cms-btn-sm">Edit</a>
                       <button type="button" data-delete="${esc(p.slug)}" class="cms-btn cms-btn-danger cms-btn-sm">${pending.has(p.slug) ? 'Confirm' : 'Delete'}</button>
                     </div>

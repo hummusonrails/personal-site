@@ -8,11 +8,11 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2113526103801540807'
+alsoOn: 'https://x.com/hummusonrails/article/2113526103801540807'
 images: 'https://pbs.twimg.com/media/HVTAxvGacAEKHGd.jpg'
 ---
 
-USDG is live on Arbitrum One in GMX markets, the GMX Dollar Vault, Morpho vaults, Fluid, and Uniswap v4. If you're a dev at a DeFi, fintech or trading venue, you can evaluate an integration against markets that exist today. You can also run open source examples for treasury and customer earn flows.
+[USDG is live on Arbitrum One](https://x.com/hummusonrails/status/2112907062581809506) in GMX markets, the GMX Dollar Vault, Morpho vaults, Fluid, and Uniswap v4. If you're a dev at a DeFi, fintech or trading venue, you can evaluate an integration against markets that exist today. You can also run [open source examples](https://github.com/hummusonrails/arbitrum-usdg-examples) for treasury and customer earn flows.
 
 ![A customer deposit or withdrawal changes both the ledger and the vault position. Reconciliation checks that the two agree.](https://pbs.twimg.com/media/HVTAyVPaYAAi0dK.jpg)
 

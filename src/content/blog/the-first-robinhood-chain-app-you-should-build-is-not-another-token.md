@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2075150298419490847'
+alsoOn: 'https://x.com/hummusonrails/article/2075150298419490847'
 images: 'https://pbs.twimg.com/media/HMxhXrWWMAAt7Vl.jpg'
 ---
 
@@ -38,7 +38,7 @@ Stock Tokens are ERC-20s. You can read balances, transfer, approve, and compose 
 
 But they're ERC-20s with one extra accounting layer.
 
-Stock Tokens implement ERC-8056, the Scaled UI Amount extension. Raw balances don't rebase when a split or dividend adjustment changes the economic relationship between one token and the underlying equity. Instead, the token exposes uiMultiplier.
+Stock Tokens implement [ERC-8056](https://docs.robinhood.com/chain/building-with-stock-tokens/), the Scaled UI Amount extension. Raw balances don't rebase when a split or dividend adjustment changes the economic relationship between one token and the underlying equity. Instead, the token exposes uiMultiplier.
 
 ![Token Terminal’s chart shows a falling median Robinhood Chain transaction fee, reaching $0.00127 in July 2026.](https://pbs.twimg.com/media/HMxi7SrWQAAzLbr.jpg)
 

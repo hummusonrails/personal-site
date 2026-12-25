@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2127791113121796397'
+alsoOn: 'https://x.com/hummusonrails/article/2127791113121796397'
 images: 'https://pbs.twimg.com/media/HYdut2YacAA4bVA.jpg'
 ---
 
@@ -50,7 +50,7 @@ To see that screen, open **Desktop** in the task's side panel. From there you ca
 
 This is what it looks like in OpenAI's launch demo, with Codex in control of a fighting game and the Take over button waiting at the bottom.
 
-Browser and Computer Use aren't in every cloud task yet. OpenAI's docs say the controls you see depend on your app version, workspace, and environment. If you don't see Desktop in the side panel, check those first. Browser and Computer Use in Codex Cloud
+Browser and Computer Use aren't in every cloud task yet. OpenAI's docs say the controls you see depend on your app version, workspace, and environment. If you don't see Desktop in the side panel, check those first. [Browser and Computer Use in Codex Cloud](https://learn.chatgpt.com/docs/browser)
 
 ![The final prompt asks Codex to start the server, open the port in its cloud browser, and leave the game ready to play.](https://pbs.twimg.com/media/HYduuCdaUAAzTab.png)
 
@@ -61,7 +61,7 @@ There's a second way to reach the app. When you want the game in its own tab on 
 1. Ask Codex to start the server and tell you which port it's on.
 1. If the port isn't listed, edit the task's environment. Under **HTTP Previews**, add the port, press Enter, select **Apply**, then select **Apply to this chat**.
 1. Open the port under **HTTP Previews** in the task.
-Only you can open that private HTTPS link, so it's not something to paste into a video description. Remove the port and the link stops taking new requests. If your environment has SSH access enabled, you can also open a terminal on the cloud computer from the desktop app. Preview an app or connect over SSH
+Only you can open that private HTTPS link, so it's not something to paste into a video description. Remove the port and the link stops taking new requests. If your environment has SSH access enabled, you can also open a terminal on the cloud computer from the desktop app. [Preview an app or connect over SSH](https://learn.chatgpt.com/docs/environments/cloud-environments#preview-an-app-or-connect-over-ssh)
 
 I reach for Desktop when I want my hands on the same machine Codex is using, and the preview when I want the app in my own browser next to everything else I have open.
 

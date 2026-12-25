@@ -15,7 +15,7 @@
  *   2. Skip articles whose canonical URL points back at this site
  *      (they originated here and were cross-posted TO dev.to)
  *   3. Skip articles whose canonical or dev.to URL already appears as a
- *      canonicalUrl in an existing post
+ *      alsoOn or canonicalUrl in an existing post
  *   4. Skip articles whose slugified title matches an existing post file
  *      (older cross-posts carry no dev.to identifier in frontmatter)
  *   5. Skip articles whose title is fuzzy-similar to an existing post —
@@ -201,7 +201,7 @@ tags:
 ${tagYaml}
 authors:
   - default
-canonicalUrl: '${article.canonical_url || article.url}'`;
+${sourceField(article.canonical_url || article.url)}`;
 
   if (article.cover_image) {
     fm += `\nimages: '${article.cover_image}'`;
@@ -215,14 +215,22 @@ canonicalUrl: '${article.canonical_url || article.url}'`;
 // Existing-content lookups (dedup sources)
 // ---------------------------------------------------------------------------
 
-function getExistingCanonicalUrls() {
+// This site is the original of an article published on dev.to. One that dev.to
+// itself credits to another publication keeps that publication as its original.
+function sourceField(url) {
+  const field = new URL(url).hostname === "dev.to" ? "alsoOn" : "canonicalUrl";
+  return `${field}: '${url}'`;
+}
+
+function getExistingUrls() {
   const urls = new Set();
   if (!existsSync(BLOG_DIR)) return urls;
   for (const file of readdirSync(BLOG_DIR)) {
     if (!file.endsWith(".md")) continue;
     const content = readFileSync(join(BLOG_DIR, file), "utf-8");
-    const match = content.match(/canonicalUrl:\s*['"]?(https?:\/\/[^\s'"]+)/);
-    if (match) urls.add(match[1].replace(/\/+$/, ""));
+    for (const match of content.matchAll(/^(?:alsoOn|canonicalUrl):\s*['"]?(https?:\/\/[^\s'"]+)/gm)) {
+      urls.add(match[1].replace(/\/+$/, ""));
+    }
   }
   return urls;
 }
@@ -271,7 +279,7 @@ async function main() {
   const articles = await fetchArticleList();
   console.log(`Found ${articles.length} published articles (importing those from ${SINCE} onward)`);
 
-  const existingUrls = getExistingCanonicalUrls();
+  const existingUrls = getExistingUrls();
   const existingSlugs = getExistingSlugs();
   const siteTags = getSiteTags();
 

@@ -1,0 +1,46 @@
+---
+import RootLayout from '@/layouts/RootLayout.astro';
+
+export const prerender = true;
+const site = 'https://yalladevrel.com';
+const call = 'https://calendar.google.com/appointments/schedules/AcZssZ3dnZ6LyesIG5ax7cFGXalbxiCCZPS01bKGVIZikPSonrrqgHz_JTIu4Yf3lFQLWKXZHfFm9Vma';
+---
+
+<RootLayout title="Yalla DevRel | Developer relations consulting by Ben Greenberg"
+  description="Ben Greenberg works with API, infrastructure and developer tool companies so more developers go from finding the product to building with it.">
+  <div class="section-container">
+    <header class="interior-title">
+      <h1>Yalla DevRel<span>.</span></h1>
+      <p>My consultancy for API, infrastructure and developer tool companies. I help developers go from finding your product to building with it.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href={call}>Book a free call <span aria-hidden="true">↗</span></a>
+        <a class="journal-link" href={`${site}/scorecard`}>Score your own program <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <div class="devrel">
+      <section>
+        <h2>What I do</h2>
+        <p>I sign up for your product, follow your quickstart and try your SDK, then check whether an AI agent can do the same. You get the fixes in order, starting with whatever stops developers from making a first successful call.</p>
+        <p>I also coach developer relations teams, and I run events, content and champion programs with them.</p>
+      </section>
+      <section>
+        <h2>What changed for other teams</h2>
+        <p>An infrastructure company <a class="modern-link" href={`${site}/case-studies/infrastructure-provider`}>tripled its booth conversion</a> when visitors wrote code in place of watching a demo.</p>
+        <p>A cloud communications company took <a class="modern-link" href={`${site}/case-studies/cloud-communications`}>satisfaction with its docs from about 45% to over 90%</a>.</p>
+      </section>
+      <section>
+        <h2>How to start</h2>
+        <p>Start with a <a class="modern-link" href={`${site}/assessment`}>two-week assessment for $5,000</a>. You get a written report and a call with your team, and the fee comes off your first month if we keep going. Monthly work <a class="modern-link" href={`${site}/#pricing`}>starts at $4,000</a>.</p>
+        <p>I work with up to five teams at a time.</p>
+      </section>
+    </div>
+  </div>
+</RootLayout>
+
+<style>
+  .devrel { display: grid; gap: 2.2rem; max-width: 46rem; padding-top: 1.5rem; border-top: 1px solid var(--ink); }
+  .devrel h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: .7rem; }
+  .devrel p { color: var(--soft-ink); font-size: 1.05rem; line-height: 1.6; }
+  .devrel p + p { margin-top: .8rem; }
+</style>

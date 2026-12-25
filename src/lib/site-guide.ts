@@ -39,8 +39,16 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
   const q = prompt.toLowerCase();
   const reply = (text: string, items: Item[], next = suggestions) => ({ text, items, suggestions: next });
   const { book, roles, name } = PROFILE;
+  if (/\b(consult\w*|yalla)\b/.test(q)) {
+    return reply('Ben helps developer companies through his consultancy, Yalla DevRel.', [
+      { label: 'What he does and what it costs', url: '/devrel' },
+      { label: PROFILE.email, url: 'mailto:' + PROFILE.email },
+    ], ['How can I contact Ben?', 'Posts on developer relations']);
+  }
+
   if (/\b(contact|email|reach|connect|hire|book ben|invite)\b/.test(q)) {
-    return reply('For speaking and workshop requests, include the event date, audience and topic.', [
+    return reply('Use the form for talks, workshops and podcasts, and email for everything else.', [
+      { label: 'Invite Ben to speak', url: '/invite' },
       { label: PROFILE.email, url: 'mailto:' + PROFILE.email },
       { label: 'LinkedIn', url: SITE_METADATA.linkedin },
       { label: 'GitHub', url: SITE_METADATA.github },
@@ -69,6 +77,7 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
         description: t.conference + ' · ' + new Date(t.date).getUTCFullYear(),
       })),
       { label: 'All talks', url: '/talks' },
+      { label: 'Invite Ben to speak', url: '/invite' },
     ], ['Talks about vector search', 'Talks in Europe, the Middle East and Africa']);
   }
 

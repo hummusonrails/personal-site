@@ -1,0 +1,139 @@
+---
+import RootLayout from '@/layouts/RootLayout.astro';
+import { SITE_METADATA } from '@/consts';
+import { OFFERED_TALKS, TOPICS } from '@/data/speaking';
+import { visitorOf } from '@/lib/cups/analytics';
+import { FORMATS, asEmail, check, readForm, recentFrom, save, type Errors } from '@/lib/invitations';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+
+const sent = Astro.url.searchParams.has('sent');
+const asked = Astro.url.searchParams;
+let values = readForm(new Map(['talk', 'format'].map((name) => [name, asked.get(name)])));
+let errors: Errors = {};
+let problem = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  values = readForm(form);
+  errors = check(values);
+  if (Object.keys(errors).length) Astro.response.status = 422;
+  else {
+    try {
+      const visitor = visitorOf(Astro.request);
+      if (await recentFrom(visitor) >= 5) {
+        Astro.response.status = 429;
+        problem = 'That’s a lot of invitations in one hour.';
+      } else {
+        // People never see the "company" field, so only a script fills it in.
+        await save(values, visitor, Boolean(form.get('company')));
+        return Astro.redirect('/invite?sent', 303);
+      }
+    } catch (err) {
+      console.error('[invite] not saved:', err);
+      Astro.response.status = 503;
+      problem = 'Your invitation wasn’t saved.';
+    }
+  }
+}
+
+const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' as const, 'aria-describedby': `${name}-error` } : {};
+---
+
+<RootLayout title="Invite Ben Greenberg to speak at your event"
+  description="Send Ben Greenberg the date, city, audience and format of your conference, meetup, workshop or podcast.">
+  <div class="section-container">
+    {sent ? (
+      <header class="interior-title" role="status">
+        <h1>Got it, thanks<span>.</span></h1>
+        <p>I’ll reply to the email address you gave me.</p>
+        <div class="journal-actions">
+          <a class="journal-button" href="/media">Get my bio and photos <span aria-hidden="true">→</span></a>
+          <a class="journal-link" href="/talks">Watch a talk <span aria-hidden="true">→</span></a>
+        </div>
+      </header>
+    ) : (
+      <>
+        <header class="interior-title">
+          <h1>Invite me to speak<span>.</span></h1>
+          <p>I can travel globally. You can also email me at <a class="modern-link" href={`mailto:${SITE_METADATA.email}`}>{SITE_METADATA.email}</a>.</p>
+        </header>
+
+        {problem && <p class="invite-problem" role="alert">{problem} <a class="modern-link" href={asEmail(values)}>Send it by email</a> and I’ll get it.</p>}
+        {Object.keys(errors).length > 0 && <p class="invite-problem" role="alert">Please check the fields marked below.</p>}
+
+        <form class="invite-form" method="post" action="/invite" novalidate>
+          <label class="wide">Event
+            <input name="event" value={values.event} maxlength="200" required placeholder="Name or link" {...invalid('event')} />
+            {errors.event && <span class="invite-error" id="event-error">{errors.event}</span>}
+          </label>
+          <label>Date
+            <input name="date" value={values.date} maxlength="80" required placeholder="May 12, 2027" {...invalid('date')} />
+            {errors.date && <span class="invite-error" id="date-error">{errors.date}</span>}
+          </label>
+          <label>City
+            <input name="city" value={values.city} maxlength="120" required placeholder="Or online" {...invalid('city')} />
+            {errors.city && <span class="invite-error" id="city-error">{errors.city}</span>}
+          </label>
+          <label class="wide">Talk or topic
+            <select name="talk">
+              <option value="">Something else, or not sure yet</option>
+              {[['Talks', OFFERED_TALKS], ['Topics', TOPICS]].map(([label, subjects]) => (
+                <optgroup label={label as string}>
+                  {(subjects as { id: string; title: string }[]).map(({ id, title }) => <option value={id} selected={id === values.talk}>{title}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+          <label>Format
+            <select name="format">{FORMATS.map((format) => <option selected={format === values.format}>{format}</option>)}</select>
+          </label>
+          <label>Audience <span class="invite-optional">optional</span>
+            <input name="audience" value={values.audience} maxlength="200" placeholder="Who they are and about how many" />
+          </label>
+          <label>Your name
+            <input name="name" value={values.name} maxlength="100" required autocomplete="name" {...invalid('name')} />
+            {errors.name && <span class="invite-error" id="name-error">{errors.name}</span>}
+          </label>
+          <label>Your email
+            <input name="email" type="email" value={values.email} maxlength="200" required autocomplete="email" {...invalid('email')} />
+            {errors.email && <span class="invite-error" id="email-error">{errors.email}</span>}
+          </label>
+          <label class="wide">Anything else <span class="invite-optional">optional</span>
+            <textarea name="notes" rows="4" maxlength="3000">{values.notes}</textarea>
+          </label>
+          <label class="invite-company" aria-hidden="true">Company
+            <input name="company" tabindex="-1" autocomplete="off" />
+          </label>
+          <div class="wide"><button class="journal-button" type="submit">Send invitation <span aria-hidden="true">→</span></button></div>
+        </form>
+      </>
+    )}
+  </div>
+</RootLayout>
+
+<style>
+  .invite-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.5rem; max-width: 46rem; }
+  .invite-form label { display: block; min-width: 0; font-weight: 500; }
+  .invite-form .wide { grid-column: 1 / -1; }
+  .invite-form :is(input, select, textarea) {
+    display: block; width: 100%; min-height: 48px; margin-top: .4rem; padding: .7rem .8rem;
+    border: 1px solid var(--text-muted); border-radius: 2px; background: var(--paper); color: var(--ink); font: 400 1rem/1.4 var(--font-display);
+  }
+  .invite-form select {
+    appearance: none; padding-right: 2.6rem; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: right 1.25rem center, right .9rem center; background-size: .36rem .36rem; background-repeat: no-repeat;
+  }
+  .invite-form ::placeholder { color: var(--text-muted); opacity: 1; }
+  .invite-form [aria-invalid] { border: 2px solid var(--invite-error); }
+  .invite-form button { cursor: pointer; min-height: 48px; }
+  .invite-optional { color: var(--text-muted); font-weight: 400; }
+  .invite-company { position: absolute; left: -200vw; }
+  .invite-form, .invite-problem { --invite-error: #ffa28f; }
+  html[data-theme="light"] :is(.invite-form, .invite-problem) { --invite-error: #a32a12; }
+  .invite-error { display: block; margin-top: .35rem; color: var(--invite-error); font-weight: 400; font-size: .9rem; }
+  .invite-problem { max-width: 46rem; margin-bottom: 1.5rem; padding: .9rem 1rem; border: 1px solid var(--invite-error); }
+  @media (max-width: 600px) { .invite-form { grid-template-columns: 1fr; } }
+</style>

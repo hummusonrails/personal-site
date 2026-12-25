@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2129969475458056441'
+alsoOn: 'https://x.com/hummusonrails/article/2129969475458056441'
 images: 'https://pbs.twimg.com/media/HY8r7x6b0AEdQfs.jpg'
 ---
 
@@ -20,9 +20,11 @@ I had so many questions at that point, and I know I wasn't alone. Over the weeke
 
 ## The threat is not one thing
 
-The joint statement came out on December 3 and called for an accelerated transition to NIST post-quantum cryptography standards. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed it.
+The [joint statement](https://x.com/Cloudflare/status/2128331729010115041) came out on December 3 and called for an accelerated transition to NIST post-quantum cryptography standards. Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle backed it.
 
-Cloudflare CEO Matthew Prince said, "Yes, we were briefed on something. Yes, it's a big deal," while saying the details couldn't yet be shared. Offchain published its Arbitrum transition plan the following day.
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://x.com/Cloudflare/status/2128331729010115041">Cloudflare on X</a></blockquote>
+
+Cloudflare CEO Matthew Prince said, ["Yes, we were briefed on something. Yes, it's a big deal,"](https://x.com/eastdakota/status/2128329678633287903) while saying the details couldn't yet be shared. Offchain published its [Arbitrum transition plan](https://x.com/Offchain/status/2128900230288654493) the following day.
 
 ![](https://pbs.twimg.com/media/HY8r79aasAAYwdH.jpg)
 
@@ -46,11 +48,11 @@ Here's how that plays out on Arbitrum. The claim a validator posts to Ethereum i
 
 The parties commit to execution histories using Merkle roots, which are themselves hashes. During a dispute, they provide proofs against those commitments so the parent-chain contracts can check that each claim belongs to the history previously committed.
 
-The dispute protocol that runs all of this is BoLD, short for Bounded Liquidity Delay, and it lets anyone validate an Arbitrum chain. It narrows the disagreement across three levels. The first bisections locate the disputed Arbitrum block. The next level narrows execution inside that block to a big-step range, which the BoLD overview puts at 2^23 WASM instructions.
+The dispute protocol that runs all of this is [BoLD](https://docs.arbitrum.io/how-arbitrum-works/bold/gentle-introduction), short for Bounded Liquidity Delay, and it lets anyone validate an Arbitrum chain. It narrows the disagreement across three levels. The first bisections locate the disputed Arbitrum block. The next level narrows execution inside that block to a big-step range, which the BoLD overview puts at 2^23 WASM instructions.
 
 Further bisections isolate one instruction. The parent-chain contract then emulates that WASM step and checks the resulting state against the submitted proof. Ethereum doesn't have to run the whole disputed history to evaluate the instruction.
 
-The one-step proof also doesn't end the challenge by itself. Under BoLD's rules, the assertion still needs to be confirmed through the protocol's timers. The technical deep dive walks through how time moves from the proven edge back up to the assertion.
+The one-step proof also doesn't end the challenge by itself. Under BoLD's rules, the assertion still needs to be confirmed through the protocol's timers. The [technical deep dive](https://docs.arbitrum.io/how-arbitrum-works/bold/bold-technical-deep-dive) walks through how time moves from the proven edge back up to the assertion.
 
 ## Why hashes change the calculation
 
@@ -62,9 +64,11 @@ Not every kind of cryptography is equally exposed. Elliptic curves, the math beh
 
 ![](https://pbs.twimg.com/media/HY8r8MQbAAA7kYS.jpg)
 
-The reason is how differently quantum attacks treat elliptic curves and hashes. Hashes hold up much better: Ed Felten, Offchain's co-founder and chief scientist, says the best known quantum attacks give only a limited speedup against hashes, and longer outputs can offset it.
+The reason is how differently quantum attacks treat elliptic curves and hashes. Hashes hold up much better: [Ed Felten](https://x.com/EdFelten/status/2128603149435019775), Offchain's co-founder and chief scientist, says the best known quantum attacks give only a limited speedup against hashes, and longer outputs can offset it.
 
-That's a property of how Arbitrum proves things, and not every proof system shares it. As Ed points out later in the same thread, many validity-proof systems shrink their proofs with SNARKs, which often rely on elliptic curves. Arbitrum's fraud-proof game needs neither elliptic curves nor a trusted setup. That doesn't make it immune to every conceivable attack, and the systems that submit transactions to Ethereum still need an upgrade.
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://x.com/EdFelten/status/2128603149435019775">Ed Felten on X</a></blockquote>
+
+That's a property of how Arbitrum proves things, and not every proof system shares it. As Ed points out [later in the same thread](https://x.com/EdFelten/status/2128603155021631553), many validity-proof systems shrink their proofs with SNARKs, which often rely on elliptic curves. Arbitrum's fraud-proof game needs neither elliptic curves nor a trusted setup. That doesn't make it immune to every conceivable attack, and the systems that submit transactions to Ethereum still need an upgrade.
 
 ## The pieces that still need an upgrade
 
@@ -78,7 +82,7 @@ If you're wondering what to do about all of this right now, I'd think about the 
 
 That seems like a lot of work, and honestly it will be. But, one thing you can do today can make it a little easier on yourself, start using smart accounts, which through account abstraction already are flexible in their signature schemes. This means a later quantum proof signature can be swapped in and bring you less work to do when it becomes crunch time.
 
-If you already use a smart account, you can see where that swap would happen. The ZeroDev account abstraction demo on the Arbitrum Foundation blog creates a Kernel smart account with an ECDSA validator, set when the account is created. That's the piece a post-quantum validator would replace.
+If you already use a smart account, you can see where that swap would happen. The [ZeroDev account abstraction demo](https://blog.arbitrum.foundation/account-abstraction-demo-with-zerodev/) on the Arbitrum Foundation blog creates a Kernel smart account with an ECDSA validator, set when the account is created. That's the piece a post-quantum validator would replace.
 
 A smart account's flexibility depends on its implementation. Check whether its validation logic can be upgraded and who has permission to make that change.
 
@@ -86,7 +90,9 @@ A smart account's flexibility depends on its implementation. Check whether its v
 
 Offchain's intended path aligns Arbitrum with Ethereum so wallets can implement the post-quantum upgrade once for both networks. The Arbitrum DAO decides upgrades to Arbitrum One.
 
-That hasn't stopped calls to leave Ethereum altogether. Offchain co-founder Steven Goldfeder answered those directly: some are "declaring the need to replace the L1, this is simply not true."
+That hasn't stopped calls to leave Ethereum altogether. Offchain co-founder [Steven Goldfeder](https://x.com/sgoldfed/status/2129343392421400955) answered those directly: some are "declaring the need to replace the L1, this is simply not true."
+
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://x.com/sgoldfed/status/2129343392421400955">Steven Goldfeder on X</a></blockquote>
 
 Markets may react to fear and panic, but we as builders need to move more deliberately and with more intention. If you are building an application to last beyond a single hype cycle then you need to choose infrastructure that enables that sort of durability regardless of whatever challenge may arise.
 
@@ -104,4 +110,4 @@ Nothing in your app has to change today, and you can still find out where the wo
 - Check who can change the validation logic in the smart accounts you use.
 That list is the part of your app that waits on the account upgrade. The dispute protocol underneath it already runs on hashes, and the BoLD overview follows one dispute from the first bisection down to the one-step proof.
 
-See how BoLD settles a dispute by discovering more in the Arbitrum docs.
+See how BoLD settles a dispute by discovering more in the [Arbitrum docs](https://docs.arbitrum.io/how-arbitrum-works/bold/gentle-introduction).

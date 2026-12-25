@@ -100,7 +100,7 @@ for (const [ym,sm] of cases) test(`real SSR response: YouTube=${ym}, newsletter=
   });
   activeResult = result;
   const until = performance.now()+3000;
-  while (!events.includes('newsletter:start') && performance.now()<until) await setImmediate();
+  while (!['newsletter:start','youtube:start'].every(e => events.includes(e)) && performance.now()<until) await setImmediate();
   await vi.advanceTimersByTimeAsync(0);
   if (ym.endsWith('-timeout')) {
     const phase = ym.split('-')[0];

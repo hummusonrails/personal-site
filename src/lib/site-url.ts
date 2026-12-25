@@ -15,13 +15,13 @@ export function pathUrl(pathname: string): string {
 }
 
 /**
- * Absolute production URL for a page. Page URLs end in a slash, the form the
- * sitemap and the feed list, so /blog and /blog/ name the same page. Paths
- * whose last segment has an extension (/index.md, /rss.xml) are left alone.
+ * Absolute production URL for a page. Page URLs have no trailing slash, the
+ * form the site's own links, the sitemap and the feed use, so /blog and
+ * /blog/ name the same page. Only the home page is a bare slash.
  */
 export function pageUrl(pathname: string): string {
   const url = new URL(pathUrl(pathname));
-  if (!url.pathname.endsWith('/') && !/\.[a-z\d]+$/i.test(url.pathname)) url.pathname += '/';
+  url.pathname = url.pathname.replace(/(?<=.)\/+$/, '');
   return url.toString();
 }
 
@@ -44,7 +44,21 @@ function resolveConfigured(value: string): string {
   return out.toString();
 }
 
-/** Canonical for a page: an external syndication original wins unchanged. */
+// Where Ben publishes copies of posts whose original is on this site.
+const COPY_SITES: Record<string, string> = { 'x.com': 'X', 'twitter.com': 'X', 'dev.to': 'dev.to' };
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+/** True when an address is one of Ben's copies rather than another publication's original. */
+export function isOwnCopy(url: string): boolean {
+  return host(url) in COPY_SITES;
+}
+
+/** The name readers know a copy's site by. */
+export function siteName(url: string): string {
+  return COPY_SITES[host(url)] ?? host(url);
+}
+
+/** Canonical for a page: another publication's original wins unchanged. */
 export function canonicalFor(pathname: string, override?: string): string {
   return override ? resolveConfigured(override) : pageUrl(pathname);
 }

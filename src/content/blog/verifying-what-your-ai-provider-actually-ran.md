@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2059564599217652006'
+alsoOn: 'https://x.com/hummusonrails/article/2059564599217652006'
 images: 'https://pbs.twimg.com/media/HJULA7IXoAE6ztZ.jpg'
 ---
 
@@ -24,7 +24,7 @@ The math holds. The performance does not. State of the art schemes like zkLLM pr
 
 ## A different angle
 
-A new paper from Offchain Labs takes a different route. *T*owards Verifiable AI with Lightweight Cryptographic Proofs of Inference skips the full proof and uses spot-checking instead.
+A new paper from Offchain Labs takes a different route. [Towards Verifiable AI with Lightweight Cryptographic Proofs of Inference](https://arxiv.org/html/2603.19025v1) skips the full proof and uses spot-checking instead.
 
 The server commits to two things up front. A fingerprint of the model weights, published once after training. A fingerprint of the internal values the model produced while answering a specific query. Then the client picks a random spot near the output and walks one path back through the layers, asking the server to reveal just the values along that path. At each step, the client checks one thing: does this value follow from the values feeding into it, using the weights the server committed to.
 
@@ -68,6 +68,6 @@ Today, "we use model X" is a trust statement. A protocol like this turns it into
 
 The pattern generalizes too. Anywhere you outsource a deterministic computation to an untrusted service, spot-checking is a viable alternative to re-executing. Inference today, other workloads tomorrow. None of this requires the application developer to refactor anything. It requires someone in the system, the provider, the auditor, or the platform routing requests, to produce a verifiable claim instead of an asserted one. Once that primitive exists at speed, it gets adopted in the places where the trust gap is most expensive.
 
-The signature builder program, Open House, is coming to London in July for an in-person Founder House, with agentic AI as one of the focus areas. Do you have an idea related to how to tackle trust in AI or any topic related to this emerging space? If you want to bring your idea to life with the support of leading ecosystem mentors and the chance to win grants and prizes totaling in the hundreds of thousands of dollars, apply to join today.
+The signature builder program, [Open House](https://luma.com/openhouse-london), is coming to London in July for an in-person Founder House, with agentic AI as one of the focus areas. Do you have an idea related to how to tackle trust in AI or any topic related to this emerging space? If you want to bring your idea to life with the support of leading ecosystem mentors and the chance to win grants and prizes totaling in the hundreds of thousands of dollars, apply to join today.
 
 ![Arbitrum Open House in London, United Kingdom.](https://pbs.twimg.com/media/HJUKRkbWcAAChcR.png)

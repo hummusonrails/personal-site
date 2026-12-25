@@ -1,0 +1,43 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import { NEWSLETTER } from '@/lib/substack';
+
+interface Props {
+  related: { id: string; data: { title: string; date: Date } }[];
+  topic?: 'devrel' | 'book';
+}
+const { related, topic } = Astro.props;
+---
+<section class="article-end" aria-labelledby="read-next">
+  <h2 id="read-next">Read next</h2>
+  <ol class="desk-posts">
+    {related.map((post) => (
+      <li><a href={`/blog/${post.id}`}>
+        <FormattedDate date={post.data.date} />
+        <span>{post.data.title}</span><b aria-hidden="true">→</b>
+      </a></li>
+    ))}
+  </ol>
+
+  <div class="article-end-newsletter">
+    <div>
+      <h3>{NEWSLETTER.name}</h3>
+      <p>My newsletter on technology, ethics, and the people caught between them.</p>
+    </div>
+    <a class="journal-button" href={NEWSLETTER.subscribeUrl} target="_blank" rel="noopener noreferrer">Subscribe free<span class="sr-only"> (opens in a new tab)</span></a>
+  </div>
+
+  {topic === 'devrel' && <p>Looking for DevRel help? <a class="modern-link" href="/devrel">Work with me at Yalla DevRel</a>.</p>}
+  {topic === 'book' && <p>I wrote <a class="modern-link" href="/book">Vector Search with JavaScript</a>, a book on building search that understands meaning.</p>}
+  <p>Running an event? <a class="modern-link" href="/invite">Invite me to speak</a>.</p>
+</section>
+
+<style>
+  .article-end { padding-block: 1.5rem 2rem; }
+  .article-end h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: 1rem; }
+  .article-end-newsletter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-block: 2rem 1.5rem; padding: 1.4rem 1.5rem; background: var(--panel); }
+  .article-end-newsletter > div { flex: 1 1 18rem; }
+  .article-end h3 { font: 400 1.6rem/1.15 var(--display); letter-spacing: -.035em; }
+  .article-end p { color: var(--soft-ink); line-height: 1.6; }
+  .article-end > p { margin-top: .5rem; }
+</style>

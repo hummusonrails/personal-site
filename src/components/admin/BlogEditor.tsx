@@ -55,6 +55,7 @@ interface Fields {
   summary: string;
   images: string;
   canonicalUrl: string;
+  alsoOn: string;
   draft: boolean;
   tags: string[];
 }
@@ -83,6 +84,7 @@ function initialFields(slug: string | undefined, fm: Record<string, any> = {}): 
     summary: fm.summary || '',
     images: fm.images || '',
     canonicalUrl: fm.canonicalUrl || '',
+    alsoOn: fm.alsoOn || '',
     draft: fm.draft ?? false,
     tags: Array.isArray(fm.tags) && fm.tags.length ? fm.tags.map(tagOf).filter(Boolean) : ['posts'],
   };
@@ -375,7 +377,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
       autoSlug.current = false;
       if (mode === 'new' || originalSlug !== next.slug) history.replaceState(null, '', `/admin/blog/${next.slug}`);
       setMode('edit');
-      watchDeploy(res.commit, next.draft ? undefined : `/blog/${next.slug}/`);
+      watchDeploy(res.commit, next.draft ? undefined : `/blog/${next.slug}`);
       toast(next.draft ? 'Draft saved. It stays off the site until you publish.' : mode === 'new' || saved.fields.draft ? 'Published. Deploying now.' : 'Updated. Deploying now.', 'success');
       if (previewBranch) cleanupPreview();
     } catch (err) {
@@ -428,6 +430,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
       if (data.summary) set('summary', data.summary);
       if (data.image) set('images', data.image);
       if (data.canonicalUrl) set('canonicalUrl', data.canonicalUrl);
+      if (data.alsoOn) set('alsoOn', data.alsoOn);
       if (data.content) replaceBody(data.content);
       toast('Content imported. Review it, then save.', 'success');
     } catch (err) {
@@ -453,6 +456,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
           if (key.trim() === 'date') set('date', value.slice(0, 10));
           if (key.trim() === 'images' || key.trim() === 'cover_image') set('images', value);
           if (key.trim() === 'canonicalUrl' || key.trim() === 'canonical_url') set('canonicalUrl', value);
+          if (key.trim() === 'alsoOn') set('alsoOn', value);
         }
         replaceBody(fm[2].trim() + '\n');
       } else {
@@ -497,7 +501,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
           if (s.previewUrl) {
             if (pollRef.current) clearInterval(pollRef.current);
             pollRef.current = null;
-            setPreviewUrl(`${s.previewUrl}/blog/${fields.slug}/`);
+            setPreviewUrl(`${s.previewUrl}/blog/${fields.slug}`);
             setPreviewing(false);
             toast('Preview deployment ready', 'success');
           }
@@ -525,7 +529,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
   }, [content, editorMode, richDirty, richWords]);
   const titleLen = fields.title.trim().length;
   const summaryLen = fields.summary.trim().length;
-  const liveUrl = mode === 'edit' && !saved.fields.draft && originalSlug ? `${SITE}/blog/${originalSlug}/` : null;
+  const liveUrl = mode === 'edit' && !saved.fields.draft && originalSlug ? `${SITE}/blog/${originalSlug}` : null;
   const tagSuggestions = allTags.filter((t) => !fields.tags.includes(t.slug));
 
   return (
@@ -707,8 +711,11 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
               if (res) set('images', res.site);
             }} />
 
+            <label className="cms-label be-gap" htmlFor="be-also-on">Also published at</label>
+            <input id="be-also-on" className="cms-input" type="url" value={fields.alsoOn} onChange={(e) => set('alsoOn', e.target.value)} placeholder="Address of the copy on X or dev.to" />
+
             <label className="cms-label be-gap">Canonical URL</label>
-            <input className="cms-input" value={fields.canonicalUrl} onChange={(e) => set('canonicalUrl', e.target.value)} placeholder="Original URL, if first published elsewhere" />
+            <input className="cms-input" value={fields.canonicalUrl} onChange={(e) => set('canonicalUrl', e.target.value)} placeholder="Only when another publication owns the original" />
           </div>
 
           <div className="cms-card be-panel">

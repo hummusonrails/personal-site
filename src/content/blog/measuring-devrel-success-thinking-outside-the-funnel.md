@@ -10,6 +10,9 @@ summary: >-
 tags:
   - slug: devrel
     collection: tags
+related:
+  - from-first-run-drop-off-to-first-useful-agent-run
+  - founders-spend-their-feedback-slot-on-the-wrong-thing
 image: >-
   https://dev-to-uploads.s3.amazonaws.com/uploads/articles/yorcl0fsntpzsknjjtc3.png
 authors:

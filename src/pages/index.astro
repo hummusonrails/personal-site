@@ -46,10 +46,26 @@ const latestPosts = posts
         <h2 id="intro-title">I teach what <br /><em>I build.</em></h2>
         <p>I lead developer relations at Arbitrum. Here I share code, talks, and workshops on vector search, AI agents, and the communities around developer tools.</p>
         <div class="journal-actions">
-          <a class="journal-button" href="/blog">Read my writing <span aria-hidden="true">→</span></a>
-          <a class="journal-link" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Invite me to speak <span aria-hidden="true">↗</span></a>
+          <a class="journal-button" href="/invite">Invite me to speak <span aria-hidden="true">→</span></a>
+          <a class="journal-link" href="/blog">Read my writing <span aria-hidden="true">→</span></a>
         </div>
       </div>
+    </section>
+
+    <section class="desk-speaking" aria-labelledby="speaking-title">
+      <div class="speaking-copy">
+        <p class="folio-label"><span aria-hidden="true"></span> Speaking &amp; teaching</p>
+        <h2 id="speaking-title">In front of<br /><em>a room.</em></h2>
+        <p>From ETHDenver to PyCon Kenya, I teach through live code, questions from the room, and workshops where everyone builds something.</p>
+        <div class="journal-actions"><a href="/talks" class="journal-button">See my talks <span aria-hidden="true">→</span></a><a href="/projects" class="journal-link">Browse workshops <span aria-hidden="true">→</span></a></div>
+        <a href="/media" class="organizer-link">Hosting an event? Get my bio and photos →</a>
+      </div>
+      <picture>
+        <source type="image/avif"
+          srcset="/previews/stage-440.avif 440w, /previews/stage-720.avif 720w, /previews/stage-1080.avif 1080w, /previews/stage-1422.avif 1422w"
+          sizes="(min-width: 1440px) 680px, (min-width: 760px) 48vw, 90vw" />
+        <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" decoding="async" alt="Ben presenting a technical talk on stage" />
+      </picture>
     </section>
 
     <div class="journal-desk">
@@ -72,22 +88,6 @@ const latestPosts = posts
         </picture>
       </a>
     </div>
-
-    <section class="desk-speaking" aria-labelledby="speaking-title">
-      <div class="speaking-copy">
-        <p class="folio-label"><span aria-hidden="true"></span> Speaking &amp; teaching</p>
-        <h2 id="speaking-title">In front of<br /><em>a room.</em></h2>
-        <p>From ETHDenver to PyCon Kenya, I teach through live code, questions from the room, and workshops where everyone builds something.</p>
-        <div class="journal-actions"><a href="/talks" class="journal-button">Watch a talk <span aria-hidden="true">→</span></a><a href="/projects" class="journal-link">Browse workshops <span aria-hidden="true">↗</span></a></div>
-        <a href="/media" class="organizer-link">Hosting an event? Get my bio and photos →</a>
-      </div>
-      <picture>
-        <source type="image/avif"
-          srcset="/previews/stage-440.avif 440w, /previews/stage-720.avif 720w, /previews/stage-1080.avif 1080w, /previews/stage-1422.avif 1422w"
-          sizes="(min-width: 1440px) 680px, (min-width: 760px) 48vw, 90vw" />
-        <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" decoding="async" alt="Ben presenting a technical talk on stage" />
-      </picture>
-    </section>
   </div>
 
   <SubstackFeed server:defer>

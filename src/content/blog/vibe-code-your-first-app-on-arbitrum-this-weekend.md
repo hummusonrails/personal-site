@@ -10,7 +10,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2009536865355940195'
+alsoOn: 'https://x.com/hummusonrails/article/2009536865355940195'
 images: 'https://pbs.twimg.com/media/G-NPCDAWQAAPANv.jpg'
 ---
 
@@ -18,7 +18,7 @@ You've seen the tweets. "I built this app in 20 minutes with Claude." Screenshot
 
 Vibe coding is real, and this weekend you can use it to ship your first Farcaster mini-app on Arbitrum.
 
-> **tl;dr I **built a starter template that's designed specifically for AI coding agents. Clone it, paste one prompt into Claude Code, and start building. The repo handles all the complexity so you can focus on describing what you want.
+> **tl;dr** I built a [starter template](https://github.com/hummusonrails/farcaster-arbitrum-miniapp-starter) that's designed specifically for AI coding agents. Clone it, paste one prompt into Claude Code, and start building. The repo handles all the complexity so you can focus on describing what you want.
 
 ## What Is Vibe Coding?
 
@@ -26,7 +26,7 @@ Vibe coding is building software by describing what you want in plain English to
 
 But most repos aren't built for AI agents. They assume a developer who understands implicit conventions, remembers context across files, and knows which changes will break other things. AI agents need explicit guardrails: which files exist, which must stay synchronized, and in what order to make changes.
 
-The starter template I'm sharing does exactly that. It's a Farcaster mini-app with an Arbitrum smart contract, and it's architected so that AI agents can modify it without breaking things.
+The [starter template](https://github.com/hummusonrails/farcaster-arbitrum-miniapp-starter) I'm sharing does exactly that. It's a Farcaster mini-app with an Arbitrum smart contract, and it's architected so that AI agents can modify it without breaking things.
 
 ## What's in the Template?
 
@@ -63,7 +63,7 @@ You can use it to build whatever your heart desires:
 
 - Membership passes for communities. Holders get access to gated content.
 - Achievement badges for games, courses, or challenges. 
-- Collectibles tied to moments. For example, near the end of 2025, I put out an Arbitrum Unwrapped mini-app that minted your year on Arbitrum as a custom NFT.
+- Collectibles tied to moments. For example, near the end of 2025, I put out an [Arbitrum Unwrapped mini-app](https://farcaster.xyz/miniapps/8idfqZvCXlsG/arbitrum-unwrapped) that minted your year on Arbitrum as a custom NFT.
 The contract is ERC-721, so anything that makes sense as a unique, ownable digital item works. The Farcaster integration means you get social distribution built in. People can share directly from your app to their feed.
 
 ## Your Weekend Project
@@ -82,7 +82,7 @@ There's no promise that the AI writes perfect code. In fact, it most likely will
 
 ## Go Build Something
 
-The repo is at github.com/hummusonrails/farcaster-arbitrum-miniapp-starter. The documentation is written for AI agents, but it's readable by humans too if you want to understand what's happening under the hood.
+The repo is at [github.com/hummusonrails/farcaster-arbitrum-miniapp-starter](https://github.com/hummusonrails/farcaster-arbitrum-miniapp-starter). The documentation is written for AI agents, but it's readable by humans too if you want to understand what's happening under the hood.
 
 If you build something with it, share it on Farcaster, and let me know. I want to see what ideas emerge when you are sitting on your couch on a weekend morning, letting your thoughts take you somewhere.
 

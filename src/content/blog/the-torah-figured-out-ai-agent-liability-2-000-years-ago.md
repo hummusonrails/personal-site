@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2022235584144490991'
+alsoOn: 'https://x.com/hummusonrails/article/2022235584144490991'
 images: 'https://pbs.twimg.com/media/HBBrc7AWcAAvbK7.jpg'
 ---
 
@@ -81,7 +81,7 @@ Here's the practical version:
 
 If you're running an autonomous agent, you are responsible for what it does. "I didn't know it would do that" is not an answer when your bot is publishing attacks on open source maintainers. You skipped the *shmirah*. You are *mu'ad*.
 
-Scott Shambaugh's full writeup is worth reading: theshamblog.com/an-ai-agent-published-a-hit-piece-on-me/
+Scott Shambaugh's full writeup is worth reading: [theshamblog.com/an-ai-agent-published-a-hit-piece-on-me/](https://theshamblog.com/an-ai-agent-published-a-hit-piece-on-me/)
 
 The Torah figured out the liability framework for autonomous agents a long time ago. We just need to apply it.
 

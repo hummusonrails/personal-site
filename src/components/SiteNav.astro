@@ -1,10 +1,11 @@
 ---
 const links = [
-  { href: '/blog', label: 'Writing' },
   { href: '/talks', label: 'Speaking' },
+  { href: '/blog', label: 'Writing' },
   { href: '/projects', label: 'Workshops' },
   { href: '/book', label: 'Book' },
   { href: '/about', label: 'About' },
+  { href: '/media', label: 'Media kit' },
 ];
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path === href || path.startsWith(href + '/');
@@ -50,7 +51,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   document.addEventListener('click', (event) => {
     if (links.dataset.open === 'true' && event.target instanceof Node && !header.contains(event.target)) setOpen(false);
   });
-  window.matchMedia('(max-width: 640px)').addEventListener('change', () => setOpen(false));
+  window.matchMedia('(max-width: 860px)').addEventListener('change', () => setOpen(false));
 
   const toggle = document.getElementById('theme-toggle')!;
   const root = document.documentElement;

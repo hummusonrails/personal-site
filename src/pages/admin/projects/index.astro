@@ -122,7 +122,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       try {
         const res = await api<{ workshops: Workshop[]; sha: string; commit: string }>('/api/admin/projects', { json: { ...body, sha } });
         ({ workshops, sha } = res);
-        watchDeploy(res.commit, '/projects/');
+        watchDeploy(res.commit, '/projects');
         toast(done, 'success');
         return true;
       } catch (err) {

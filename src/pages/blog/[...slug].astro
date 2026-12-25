@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
+import { relatedPosts, topicOf } from "@/lib/related-posts";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -32,8 +33,11 @@ const post = {
   tags: entry.data.tags,
   authors: entry.data.authors,
   canonicalUrl: entry.data.canonicalUrl,
+  alsoOn: entry.data.alsoOn,
   image: ogImage,
   Component: Content,
+  related: await relatedPosts(entry.id),
+  topic: topicOf(entry),
 };
 
 export const prerender = true;

@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2107357595120067048'
+alsoOn: 'https://x.com/hummusonrails/article/2107357595120067048'
 images: 'https://pbs.twimg.com/media/HT7WjBdaAAAMn9G.jpg'
 ---
 
@@ -76,7 +76,7 @@ On the replayed calls, Jev's median latency was between 350 and 520 milliseconds
 
 Clef Flash, already loaded, took a median 2.3 seconds. From a cold start it took 8.2 seconds, and 181 of the 379 replays were cold starts because I unload the model between batches on purpose.
 
-Cloudflare quotes a 38.8 millisecond median for Clef Flash, with a p95 of 122.4 milliseconds, served from its own Workers AI infrastructure. On a laptop sharing memory with my work, the same model ran about 60 times slower than that warm, and more than 200 times slower cold.
+Cloudflare [quotes a 38.8 millisecond median for Clef Flash](https://blog.cloudflare.com/clef-decision-models/), with a p95 of 122.4 milliseconds, served from its own Workers AI infrastructure. On a laptop sharing memory with my work, the same model ran about 60 times slower than that warm, and more than 200 times slower cold.
 
 ![The benchmark table compares median and 95th-percentile latency for six models. Jev’s median is 524 ms and Clef Flash’s is 38.8 ms.](https://pbs.twimg.com/media/HT7WjrmakAAV202.jpg)
 *From the Cloudflare blog post: https://blog.cloudflare.com/clef-decision-models/*

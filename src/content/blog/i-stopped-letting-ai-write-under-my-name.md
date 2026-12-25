@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2105296736709398797'
+alsoOn: 'https://x.com/hummusonrails/article/2105296736709398797'
 images: 'https://pbs.twimg.com/media/HTeENnNaMAAB_Ws.jpg'
 ---
 

@@ -232,7 +232,7 @@ const REGIONS: [string, string][] = [
       const res = await api<{ sha: string; commit: string; slug: string }>('/api/admin/talks', { json: { slug: target, frontmatter: v, sha: sha || undefined } });
       sha = res.sha;
       dirty = false;
-      watchDeploy(res.commit, '/talks/');
+      watchDeploy(res.commit, '/talks');
       toast(mode === 'new' ? 'Talk created. Deploying now.' : 'Talk updated. Deploying now.', 'success');
       if (mode === 'new') setTimeout(() => (location.href = `/admin/talks/${res.slug}`), 700);
     } catch (err) {
@@ -253,7 +253,7 @@ const REGIONS: [string, string][] = [
     try {
       const res = await api<{ commit: string }>('/api/admin/talks', { method: 'DELETE', json: { slug, sha } });
       dirty = false;
-      watchDeploy(res.commit, '/talks/');
+      watchDeploy(res.commit, '/talks');
       toast('Talk deleted', 'success');
       setTimeout(() => (location.href = '/admin/talks'), 600);
     } catch (err) {

@@ -12,7 +12,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://dev.to/bengreenberg/wiring-a-reachy-mini-into-openclaw-without-trusting-the-robot-3lgh'
+alsoOn: 'https://dev.to/bengreenberg/wiring-a-reachy-mini-into-openclaw-without-trusting-the-robot-3lgh'
 images: 'https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fcdj4cnlm22xlptpgzywc.png'
 ---
 

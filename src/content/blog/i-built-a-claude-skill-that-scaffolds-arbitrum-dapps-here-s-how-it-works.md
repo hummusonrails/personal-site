@@ -10,7 +10,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2019335992902095183'
+alsoOn: 'https://x.com/hummusonrails/article/2019335992902095183'
 images: 'https://pbs.twimg.com/media/HAYfVtDWIAAw_VV.jpg'
 ---
 
@@ -76,7 +76,7 @@ deployment.md and testing.md cover the path from local to mainnet, and testing s
 
 ## A concrete example
 
-I recorded a full walkthrough of this process. If you want to see it in action before reading the breakdown, you can go watch it on YouTube.
+I recorded a full walkthrough of this process. If you want to see it in action before reading the breakdown, you can go [watch it on YouTube](https://youtu.be/vsejiaOTmJA).
 
 ![Video thumbnail showing Ben pointing to the words “Claude builds blockchain dapps now.”](https://pbs.twimg.com/media/HAYbZchXUAErT0l.jpg)
 *Watch the video at https://youtu.be/vsejiaOTmJA*
@@ -118,7 +118,7 @@ If you've tried building dApps with Claude before and found it picking outdated 
 
 ## Try it yourself
 
-The skill and all its references are available on GitHub and ClawHub. You can install it in one line:
+The skill and all its references are available on [GitHub](https://hummusonrails.github.io/arbitrum-dapp-skill/) and [ClawHub](https://clawhub.ai/hummusonrails/arbitrum-dapp-skill). You can install it in one line:
 
 ![An NFT app request leads to a choice of contract language, frontend setup, testing and deployment instructions.](https://pbs.twimg.com/media/HAYbGefX0AAIGRQ.jpg)
 *How the skill routes Claude's decisions. Your prompt enters at the top, the decision flow picks the right contract path, and only the relevant reference docs get loaded into context.*

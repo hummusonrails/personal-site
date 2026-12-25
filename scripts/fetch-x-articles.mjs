@@ -46,6 +46,57 @@ function buildMediaUrlMap(articleResult) {
   return map;
 }
 
+// The text of one block as Markdown, with its links.
+function blockMarkdown(block, entities) {
+  const { text, inlineStyleRanges } = block;
+  const links = (block.entityRanges || [])
+    .map((range) => ({ ...range, url: linkUrl(entities.get(range.key), text.slice(range.offset, range.offset + range.length)) }))
+    .filter((range) => range.url)
+    .sort((a, b) => a.offset - b.offset);
+  if (!text || !links.length) return applyInlineStyles(text, inlineStyleRanges);
+
+  // Style each run of text on its own, so bold or italic never crosses a link's edge.
+  const chars = [...text];
+  const run = (from, to) => applyInlineStyles(
+    chars.slice(from, to).join(""),
+    (inlineStyleRanges || [])
+      .map(({ style, offset, length }) => {
+        const start = Math.max(offset, from);
+        return { style, offset: start - from, length: Math.min(offset + length, to) - start };
+      })
+      .filter(({ length }) => length > 0)
+  );
+  let out = "";
+  let at = 0;
+  for (const { offset, length, url } of links) {
+    if (offset < at) continue;
+    const label = chars.slice(offset, offset + length).join("");
+    out += run(at, offset);
+    // An address written out in full already links itself.
+    out += label.trim() === url ? label : `[${run(offset, offset + length)}](${url})`;
+    at = offset + length;
+  }
+  return out + run(at, chars.length);
+}
+
+// The address behind a link, without campaign tags. X also turns names like
+// FHE.select or AGENTS.md into links to a host of that name, which are left out.
+function linkUrl(entity, label) {
+  if (entity?.value?.type !== "LINK" || !entity.value.data?.url) return null;
+  try {
+    const url = new URL(entity.value.data.url);
+    if (!/^https?:$/.test(url.protocol)) return null;
+    const name = label.trim();
+    if (url.pathname === "/" && name.toLowerCase() === url.hostname && /[A-Z]|\.(?:md|py|rs|sh)$/.test(name)) return null;
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(utm_|ref$|ref_src$|s$)/.test(key)) url.searchParams.delete(key);
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 function applyInlineStyles(text, inlineStyleRanges) {
   if (!text || !inlineStyleRanges?.length) return text;
 
@@ -53,9 +104,12 @@ function applyInlineStyles(text, inlineStyleRanges) {
   const chars = [...text];
   const styles = chars.map(() => new Set());
   for (const { style, offset, length } of inlineStyleRanges) {
-    for (let i = offset; i < offset + length && i < chars.length; i++) {
-      styles[i].add(style);
-    }
+    // Markdown needs its markers next to a word, so a style never starts or ends on a space.
+    let start = offset;
+    let end = Math.min(offset + length, chars.length);
+    while (start < end && !chars[start].trim()) start++;
+    while (end > start && !chars[end - 1].trim()) end--;
+    for (let i = start; i < end; i++) styles[i].add(style);
   }
 
   // Walk characters and insert markdown markers at style boundaries
@@ -112,68 +166,21 @@ function resolveEntityContent(entity, mediaUrlMap) {
     return lines.length ? lines.join("\n") : null;
   }
   if (data.markdown) return data.markdown;
-  if (type === "LINK" && data.url) return null; // inline links handled in text
-  return null;
+  if (type === "TWEET" && data.tweetId) return `<blockquote class="twitter-tweet" data-dnt="true"><a href="https://x.com/i/status/${data.tweetId}">Post on X</a></blockquote>`;
+  return null; // blockMarkdown writes inline links
 }
 
-function draftJsToMarkdown(contentState, mediaUrlMap, entityMap) {
+function draftJsToMarkdown(contentState, mediaUrlMap) {
   const blocks = contentState.blocks || [];
-  const entMap = Array.isArray(entityMap) ? entityMap : [];
-
-  // X stores atomic blocks in authoring order, not visual order.
-  // The entity's `key` field (a string number) gives the intended
-  // visual position. We collect all atomic block slots, sort entities
-  // by their key, then place the correctly-ordered content into each slot.
-  const atomicSlots = []; // indices into blocks[] where atomic blocks sit
-  const atomicEntities = []; // { entityVisualKey, entityIdx }
-
-  for (let i = 0; i < blocks.length; i++) {
-    if (blocks[i].type === "atomic") {
-      const er = blocks[i].entityRanges?.[0];
-      if (er != null) {
-        atomicSlots.push(i);
-        const ent = entMap[er.key];
-        const visualKey = parseInt(ent?.key ?? "9999", 10);
-        atomicEntities.push({ visualKey, entityIdx: er.key });
-      }
-    }
-  }
-
-  // Sort entities by visual key and assign to slots in order
-  const sortedEntities = [...atomicEntities].sort(
-    (a, b) => a.visualKey - b.visualKey
-  );
-  const slotToEntity = new Map();
-  for (let i = 0; i < atomicSlots.length; i++) {
-    if (i < sortedEntities.length) {
-      slotToEntity.set(atomicSlots[i], sortedEntities[i].entityIdx);
-    }
-  }
-
-  // Also collect entities referenced from non-atomic blocks (inline media)
-  // that aren't already placed in an atomic slot
-  const placedEntityIndices = new Set(slotToEntity.values());
-  const inlineMediaEntities = [];
-  for (let i = 0; i < blocks.length; i++) {
-    if (blocks[i].type !== "atomic") {
-      for (const er of blocks[i].entityRanges || []) {
-        const ent = entMap[er.key];
-        if (
-          ent?.value?.data?.mediaItems?.length &&
-          !placedEntityIndices.has(er.key)
-        ) {
-          inlineMediaEntities.push({ blockIdx: i, entityIdx: er.key });
-        }
-      }
-    }
-  }
+  // A range names its entity by the entity's key, which is not its position in the list.
+  const entities = new Map((contentState.entityMap || []).map((e) => [Number(e.key), e]));
 
   const lines = [];
 
   for (let i = 0; i < blocks.length; i++) {
     const block = blocks[i];
     const type = block.type || "unstyled";
-    const text = applyInlineStyles(block.text, block.inlineStyleRanges);
+    const text = blockMarkdown(block, entities);
 
     switch (type) {
       case "header-one":
@@ -195,23 +202,16 @@ function draftJsToMarkdown(contentState, mediaUrlMap, entityMap) {
         lines.push(`1. ${text}`);
         break;
       case "atomic": {
-        const entIdx = slotToEntity.get(i);
-        if (entIdx != null) {
-          const entity = entMap[entIdx];
-          const content = resolveEntityContent(entity, mediaUrlMap);
-          if (content) lines.push(content, "");
-        }
+        const content = resolveEntityContent(entities.get(block.entityRanges?.[0]?.key), mediaUrlMap);
+        if (content) lines.push(content, "");
         break;
       }
       default: {
         lines.push(text, "");
-        // If this non-atomic block has an inline media entity, add it after
-        const inlineMedia = inlineMediaEntities.find(
-          (im) => im.blockIdx === i
-        );
-        if (inlineMedia) {
-          const entity = entMap[inlineMedia.entityIdx];
-          const content = resolveEntityContent(entity, mediaUrlMap);
+        // Media inside a paragraph goes after it.
+        for (const { key } of block.entityRanges || []) {
+          const entity = entities.get(key);
+          const content = entity?.value?.data?.mediaItems?.length && resolveEntityContent(entity, mediaUrlMap);
           if (content) lines.push(content, "");
         }
         break;
@@ -259,7 +259,7 @@ function buildFrontmatter(article) {
   const summary = article.previewText || "";
   const truncSummary =
     summary.length > 200 ? summary.slice(0, 197) + "..." : summary;
-  const canonicalUrl = `https://x.com/${X_HANDLE}/article/${article.id}`;
+  const alsoOn = `https://x.com/${X_HANDLE}/article/${article.id}`;
 
   let fm = `---
 title: "${article.title.replace(/"/g, '\\"')}"
@@ -270,7 +270,7 @@ tags:
 ${tagYaml}
 authors:
   - default
-canonicalUrl: '${canonicalUrl}'`;
+alsoOn: '${alsoOn}'`;
 
   if (article.coverImage) {
     fm += `\nimages: '${article.coverImage}'`;
@@ -280,14 +280,15 @@ canonicalUrl: '${canonicalUrl}'`;
   return fm;
 }
 
-function getExistingCanonicalUrls() {
+function getExistingUrls() {
   const urls = new Set();
   if (!existsSync(BLOG_DIR)) return urls;
   for (const file of readdirSync(BLOG_DIR)) {
     if (!file.endsWith(".md")) continue;
     const content = readFileSync(join(BLOG_DIR, file), "utf-8");
-    const match = content.match(/canonicalUrl:\s*['"]?(https?:\/\/[^\s'"]+)/);
-    if (match) urls.add(match[1]);
+    for (const match of content.matchAll(/^(?:alsoOn|canonicalUrl):\s*['"]?(https?:\/\/[^\s'"]+)/gm)) {
+      urls.add(match[1]);
+    }
   }
   return urls;
 }
@@ -363,13 +364,12 @@ async function main() {
     return;
   }
 
-  const existingUrls = getExistingCanonicalUrls();
+  const existingUrls = getExistingUrls();
   const existingSlugs = getExistingSlugs();
 
   let imported = 0;
   for (const article of articles) {
-    const canonicalUrl = `https://x.com/${X_HANDLE}/article/${article.id}`;
-    if (existingUrls.has(canonicalUrl)) {
+    if (existingUrls.has(`https://x.com/${X_HANDLE}/article/${article.id}`)) {
       console.log(`  SKIP (already imported): ${article.title}`);
       continue;
     }
@@ -389,8 +389,7 @@ async function main() {
 
     // Build media URL lookup and convert Draft.js to markdown
     const mediaUrlMap = buildMediaUrlMap(rawArticle);
-    const entityMap = contentState.entityMap || [];
-    const body = draftJsToMarkdown(contentState, mediaUrlMap, entityMap);
+    const body = draftJsToMarkdown(contentState, mediaUrlMap);
 
     // Cover image
     const coverImage =

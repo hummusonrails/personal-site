@@ -100,7 +100,7 @@ test('public pages have distinct metadata, one h1, an unbroken outline and worki
   const titles = new Set<string>();
   const descriptions = new Set<string>();
   const paths = readdirSync(root, { recursive: true, encoding: 'utf8' })
-    .filter(path => /^(about|blog|book|media|projects|tags|talks)\/.*index\.html$/.test(path));
+    .filter(path => /^(about|blog|book|devrel|media|projects|tags|talks)\/.*index\.html$/.test(path));
   for (const path of paths) {
     const doc = parseHTML(read('/' + path)).document;
     const description = meta(doc, 'description')!;

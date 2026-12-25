@@ -718,7 +718,7 @@ a.tile:hover { background: var(--dark-bg); border-color: var(--dark-border); }
   .bio { grid-template-columns: 1fr; }
   .bio-photo img { aspect-ratio: 16 / 10; }
 }
-@media (max-width: 640px) {
+@media (max-width: 860px) {
   .site-nav-links { display: none; }
   .site-nav-links[data-open="true"] {
     display: flex;

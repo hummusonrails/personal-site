@@ -8,17 +8,17 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2049363842283544939'
+alsoOn: 'https://x.com/hummusonrails/article/2049363842283544939'
 images: 'https://pbs.twimg.com/media/HHDNXu5a8AAffnn.jpg'
 ---
 
-> *tl;dr* I built an end-to-end x402 demo on Arbitrum One using AWS CloudFront + Lambda@Edge on the provider side and the CDP facilitator for settlement. The repo is at github.com/hummusonrails/arbitrum-x402-aws. Clone it, deploy the CDK stack, and watch a 402 come back from your own distribution.
+> *tl;dr* I built an end-to-end x402 demo on Arbitrum One using AWS CloudFront + Lambda@Edge on the provider side and the CDP facilitator for settlement. The repo is at [github.com/hummusonrails/arbitrum-x402-aws](https://github.com/hummusonrails/arbitrum-x402-aws). Clone it, deploy the CDK stack, and watch a 402 come back from your own distribution.
 
 If you spent the last decade shipping HTTP services on AWS, agentic payments probably look like someone else's problem. They are not. The protocol that makes AI agents pay for things on their own runs on the same request-response cycle you already operate, and the infrastructure to run it is the same CloudFront and Lambda you already deploy.
 
 ## Why this matters right now
 
-AWS published a reference architecture on March 15 that puts a name on the pattern: HTTP 402 from CloudFront + Lambda@Edge, with a facilitator that settles USDC on-chain. AWS's own framing is that x402 is HTTP-native and platform-agnostic. That second word is the one to sit with. The settlement chain is a configuration choice, not an architectural one.
+AWS published a [reference architecture](https://aws.amazon.com/blogs/industries/x402-and-agentic-commerce-redefining-autonomous-payments-in-financial-services/) on March 15 that puts a name on the pattern: HTTP 402 from CloudFront + Lambda@Edge, with a facilitator that settles USDC on-chain. AWS's own framing is that x402 is HTTP-native and platform-agnostic. That second word is the one to sit with. The settlement chain is a configuration choice, not an architectural one.
 
 ![With x402, the server replies with HTTP 402. The client retries with a payment header and receives HTTP 200.](https://pbs.twimg.com/media/HHDKCfXbwAAb3sO.jpg)
 
@@ -34,7 +34,7 @@ The provider holds no private keys and writes no onchain code. The facilitator d
 
 ## What you can ship this week
 
-The repo is at github.com/hummusonrails/arbitrum-x402-aws. One CDK stack, deploys to us-east-1 in about fifteen minutes once CloudFront propagates. The agent side is a single shell script using OWS to manage the wallet, so you never see a raw private key locally.
+The repo is at [github.com/hummusonrails/arbitrum-x402-aws](https://github.com/hummusonrails/arbitrum-x402-aws). One CDK stack, deploys to us-east-1 in about fifteen minutes once CloudFront propagates. The agent side is a single shell script using OWS to manage the wallet, so you never see a raw private key locally.
 
 If you have an AWS account and one dollar of USDC on Arbitrum One, you can stand up the full flow today. 
 

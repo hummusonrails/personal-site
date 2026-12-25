@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2071919664360288620'
+alsoOn: 'https://x.com/hummusonrails/article/2071919664360288620'
 images: 'https://pbs.twimg.com/media/HMDY4zEW0AEst6c.jpg'
 ---
 
@@ -34,7 +34,7 @@ You are not asking, "How do I rewrite this entire system in Solidity?" You are a
 
 That is the job StylusPort is trying to make simple for you.
 
-Oak Security's StylusPort handbook walks through the conceptual mapping from Solana programs to Stylus contracts. The accompanying repo gives you the handbook source and migration materials. The Arbitrum blog post on migrating from Solana to Arbitrum frames the same idea from the builder side: move the program model you understand into an Ethereum-compatible execution environment without pretending the two systems are identical.
+Oak Security's [StylusPort handbook](https://oak-security.github.io/stylusport) walks through the conceptual mapping from Solana programs to Stylus contracts. The accompanying [repo](https://github.com/oak-security/stylusport) gives you the handbook source and migration materials. The Arbitrum blog post on [migrating from Solana to Arbitrum](https://blog.arbitrum.io/migrating-from-solana-to-arbitrum/) frames the same idea from the builder side: move the program model you understand into an Ethereum-compatible execution environment without pretending the two systems are identical.
 
 ![The diagram maps Solana instructions and accounts to Stylus methods and contract storage, with validation before each state change.](https://pbs.twimg.com/media/HMDa5-oWwAArbJ6.jpg)
 
@@ -72,7 +72,7 @@ Stylus makes the Ethereum side less painful because you can use Rust and still e
 
 That is not a small integration detail. It is distribution.
 
-A token that conforms to ERC20 can show up in wallets, portfolio tools, block explorers, DEX routers, and analytics systems without asking every consumer to learn a new token model. A Solidity contract can call your Stylus contract. Your Stylus contract can call Solidity contracts. The Stylus SDK is designed for Rust contracts that are ABI-equivalent with Ethereum contracts, so you are not building inside a side room.
+A token that conforms to ERC20 can show up in wallets, portfolio tools, block explorers, DEX routers, and analytics systems without asking every consumer to learn a new token model. A Solidity contract can call your Stylus contract. Your Stylus contract can call Solidity contracts. The [Stylus SDK](https://github.com/OffchainLabs/stylus-sdk-rs) is designed for Rust contracts that are ABI-equivalent with Ethereum contracts, so you are not building inside a side room.
 
 This is where Stylus feels different from "alternative VM" pitches.
 
@@ -110,7 +110,7 @@ You are not moving from a high-performance chain into a slow Solidity box. You a
 
 A migration guide is only useful if it survives contact with production-shaped programs.
 
-Oak did not stop at a counter contract. The StylusPort handbook includes a case study porting Bonfida's token vesting program, an audited Solana program, into a Stylus contract. A user can set up a non-cancellable token escrow that unlocks over a schedule, and unlocks can be triggered permissionlessly.
+Oak did not stop at a counter contract. The StylusPort handbook includes a case study porting [Bonfida's token vesting program](https://github.com/Bonfida/token-vesting), an audited Solana program, into a Stylus contract. A user can set up a non-cancellable token escrow that unlocks over a schedule, and unlocks can be triggered permissionlessly.
 
 ![A Solana Rust program becomes a Stylus contract with a WebAssembly runtime and an Ethereum interface for wallets and contracts.](https://pbs.twimg.com/media/HMDaDKiXMAABHBB.jpg)
 
@@ -146,8 +146,8 @@ The Solana version has vesting accounts, token accounts, a mint, a destination, 
 
 The rough workflow looks like this:
 
-- Read the StylusPort handbook concepts before touching code.
-- Clone the StylusPort repo.
+- Read the [StylusPort handbook](https://oak-security.github.io/stylusport) concepts before touching code.
+- Clone the [StylusPort repo](https://github.com/oak-security/stylusport).
 - Set up the pinned toolchain used by the examples.
 - Port one instruction at a time.
 - Keep the Solana tests open while writing Stylus tests.

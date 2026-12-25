@@ -6,15 +6,14 @@ import FormattedDate from "../components/FormattedDate.astro";
 import Tag from "../components/Tag.astro";
 import ScrollTopAndComments from "../components/ScrollTopAndComments.astro";
 import { getAuthor, getTags } from "../lib/local-data";
-import { pathUrl } from "../lib/site-url";
+import ArticleEnd from "../components/ArticleEnd.astro";
+import { pathUrl, siteName } from "../lib/site-url";
 
 interface Props {
   post: any;
-  next?: any;
-  prev?: any;
 }
 
-const { post, next, prev } = Astro.props as Props;
+const { post } = Astro.props as Props;
 
 const authorRefs = Array.isArray(post.authors) ? post.authors : [post.authors];
 
@@ -88,11 +87,15 @@ export const prerender = true;
           {post.Component && <post.Component />}
         </div>
 
+        <ArticleEnd related={post.related} topic={post.topic} />
+
         <!-- Footer -->
         <footer class="border-t border-dark-border pt-6 space-y-6">
           <div class="flex gap-4 flex-wrap text-sm">
             <a href={`/blog/${post.slug}.md`} class="modern-link" type="text/markdown">Read as Markdown</a>
-            {post.canonicalUrl && <a class="modern-link" href={post.canonicalUrl}>Original publication</a>}
+            {post.canonicalUrl && <a class="modern-link" href={post.canonicalUrl}>Original on {siteName(post.canonicalUrl)}</a>}
+            {post.alsoOn && <a class="modern-link" href={post.alsoOn}>Also on {siteName(post.alsoOn)}</a>}
+            <a class="modern-link" href="/blog">All posts</a>
           </div>
           {tags.length > 0 && (
             <div>
@@ -104,38 +107,26 @@ export const prerender = true;
               </div>
             </div>
           )}
-
-          {(next || prev) && (
-            <nav class="grid md:grid-cols-2 gap-4">
-              {prev && (
-                <div class="py-3 border-b border-(--dark-border) md:border-b-0">
-                  <div class="text-xs text-dark-text-muted mb-1">Previous</div>
-                  <Link href={`/blog/${prev.id}`} class="font-medium hover:text-(--text-primary) transition-colors no-underline">
-                    {prev.title}
-                  </Link>
-                </div>
-              )}
-              {next && (
-                <div class="py-3 text-right">
-                  <div class="text-xs text-dark-text-muted mb-1">Next</div>
-                  <Link href={`/blog/${next.id}`} class="font-medium hover:text-(--text-primary) transition-colors no-underline">
-                    {next.title}
-                  </Link>
-                </div>
-              )}
-            </nav>
-          )}
-
-          <div class="text-center pt-3">
-            <Link href="/blog" class="modern-button-primary modern-button no-underline">
-              Back to Blog
-            </Link>
-          </div>
         </footer>
       </div>
     </article>
   </SectionContainer>
 </RootLayout>
+
+<script>
+  // X's script turns the linked posts in an article into full ones. It loads once a reader gets close to the first.
+  const posts = document.querySelectorAll<HTMLElement>('.prose .twitter-tweet');
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    if (document.documentElement.dataset.theme !== 'light') posts.forEach((post) => { post.dataset.theme = 'dark'; });
+    const script = document.createElement('script');
+    script.src = 'https://platform.twitter.com/widgets.js';
+    script.async = true;
+    document.head.append(script);
+  }, { rootMargin: '800px' });
+  posts.forEach((post) => near.observe(post));
+</script>
 
 <style>
   .section-container h1.post-title {

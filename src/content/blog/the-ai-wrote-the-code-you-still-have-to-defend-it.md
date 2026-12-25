@@ -8,11 +8,11 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2098064078438866979'
+alsoOn: 'https://x.com/hummusonrails/article/2098064078438866979'
 images: 'https://pbs.twimg.com/media/HR3SJPpbgAAfMkX.jpg'
 ---
 
-*tl;dr Ship the thing you have been meaning to build, with $115,000 in prizes and a Founder House seat behind it. Registration for the Open House Singapore Buildathon is open.*
+*tl;dr Ship the thing you have been meaning to build, with $115,000 in prizes and a Founder House seat behind it. [Registration for the Open House Singapore Buildathon](https://openhouse.arbitrum.io/) is open.*
 
 You've decided to sign up for the online buildathon of Arbitrum Open House Singapore. Welcome! Maybe you are coming with an existing product idea or maybe you are starting to ideate on something brand new. The three week program is intense and the stakes are high with over $115k in grants and prizes on the line.
 
@@ -100,7 +100,7 @@ The Singapore buildathon starts next week, with $115,000 in total prizes and a p
 ![An unmet need, a gap in current solutions and a team strength narrow the idea to one focused validation project.](https://pbs.twimg.com/media/HR3SJsvawAAYBlc.jpg)
 *A flowchart showing a defensible project wedge formed by an unmet need, a market gap, and a team capability.*
 
-Registration is open now. Let's see what you build.
+Registration is [open now](https://openhouse.arbitrum.io/). Let's see what you build.
 
 ![Singapore Arbitrum Open House event banner featuring the Marina Bay skyline.](https://pbs.twimg.com/media/HR3SJ9PaAAAsG_z.jpg)
 *Singapore Arbitrum Open House with Robinhood Chain, Dune, GMX, Pendle and others is starting soon.*

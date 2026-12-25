@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2072284923482747122'
+alsoOn: 'https://x.com/hummusonrails/article/2072284923482747122'
 images: 'https://pbs.twimg.com/media/HMI7AUvXwAEEoa7.jpg'
 ---
 
@@ -16,7 +16,7 @@ General Magic nearly built the smartphone in the early 1990s, and that is what m
 
 ## A product needs someone to disappoint
 
-The detail from the recent Planet Money episode that stayed with me was Tony Fadell’s mom sitting in user testing and saying, “I don’t get it. What is this thing for?”
+The detail from the recent [Planet Money episode](https://www.npr.org/2026/06/26/nx-s1-5872785/general-magic-sony-magiclink-constraints) that stayed with me was Tony Fadell’s mom sitting in user testing and saying, “I don’t get it. What is this thing for?”
 
 ![Marc Porat points to the screen of a Sony Magic Link during its press launch.](https://pbs.twimg.com/media/HMI7PMsWoAAw_UC.png)
 *A still from the documentary, General Magic, directed by Sarah Kerruish and Matt Maude, of General Magic co-founder Marc Porat holding the Sony Magic Link during a press launch in New York City, in 1993.
@@ -39,7 +39,7 @@ That is the product power of a real user. They make your bad ideas harder to def
 
 ## The fence is the product
 
-Pirkei Avot, a tractate within the foundational work of Jewish text - the Mishnah (spanning 200 BCE - 200 CE), opens with a strange instruction from the Men of the Great Assembly: “Be deliberate in judgment, raise up many disciples, and make a fence around the Torah” (Pirkei Avot 1:1).
+Pirkei Avot, a tractate within the foundational work of Jewish text - the Mishnah (spanning 200 BCE - 200 CE), opens with a strange instruction from the Men of the Great Assembly: “Be deliberate in judgment, raise up many disciples, and make a fence around the Torah” ([Pirkei Avot 1:1](https://www.sefaria.org/Pirkei_Avot.1.1)).
 
 A fence sounds negative. It blocks. It narrows. It says no.
 
@@ -67,7 +67,7 @@ At that point, customer confusion becomes easier to explain away. The tech is ea
 
 Sometimes that is true. Often it is cope with better vocabulary.
 
-The Talmud has a useful phrase for this: “If you grasped too much, you grasped nothing; if you grasped a little, you grasped something” (Yoma 80a). The line appears in a legal context, but it is also a brutal product principle.
+The Talmud has a useful phrase for this: “If you grasped too much, you grasped nothing; if you grasped a little, you grasped something” ([Yoma 80a](https://www.sefaria.org/Yoma.80a)). The line appears in a legal context, but it is also a brutal product principle.
 
 General Magic tried to grasp the future. Not one wedge into the future. The whole future.
 
@@ -104,7 +104,7 @@ On paper, every objection has a kind of logic. That is what makes scope creep da
 
 And if nobody has the authority to say “not now,” the edge case wins.
 
-The Talmudic story of the Oven of Akhnai in Bava Metzia 59b is often read as a story about authority. Rabbi Eliezer brings every possible proof that he is right, even a heavenly voice. Rabbi Yehoshua stands up and says, “It is not in heaven” (Bava Metzia 59b).
+The Talmudic story of the Oven of Akhnai in Bava Metzia 59b is often read as a story about authority. Rabbi Eliezer brings every possible proof that he is right, even a heavenly voice. Rabbi Yehoshua stands up and says, “It is not in heaven” ([Bava Metzia 59b](https://www.sefaria.org/Bava_Metzia.59b)).
 
 Meaning: once the Torah has been given into human hands, decision-making has to happen through the agreed process. Not through charisma. Not through miracle. Not through the most impressive voice in the room.
 
@@ -158,7 +158,7 @@ For a product person, it might mean writing the “not for” list before the ro
 
 That kind of narrowing can feel like cowardice when you are close to the work. But it is often the first honest move.
 
-Rabbi Tarfon says in Pirkei Avot, “It is not your duty to finish the work, but neither are you at liberty to neglect it” (Pirkei Avot 2:16). I hear that differently in product terms now.
+Rabbi Tarfon says in Pirkei Avot, “It is not your duty to finish the work, but neither are you at liberty to neglect it” ([Pirkei Avot 2:16](https://www.sefaria.org/Pirkei_Avot.2.16)). I hear that differently in product terms now.
 
 ![Title page of Pirkei Avot with a Bukharian Judeo-Persian translation from 1901–1902.](https://pbs.twimg.com/media/HMI72NiWcAATKfM.jpg)
 *Pirkei Avot cover with Bukharian Judeo-Persian translation (1901-1902)*

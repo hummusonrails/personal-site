@@ -8,8 +8,8 @@ import { substackPosts, youtubeVideos } from './feed-fixtures.mjs';
 const base = process.env.BROWSER_BASE_URL ?? 'http://127.0.0.1:4356';
 const browser = await chromium.launch({ headless: true });
 const results = [];
-const headings = { '/blog': 'Articles & essays', '/talks': 'Conference talks.', '/projects': 'Developer Workshops', '/book': 'Vector Search with JavaScript', '/about': 'About Ben.' };
-const sections = [['Writing', '/blog'], ['Speaking', '/talks'], ['Workshops', '/projects'], ['Book', '/book'], ['About', '/about']];
+const headings = { '/blog': 'Articles & essays', '/talks': 'Conference talks.', '/projects': 'Developer Workshops', '/book': 'Vector Search with JavaScript', '/about': 'About Ben.', '/media': 'Media kit' };
+const sections = [['Speaking', '/talks'], ['Writing', '/blog'], ['Workshops', '/projects'], ['Book', '/book'], ['About', '/about'], ['Media kit', '/media']];
 const posts = (await Promise.all((await readdir('src/content/blog')).filter(f => f.endsWith('.md')).map(async file => {
   const { data } = matter(await readFile(`src/content/blog/${file}`, 'utf8'));
   return { title: data.title, date: new Date(data.date).toISOString().slice(0, 10), draft: data.draft, href: `/blog/${file.replace(/\.md$/, '')}` };
@@ -155,10 +155,10 @@ await run('feed fallback destinations and general contact exact href', async ctx
 });
 await run('organizer and all shared navigation pairs', async ctx => {
   const page = await ctx.newPage(); await go(page, '/');
-  assert.equal(await page.locator('a').filter({ hasText: 'Invite me to speak' }).getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
+  assert.equal(await page.locator('#main-content').getByRole('link', { name: 'Invite me to speak' }).getAttribute('href'), '/invite');
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Speaking', exact: true }).click();
   await startRecording(page);
-  assert.equal(await page.locator('a').filter({ hasText: 'Invite me to speak' }).getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
+  assert.equal(await page.locator('#main-content').getByRole('link', { name: 'Invite me to speak' }).getAttribute('href'), '/invite');
   const [media] = await Promise.all([page.waitForNavigation(), page.getByRole('link', { name: 'Speaker bio & photos' }).click()]);
   assert.equal(media.status(), 200, 'Media kit: HTTP '+media.status());
   assert.equal(new URL(page.url()).pathname, '/media');
@@ -215,22 +215,22 @@ for (const width of [1280, 375]) await run(`keyboard tab and reverse order, menu
       await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').getAttribute('class'), 'journal-button');
       await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('id'), 'site-nav-burger');
       await page.keyboard.press('Enter'); assert.equal(await page.locator('#site-nav-burger').getAttribute('aria-expanded'), 'true');
-      await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').textContent(), 'Writing');
+      await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').textContent(), 'Speaking');
       await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('id'), 'site-nav-burger');
       await page.keyboard.press('Escape'); assert.equal(await page.locator('#site-nav-burger').getAttribute('aria-expanded'), 'false');
       await page.keyboard.press('Enter'); await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Speaking', exact: true }).focus();
       await Promise.all([page.waitForURL(base + '/talks'), page.keyboard.press('Enter')]); assert.equal(new URL(page.url()).pathname, '/talks');
       assert.equal(await page.locator('#site-nav-burger').getAttribute('aria-expanded'), 'false');
     } else {
-      assert.equal(await page.locator(':focus').textContent(), 'Writing');
-      for (const label of ['Speaking', 'Workshops', 'Book', 'About']) { await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').textContent(), label); }
+      assert.equal(await page.locator(':focus').textContent(), 'Speaking');
+      for (const label of ['Writing', 'Workshops', 'Book', 'About', 'Media kit']) { await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').textContent(), label); }
       await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').getAttribute('id'), 'theme-toggle');
-      await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').textContent(), 'About');
+      await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').textContent(), 'Media kit');
       await go(page, '/talks');
     }
-    const invitation = page.getByRole('link', { name: 'Invite me to speak' }); await invitation.focus();
+    const invitation = page.locator('#main-content').getByRole('link', { name: 'Invite me to speak' }); await invitation.focus();
     await page.keyboard.press('Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), '/media');
-    await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), 'mailto:ben@yalladevrel.com?subject=Speaking%20invitation');
+    await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator(':focus').getAttribute('href'), '/invite');
     await startRecording(page);
     const frame = page.locator('#video-player'); await frame.focus();
     await page.keyboard.press('Tab'); // enters controlled iframe control

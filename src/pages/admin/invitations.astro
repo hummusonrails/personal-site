@@ -1,0 +1,67 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { subjectTitle } from '../../data/speaking';
+import { latest, type Invitation } from '../../lib/invitations';
+
+export const prerender = false;
+
+let invitations: Invitation[] = [];
+let problem = '';
+try {
+  invitations = await latest();
+} catch (err) {
+  problem = err instanceof Error ? err.message : 'The database did not answer.';
+}
+const received = (iso: string) => new Date(iso).toLocaleString('en-US', {
+  timeZone: 'Asia/Jerusalem', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+});
+const reply = (i: Invitation) => `mailto:${encodeURIComponent(i.email)}?subject=${encodeURIComponent(`Re: ${i.event}`)}`;
+---
+
+<AdminLayout title="Speaking invitations" activeSection="invitations">
+  <Fragment slot="breadcrumb">
+    <a href="/admin">Dashboard</a>
+    <span class="cms-breadcrumb-sep">/</span>
+    <span class="cms-breadcrumb-current">Invitations</span>
+  </Fragment>
+  <Fragment slot="actions">
+    <a href="/invite" target="_blank" rel="noopener" class="cms-btn cms-btn-secondary cms-btn-sm">Open the form</a>
+  </Fragment>
+
+  <div class="cms-page-header"><h1 class="cms-page-title">Speaking invitations</h1></div>
+
+  {problem && <p role="alert">Couldn’t load the invitations: {problem}</p>}
+  {!problem && invitations.length === 0 && <p class="none">No invitations yet.</p>}
+  <div class="invitations">
+    {invitations.map((i) => (
+      <article class="cms-card">
+        <header>
+          <h2>{i.event}</h2>
+          <a class="cms-btn cms-btn-primary cms-btn-sm" href={reply(i)}>Reply<span class="sr-only"> to {i.name}</span></a>
+        </header>
+        <dl>
+          <dt>When</dt><dd>{i.date}</dd>
+          <dt>Where</dt><dd>{i.city}</dd>
+          <dt>Format</dt><dd>{i.format}</dd>
+          {i.talk && <><dt>Topic</dt><dd>{subjectTitle(i.talk) || i.talk}</dd></>}
+          {i.audience && <><dt>Audience</dt><dd>{i.audience}</dd></>}
+          <dt>From</dt><dd>{i.name}, {i.email}</dd>
+          <dt>Received</dt><dd>{received(i.created_at)}{i.spam ? ', marked as spam' : ''}</dd>
+        </dl>
+        {i.notes && <p class="notes">{i.notes}</p>}
+      </article>
+    ))}
+  </div>
+</AdminLayout>
+
+<style>
+  .none { color: var(--cms-text-secondary); }
+  .invitations { display: grid; gap: 12px; max-width: 760px; }
+  header { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 12px; }
+  h2 { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 90px 1fr; gap: 6px 12px; font-size: 14px; }
+  dt { color: var(--cms-text-secondary); }
+  dd { overflow-wrap: anywhere; }
+  .notes { margin-top: 12px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--cms-text-secondary); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+</style>

@@ -32,7 +32,6 @@ const person = {
   jobTitle: PROFILE.roles[0].title,
   description: `${PROFILE.headline}.`,
   worksFor: PROFILE.roles.map(r => ({ '@type': 'Organization', name: r.org, url: r.url })),
-  homeLocation: { '@type': 'Country', name: PROFILE.location },
   award: CURRENT_RECOGNITION,
   knowsAbout: PROFILE.knowsAbout,
   sameAs: [PROFILE.canonical, ...PROFILE.profiles.map(p => p.url).filter(u => u !== PROFILE.site)],
@@ -86,7 +85,7 @@ export function pageJsonLd(
 ) {
   const path = new URL(meta.url).pathname;
   const page = {
-    '@type': path === '/about/' ? 'ProfilePage' : items ? 'CollectionPage' : 'WebPage',
+    '@type': path === '/about' ? 'ProfilePage' : items ? 'CollectionPage' : 'WebPage',
     '@id': meta.url + '#webpage',
     url: meta.url,
     name: title,
@@ -120,9 +119,9 @@ export function pageJsonLd(
         '@type': 'ListItem', position: i + 1, name, url: url.startsWith('/') ? pageUrl(url) : url,
       })),
     };
-  } else if (['/', '/about/', '/media/', '/book/'].includes(path)) {
+  } else if (['/', '/about', '/media', '/book'].includes(path)) {
     graph.push(person, book);
-    page.mainEntity = { '@id': path === '/book/' ? book['@id'] : person['@id'] };
+    page.mainEntity = { '@id': path === '/book' ? book['@id'] : person['@id'] };
   }
   return { '@context': 'https://schema.org', '@graph': graph };
 }

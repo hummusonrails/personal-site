@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import RootLayout from '@/layouts/RootLayout.astro';
-import { SITE_METADATA } from '@/consts';
+import Credentials from '@/components/Credentials.astro';
+import { OFFERED_TALKS, TOPICS } from '@/data/speaking';
 
 export const prerender = true;
 
@@ -25,20 +26,55 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
 });
 ---
 
-<RootLayout title="Conference talks | Ben Greenberg"
-  description="Watch Ben Greenberg’s technical talks on developer tools, AI and WebAssembly, explore past events and invite him to speak at your conference."
+<RootLayout title="Ben Greenberg, conference speaker | Talks and workshops"
+  description="Talks and topics from Ben Greenberg on AI agents, vector search and developer relations, with recordings from DEVWorld, ETHCC and CityJS. Invite him to speak at your event."
   items={talks.map(t => ({ name: `${t.presentation} at ${t.conference}`, url: t.link }))}>
   <div class="section-container">
     <header class="interior-title">
-      <p class="folio-label">Speaking</p><h1>Conference talks<span>.</span></h1>
-      <p>Watch a recording or invite me to speak to your developer community.</p>
+      <h1>Conference talks<span>.</span></h1>
+      <p>I speak about AI agents and vector search, and I teach <a class="modern-link" href="/projects">workshops</a> where everyone builds something. I can travel globally.</p>
       <div class="journal-actions">
-        <a class="journal-button" href={`mailto:${SITE_METADATA.email}?subject=Speaking%20invitation`}>Invite me to speak <span aria-hidden="true">↗</span></a>
+        <a class="journal-button" href="/invite">Invite me to speak <span aria-hidden="true">→</span></a>
         <a class="journal-link" href="/media">Speaker bio &amp; photos <span aria-hidden="true">→</span></a>
       </div>
     </header>
+
+    <section class="offered" aria-labelledby="offered-heading">
+      <h2 id="offered-heading">Talks you can book</h2>
+      <ul>
+        {OFFERED_TALKS.map((talk) => (
+          <li>
+            <h3>{talk.title}</h3>
+            <div>
+              <p>{talk.about}</p>
+              {talk.given && <p class="offered-given">{talk.given}</p>}
+              <div class="journal-actions">
+                <a class="journal-link" href={`/invite?talk=${talk.id}`} aria-label={`Invite me to give this talk: ${talk.title}`}>Invite me to give this talk <span aria-hidden="true">→</span></a>
+                {talk.recording && <a class="journal-link" href={talk.recording} aria-label={`Watch it: ${talk.title}`}>Watch it <span aria-hidden="true">↗</span></a>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="topics" aria-labelledby="topics-heading">
+      <h2 id="topics-heading">Topics I speak about</h2>
+      <p>Pick one and I’ll build a talk or workshop for your audience.</p>
+      <ul>
+        {TOPICS.map((topic) => (
+          <li>
+            <h3><a href={`/invite?talk=${topic.id}`}>{topic.title}</a></h3>
+            <p>{topic.about}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <Credentials />
+
     {first && (
-      <section class="theater-container mb-12" aria-label="Talk recordings">
+      <section class="theater-container mt-12 mb-12" aria-label="Talk recordings">
         <div id="theater-screen" class="talk-screen">
           <a id="play-recording" class="talk-poster" href={first.link} data-youtube-id={first.youtubeId}
             data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
@@ -55,7 +91,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
     )}
 
     <section aria-labelledby="recent-talks-heading">
-      <h2 id="recent-talks-heading" class="text-2xl font-bold mb-6">Recent Talks</h2>
+      <h2 id="recent-talks-heading" class="text-2xl font-bold mb-6">Recent talks</h2>
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {recent.map((talk) => (
           <a href={talk.link} class="talk-card card group" data-youtube-id={talk.youtubeId}
@@ -81,7 +117,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
 
     {older.length > 0 && (
       <section class="mt-16" aria-labelledby="earlier-talks-heading">
-        <h2 id="earlier-talks-heading" class="text-2xl font-bold mb-6">Earlier Talks &amp; Events</h2>
+        <h2 id="earlier-talks-heading" class="text-2xl font-bold mb-6">Earlier talks and events</h2>
         <div class="grid md:grid-cols-2 gap-6">
           {older.map((talk) => (
             <a href={talk.link} target="_blank" rel="noopener noreferrer" class="card">
@@ -128,6 +164,18 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
 </RootLayout>
 
 <style>
+  :is(.offered, .topics) h2 { font: 400 clamp(31px, 3vw, 46px)/1.05 var(--display); letter-spacing: -.055em; margin-bottom: 1rem; }
+  :is(.offered, .topics) { margin-bottom: 2.5rem; }
+  .offered li { display: grid; grid-template-columns: 1fr 1.25fr; gap: .6rem 3rem; padding-block: 1.5rem; border-top: 1px solid var(--rule); }
+  .offered h3 { font-weight: 500; font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.22; letter-spacing: -.03em; text-wrap: balance; }
+  :is(.offered, .topics) p { color: var(--soft-ink); line-height: 1.55; max-width: 60ch; }
+  .offered .offered-given { margin-top: .5rem; color: var(--text-muted); font-size: .9rem; }
+  .offered .journal-actions { margin-top: .8rem; }
+  .topics ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; margin-top: 1.25rem; }
+  .topics li { padding-block: 1.1rem; border-top: 1px solid var(--rule); }
+  .topics h3 { font-weight: 500; font-size: 1.15rem; letter-spacing: -.02em; margin-bottom: .3rem; }
+  .topics h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  @media (max-width: 759px) { .offered li, .topics ul { grid-template-columns: 1fr; } }
   .talk-poster, .talk-preview { display: grid; place-items: center; position: relative; }
   .talk-poster { height: 100%; }
   .talk-preview { background: var(--paper); color: var(--text-secondary); }

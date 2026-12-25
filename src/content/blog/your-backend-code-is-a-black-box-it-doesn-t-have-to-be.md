@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2039263884125560917'
+alsoOn: 'https://x.com/hummusonrails/article/2039263884125560917'
 images: 'https://pbs.twimg.com/media/HEzqD8PaAAAO-gR.jpg'
 ---
 
@@ -38,7 +38,7 @@ That runtime exists. And you don't need to learn a new language to use it.
 
 When most engineers hear "deploy code onchain," they picture learning Solidity, memorizing transaction fee ("gas") optimization tricks, and rewriting working logic in an unfamiliar language. That's a reasonable reason to stop listening.
 
-Arbitrum Stylus skips that detour. **You write in your preferred production-ready language, compile to WASM, and deploy it to a blockchain that's optimized for low-cost computation. **Your existing toolchain, your existing crates, your existing mental model. The contract runs alongside Solidity smart contracts with shared state, but you never need to touch Solidity yourself.
+Arbitrum Stylus skips that detour. **You write in your preferred production-ready language, compile to WASM, and deploy it to a blockchain that's optimized for low-cost computation.** Your existing toolchain, your existing crates, your existing mental model. The contract runs alongside Solidity smart contracts with shared state, but you never need to touch Solidity yourself.
 
 This isn't about converting you to crypto. It's about giving you a deployment target where execution is publicly verifiable by default.
 
@@ -52,7 +52,7 @@ Execution is deterministic. Same inputs, same outputs, every time, on every node
 
 ## **What the architecture looks like**
 
-I built a scoring engine to test this pattern. The architecture splits cleanly between what stays in your infrastructure and what moves onchain:
+I built a [scoring engine](https://github.com/hummusonrails/stylus-scoring-engine) to test this pattern. The architecture splits cleanly between what stays in your infrastructure and what moves onchain:
 
 Your backend stays exactly where it is. An Axum API server handles business rules, authentication, and request routing. Normal backend work. The only difference is that when the API needs a computation verified, it calls an onchain contract instead of a local function.
 
@@ -68,11 +68,11 @@ The first objection any backend engineer raises: what's the overhead?
 
 Fair. Onchain computation has historically been expensive. That's the whole reason Solidity exists. It was designed to minimize execution cost on the EVM.
 
-Stylus changes the math. WASM execution on Arbitrum is dramatically cheaper than EVM execution for compute-heavy workloads. **The scoring engine used over 90% less gas than the equivalent Solidity contract** performing the same work. Storage operations cost the same either way, but iterative math, weighted calculations, and loop-heavy logic is where WASM pulls ahead.
+Stylus changes the math. WASM execution on Arbitrum is [dramatically cheaper](https://github.com/hummusonrails/stylus-scoring-engine#the-benchmark) than EVM execution for compute-heavy workloads. **The scoring engine used over 90% less gas than the equivalent Solidity contract** performing the same work. Storage operations cost the same either way, but iterative math, weighted calculations, and loop-heavy logic is where WASM pulls ahead.
 
 ![Moving scoring into a contract lets a third party check the result independently while the API keeps its existing inputs and outputs.](https://pbs.twimg.com/media/HEzpvL5a4AACH-8.jpg)
 
-This isn't a contrived benchmark. RedStone, an oracle provider, published similar results after porting their verification logic to Stylus. Compute-intensive work is where this architecture pays for itself.
+This isn't a contrived benchmark. RedStone, an oracle provider, [published similar results](https://blog.arbitrum.io/how-redstone-is-advancing-oracle-capabilities-with-stylus) after porting their verification logic to Stylus. Compute-intensive work is where this architecture pays for itself.
 
 ## **Where auditable code matters**
 
@@ -82,7 +82,7 @@ Scoring and risk calculations, where regulators want to audit the exact computat
 
 **If you've ever written documentation explaining how your algorithm works so someone else could trust it, that's the function that belongs onchain.** Let them verify the code instead of reading your summary of the code.
 
-The scoring engine I built is one example of this pattern. But the pattern is the point, not the example. Any pure function where independent verification adds value is a candidate.
+The [scoring engine](https://github.com/hummusonrails/stylus-scoring-engine) I built is one example of this pattern. But the pattern is the point, not the example. Any pure function where independent verification adds value is a candidate.
 
 ## **What you'd actually do on a Monday morning**
 
@@ -92,7 +92,7 @@ Install `cargo-stylus`, which handles compilation and deployment. Write your fun
 
 Your database, your auth, your business logic, none of that moves. You add a function that runs somewhere verifiable rather than somewhere trusted. Everything else stays the same.
 
-The scoring engine repo has working code, setup instructions, and benchmarks comparing three execution paths: onchain Stylus, onchain Solidity, and offchain Rust. It's a concrete starting point, but the approach applies anywhere you need auditable computation.
+The [scoring engine repo](https://github.com/hummusonrails/stylus-scoring-engine) has working code, setup instructions, and benchmarks comparing three execution paths: onchain Stylus, onchain Solidity, and offchain Rust. It's a concrete starting point, but the approach applies anywhere you need auditable computation.
 
 ![A shared Rust crate supplies the same data types to a WebAssembly contract and a native Axum server.](https://pbs.twimg.com/media/HEzp5qNaIAAU24j.jpg)
 

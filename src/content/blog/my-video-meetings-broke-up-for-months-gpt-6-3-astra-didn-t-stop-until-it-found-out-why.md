@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2132732789904867649'
+alsoOn: 'https://x.com/hummusonrails/article/2132732789904867649'
 images: 'https://pbs.twimg.com/media/HZj9JwqbsAAeetw.jpg'
 ---
 
@@ -16,7 +16,7 @@ For months, my video meetings on Google Meet kept breaking up. On Monday it got 
 
 GPT-6.3 Astra in Codex found the cause inside my laptop. A small packet my laptop sent to itself took 1,097 ms to arrive, longer than a ping to a server on the internet at the same moment. Finding it took one persistent-mode session, seven and a half hours long.
 
-OpenAI started rolling out GPT-6.3 Astra in Codex on Friday and immediately the reaction was off the charts in what it could do. People shared incredible videos, new games and more.
+OpenAI started [rolling out GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) in Codex on Friday and immediately the reaction was off the charts in what it could do. People shared incredible videos, new games and more.
 
 @imikerussell gave it one of his YouTube videos and asked for a trailer. It went back to the video 32 times, wrote the music, then watched its own cut and fixed three mistakes.
 
@@ -80,13 +80,13 @@ Codex picked an unrelated service on my laptop and read an hour of firewall logs
 
 Most of that activity was on UDP port 5353, where applications listen for multicast DNS, or mDNS. Several apps can hear the same question about a local name, so a browser can show up in the logs thousands of times by listening alone.
 
-Codex checked public bug reports and read Chromium's networking code. Tabs can share a network context, including its mDNS listeners, and an isolated context opens its own set. In a clean browser profile, one WebRTC connection opened three IPv4 mDNS listeners. More connections and another tab in the same context left it at three. Two isolated contexts made six, and three made nine, the same count Codex had found in my Brave during the slowdown. Two browsers and a headless build of Chromium behaved the same way, which made a Brave-only leak less likely.
+Codex checked public bug reports and read [Chromium's networking code](https://chromium.googlesource.com/chromium/src/+/cce6e710fdd39b2609a6614a7db35a4b265bcde4/services/network/network_context.cc#1757). Tabs can share a network context, including its mDNS listeners, and an isolated context opens its own set. In a clean browser profile, one WebRTC connection opened three IPv4 mDNS listeners. More connections and another tab in the same context left it at three. Two isolated contexts made six, and three made nine, the same count Codex had found in my Brave during the slowdown. Two browsers and a headless build of Chromium behaved the same way, which made a Brave-only leak less likely.
 
 ## We changed one number and the count doubled
 
 Codex traced UDP through an older public version of the XNU kernel, the core of macOS. In socket_flows.c, the kernel looks up a flow on each socket by its addresses and ports, and the filter can keep a record for each flow.
 
-With Brave down to three matching listeners, we sent the same mDNS question about a made-up name from another device. The first question added three browser records. The same question from the same port left it at three. When we changed only the sender's port, the count jumped to six.
+With Brave down to three matching listeners, we sent the same [mDNS question](https://www.rfc-editor.org/rfc/rfc6762.html#section-5.1) about a made-up name from another device. The first question added three browser records. The same question from the same port left it at three. When we changed only the sender's port, the count jumped to six.
 
 That kernel version checks for idle flows on a timer and limits how much it clears per pass. Our six records cleared in two batches. That afternoon, Brave still had 32,661 records half an hour after its last logged firewall event.
 

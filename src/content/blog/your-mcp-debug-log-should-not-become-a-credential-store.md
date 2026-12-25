@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://dev.to/bengreenberg/your-mcp-debug-log-should-not-become-a-credential-store-4p5m'
+alsoOn: 'https://dev.to/bengreenberg/your-mcp-debug-log-should-not-become-a-credential-store-4p5m'
 images: 'https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fgofx330yovvt00srpkic.png'
 ---
 

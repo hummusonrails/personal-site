@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://dev.to/bengreenberg/is-structured-human-input-the-missing-link-in-agentic-work-2bh1'
+alsoOn: 'https://dev.to/bengreenberg/is-structured-human-input-the-missing-link-in-agentic-work-2bh1'
 images: 'https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fafablonhowi5md397yrh.png'
 ---
 

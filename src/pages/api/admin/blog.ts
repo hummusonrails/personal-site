@@ -34,6 +34,7 @@ export const GET: APIRoute = async ({ url }) => {
       summary: data.summary || '',
       image: data.images || '',
       canonicalUrl: data.canonicalUrl || '',
+      alsoOn: data.alsoOn || '',
       words: readingStats(content).words,
       sha: fileData.sha,
     });

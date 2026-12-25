@@ -8,11 +8,11 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2024102371006009665'
+alsoOn: 'https://x.com/hummusonrails/article/2024102371006009665'
 images: 'https://pbs.twimg.com/media/HBcNoqAWUAAD_c_.jpg'
 ---
 
-You're thinking about applying to Arbitrum Open House. Maybe you've read about the evaluation criteria. Maybe you've seen all of our amazing community partners. But before you start filling out the application, there's a more useful question: can you pass the same test the judges will give you?
+You're thinking about applying to [Arbitrum Open House](https://openhouse.arbitrum.io/). Maybe you've read about the evaluation criteria. Maybe you've seen all of our amazing community partners. But before you start filling out the application, there's a more useful question: can you pass the same test the judges will give you?
 
 This is the companion to our piece on how Open House submissions are evaluated. That article explains the framework from the reviewer's side.
 

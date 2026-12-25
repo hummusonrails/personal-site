@@ -30,7 +30,10 @@ const blog = defineCollection({
         // TODO: Add support for tags-and-list layout
         layout: z.enum(['list', 'tags-and-list']).default('list'),
         bibliography: z.string().optional(),
-        canonicalUrl: z.string().optional(), // Maybe remove later, as Astro provide a better solution for canonical urls
+        // The original's address, only for a post that belongs to another publication.
+        canonicalUrl: z.string().optional(),
+        // Where a copy of this post was also published. This site stays the original.
+        alsoOn: z.string().url().optional(),
         // Add related posts
         related: z.array(reference('blog')).default([]),
     }),

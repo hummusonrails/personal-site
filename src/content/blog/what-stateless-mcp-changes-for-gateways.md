@@ -10,7 +10,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://dev.to/bengreenberg/what-stateless-mcp-changes-for-gateways-74h'
+alsoOn: 'https://dev.to/bengreenberg/what-stateless-mcp-changes-for-gateways-74h'
 images: 'https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fb0waokmp76i76nztjf94.png'
 ---
 

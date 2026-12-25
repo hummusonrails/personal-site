@@ -8,7 +8,7 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2023679829078352100'
+alsoOn: 'https://x.com/hummusonrails/article/2023679829078352100'
 images: 'https://pbs.twimg.com/media/HBWIOzEbIAAZgh5.jpg'
 ---
 
@@ -54,7 +54,7 @@ At the bottom of the range: dormant repo, no socials, no roadmap. At the top: de
 
 Before any scoring happens, there's one binary check: your project must be deployed on an Arbitrum chain. Not "plans to deploy." Not "could work on Arbitrum." Deployed. This eliminates a surprising number of submissions.
 
-That chain can be Arbitrum One, Arbitrum Sepolia, or your own Arbitrum chain. If you haven't explored launching your own, the gentle introduction is a good starting point. And if you want to test on infrastructure purpose-built for builders, Robinhood recently launched a testnet on Arbitrum and backed Open House with a $1 million investment in supporting builders in the ecosystem.
+That chain can be Arbitrum One, Arbitrum Sepolia, or your own Arbitrum chain. If you haven't explored launching your own, the [gentle introduction](https://docs.arbitrum.io/launch-arbitrum-chain/a-gentle-introduction) is a good starting point. And if you want to test on infrastructure purpose-built for builders, Robinhood recently launched a testnet on Arbitrum and backed Open House with a $1 million investment in supporting builders in the ecosystem.
 
 ![An Open House team explains its project to a visitor at the workshop table.](https://pbs.twimg.com/media/HBWNyfSbcAIhvVV.jpg)
 
@@ -74,4 +74,4 @@ Build on the Arbitrum stack with intention. Using Stylus, leveraging Timeboost, 
 
 Open House is designed to find teams that will keep building. The scoring reflects that. If you're serious about shipping a product on Arbitrum, the evaluation criteria work in your favor.
 
-The NYC buildathon is live, the NYC Founder House kicks off soon, and Dubai registration is open. If you're building in payments, DeFi, RWAs, privacy, consumer, or Arbitrum-native tooling, there's an entry point for you right now at openhouse.arbitrum.io.
+The NYC buildathon is live, the NYC Founder House kicks off soon, and Dubai registration is open. If you're building in payments, DeFi, RWAs, privacy, consumer, or Arbitrum-native tooling, there's an entry point for you right now at [openhouse.arbitrum.io](https://openhouse.arbitrum.io/).

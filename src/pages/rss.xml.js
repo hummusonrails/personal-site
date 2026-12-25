@@ -14,8 +14,8 @@ export async function GET(context) {
     title,
     description,
     site: context.site,
+    trailingSlash: false,
     items: filteredPosts.map(post => {
-      const link = `/blog/${post.id}/`;
       return {
         title: post.title,
         categories: (post.tags ?? []).map(tag =>
@@ -23,8 +23,9 @@ export async function GET(context) {
         ).filter(Boolean),
         pubDate: new Date(post.date),
         description: post.summary || undefined,
-        link,
-        customData: guidCustomData(link),
+        link: `/blog/${post.id}`,
+        // Readers know each post by this address, so it keeps its slash.
+        customData: guidCustomData(`/blog/${post.id}/`),
       };
     }),
   });

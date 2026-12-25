@@ -8,11 +8,11 @@ tags:
     collection: tags
 authors:
   - default
-canonicalUrl: 'https://x.com/hummusonrails/article/2104919386477969649'
+alsoOn: 'https://x.com/hummusonrails/article/2104919386477969649'
 images: 'https://pbs.twimg.com/media/HTYtBdgbAAAOZCh.jpg'
 ---
 
-*tl;dr Know your first user, show what stands in their way, and bring evidence. You’ll get a more useful conversation. This article is for teams getting ready to present their product at Founder House Singapore.*
+*tl;dr Know your first user, show what stands in their way, and bring evidence. You’ll get a more useful conversation. This article is for teams getting ready to present their product at [Founder House Singapore](https://openhouse.arbitrum.io/).*
 
 During every Open House Buildathon, the three-week fully online component of the @Arbitrum builder program, we offer multiple feedback sessions. These sessions are opportunities for founders and builders to get first-hand review of their work, and help in the midst of the intense experience.
 
@@ -30,7 +30,7 @@ As a founder help the reviewers focus on the latter, so you get the most useful 
 
 **The clearer a founder was about who the first user is and what stands in the way, the less time we spent rebuilding the basics and the more we could offer real feedback.** When an opening stayed vague, we first had to help frame the product. Questions about value and monetization came later, with less time left to answer them. You'll face the same tradeoff at our upcoming in-person program, where most of the schedule is built around direct feedback.
 
-Founder House Singapore runs October 23 to 25. It’s three days in person in Singapore for teams with an existing product, prototype or business concept. Day 1 covers product-market fit, product direction and finding your wedge, with direct feedback from the Arbitrum Foundation, Offchain and ecosystem partners. Day 2 turns to go-to-market strategy, positioning and distribution. Day 3 brings live pitches and the announcement of winners.
+[Founder House Singapore runs October 23 to 25](https://openhouse.arbitrum.io/). It’s three days in person in Singapore for teams with an existing product, prototype or business concept. Day 1 covers product-market fit, product direction and finding your wedge, with direct feedback from the Arbitrum Foundation, Offchain and ecosystem partners. Day 2 turns to go-to-market strategy, positioning and distribution. Day 3 brings live pitches and the announcement of winners.
 
 The questions below are the ones that most often changed the direction of our Buildathon feedback sessions, and they line up with what Day 1 and Day 2 will test. Work through them as you prepare for your experience in Singapore. 
 
@@ -46,7 +46,7 @@ Broad answers led to basic follow-up questions about persona, competitors and ac
 
 ## Prove your wedge
 
-**Who would your first user choose instead of you? Name the alternatives and explain where yours differs. If earlier attempts in the category failed, address that history up front. **The judges will be looking for it. When the failure mode and the proposed way around it were clear during Buildathon feedback sessions, the conversation could move to a useful discussion of the wedge your product is filling.
+**Who would your first user choose instead of you? Name the alternatives and explain where yours differs. If earlier attempts in the category failed, address that history up front.** The judges will be looking for it. When the failure mode and the proposed way around it were clear during Buildathon feedback sessions, the conversation could move to a useful discussion of the wedge your product is filling.
 
 > A narrow starting market can be a deliberate choice. But you need to explain why that group feels the pain now, whether it can pay, and what lets you expand later. Otherwise, “we’ll start small” leaves the harder question unanswered.
 
@@ -74,4 +74,4 @@ At Founder House Singapore, plan those requests around the three days. On the pr
 
 Founder House Singapore has $300K in prizes and grants, plus access to continued mentorship from the Arbitrum ecosystem. This is a big opportunity for your emerging startup, make sure to prepare accordingly.
 
-Apply to Founder House Singapore and get those pitches ready.
+[Apply to Founder House Singapore](https://openhouse.arbitrum.io/) and get those pitches ready.

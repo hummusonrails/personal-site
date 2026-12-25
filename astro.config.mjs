@@ -25,9 +25,10 @@ const postIndex = {
 
 // Vercel answers with a static file before the site's code runs. On the
 // profile's hosts every path but the profile's own files goes to the code,
-// which serves the profile and sends anything else to it.
-const profileHostRoutes = {
-    name: 'profile-host-routes',
+// which serves the profile and sends anything else to it. The old .org address
+// goes to the same page on the site's own address.
+const hostRoutes = {
+    name: 'host-routes',
     hooks: {
         async 'astro:build:done'() {
             const file = new URL('./.vercel/output/config.json', import.meta.url);
@@ -40,6 +41,12 @@ const profileHostRoutes = {
                 has: [{type: 'host', value: {eq: host}}],
                 dest,
             })));
+            config.routes.unshift({
+                src: '^/(.*)$',
+                has: [{type: 'host', value: {eq: 'www.bengreenberg.org'}}],
+                headers: {Location: `${SITE_METADATA.siteUrl}/$1`},
+                status: 308,
+            });
             await writeFile(file, JSON.stringify(config, null, '\t'));
         },
     },
@@ -47,6 +54,13 @@ const profileHostRoutes = {
 
 export default defineConfig({
     site: SITE_METADATA.siteUrl,
+    trailingSlash: 'never',
+    redirects: {
+        '/writings': '/blog',
+        '/contact': '/about',
+        '/contact-us': '/about',
+        '/speaking': '/talks',
+    },
     markdown: {shikiConfig: {theme: 'github-dark-high-contrast'}},
     integrations: [articleMarkup, mdx(), postIndex, sitemap({
         filter: (page) => !/^\/(?:privacy|admin|api|agent-profile|search|404|previews)(?:\/|$)/.test(new URL(page).pathname),
@@ -55,9 +69,9 @@ export default defineConfig({
             if (!post) return item;
             if (post.canonical === item.url) return {...item, lastmod: post.modified ?? post.date};
         },
-        // The cup shop is rendered on request, so its pages are listed by hand.
-        customPages: [`${SITE_METADATA.siteUrl}/cups`, `${SITE_METADATA.siteUrl}/cups/order`],
-    }), react(), profileHostRoutes],
+        // These pages are rendered on request, so they are listed by hand.
+        customPages: ['/invite', '/cups', '/cups/order'].map((path) => SITE_METADATA.siteUrl + path),
+    }), react(), hostRoutes],
     // Tailwind 4, imported in src/styles/global.css.
     vite: {plugins: [tailwindcss()]},
     output: 'server',

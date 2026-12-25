@@ -42,5 +42,5 @@ Other checks cover the skip link, the keyboard-operated site guide on a
 The runner reports every case independently, exits nonzero for any failure, and
 prints computed body/navigation colour observations. Source theme expectations
 come from global.css and journal.css; the menu breakpoint is global.css max-width
-640px, not journal.css's 759px editorial-layout breakpoint. Article expectations
+860px, not journal.css's 759px editorial-layout breakpoint. Article expectations
 come from the source content collection metadata, not the rendered homepage.

@@ -77,6 +77,7 @@ const toc = [
           <img class="bk-cover" src="/static/images/book_cover.png" width="480" height="576" fetchpriority="high" alt="Vector Search with JavaScript book cover" />
         </picture>
         <a href={book.url} target="_blank" rel="noopener noreferrer" class="cta cta-primary bk-buy">Get the book</a>
+        <a href="https://media.pragprog.com/titles/bgvector/embeddings.pdf" class="journal-link bk-sample">Read an excerpt on embeddings (PDF) <span aria-hidden="true">↗</span></a>
         <dl class="bk-facts">
           {facts.map((f) => (
             <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
@@ -156,6 +157,7 @@ const toc = [
     border: 1px solid var(--dark-border);
   }
   .bk-buy { display: flex; justify-content: center; margin-top: 1rem; }
+  .bk-sample { margin-top: .8rem; }
   .bk-facts {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -202,6 +204,10 @@ const toc = [
   .bk-quote img { width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover; }
   .bk-quote b { color: var(--text-primary); }
   @media (max-width: 780px) {
-    .bk-grid { grid-template-columns: 1fr; }
+    .bk-grid { grid-template-columns: 1fr; margin-top: 1.5rem; }
+    .bk-side { display: flex; flex-direction: column; }
+    .bk-buy, .bk-sample { order: -1; align-self: flex-start; }
+    .bk-buy { margin-top: 0; }
+    .bk-cover { margin-top: 1.5rem; }
   }
 </style>
