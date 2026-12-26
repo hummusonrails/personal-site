@@ -174,8 +174,9 @@ export function darkroom(root: HTMLElement) {
     }
     offset = 0;
     enlarge();
+    film.focus({ preventScroll: true });
     viewer.showModal();
   });
   viewer.querySelector('button.close')!.addEventListener('click', () => viewer.close());
-  viewer.addEventListener('close', () => { clock.invalidate(); film.focus({ preventScroll: true }); });
+  viewer.addEventListener('close', clock.invalidate);
 }

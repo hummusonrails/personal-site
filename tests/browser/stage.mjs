@@ -2,6 +2,7 @@
 // local fixture server and Playwright browsers as journeys.mjs.
 import assert from 'node:assert/strict';
 import { chromium, webkit, expect } from '@playwright/test';
+import { checkFocusAfterClose } from './dialog.mjs';
 
 const base = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:4356';
 const phone = process.argv.includes('--webkit');
@@ -127,6 +128,7 @@ async function scenes(page) {
   await jump('Bengaluru');
   await expect(talk).toHaveAttribute('href', /luma\.com/);
   await jump('Athens');
+  await checkFocusAfterClose(page, '.all-cities', '#city-picker', '.next-talk');
   const firstLink = await talk.getAttribute('href');
   const more = page.getByRole('button', { name: /Next talk in Athens/ });
   await more.press('Enter');

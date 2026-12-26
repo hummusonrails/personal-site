@@ -93,13 +93,15 @@ export function orbit(host: HTMLElement, invalidate: () => void) {
   if (typeof picker.showModal === 'function') {
     choose.hidden = false;
     choose.addEventListener('click', () => {
+      // Safari doesn't focus clicked buttons. Set the native return target now
+      // so a delayed close event can't steal focus from the next interaction.
+      choose.focus({ preventScroll: true });
       picker.showModal();
       picker.scrollTop = 0;
     });
     picker.addEventListener('click', e => {
       if (e.target === picker) picker.close();
     });
-    picker.addEventListener('close', () => choose.focus({ preventScroll: true }));
     // Typing a letter cycles through matching destinations in the visible list.
     picker.addEventListener('keydown', e => {
       if (e.altKey || e.ctrlKey || e.metaKey || !/^[a-z]$/i.test(e.key)) return;

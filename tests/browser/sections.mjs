@@ -2,6 +2,7 @@
 // keyboard navigation. External requests (including players) stay local.
 import assert from 'node:assert/strict';
 import { chromium, webkit, expect } from '@playwright/test';
+import { checkFocusAfterClose } from './dialog.mjs';
 
 const base = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:4356';
 const phone = process.argv.includes('--webkit');
@@ -192,6 +193,7 @@ try {
   await expect(page.locator('.enlarger')).toBeHidden();
   await expect(film).toBeFocused();
   await expect(page.locator('.download')).toHaveAttribute('href', await original(2));
+  await checkFocusAfterClose(page, '.film', '.enlarger', '.download');
   await page.locator('.mk-copy').first().click();
   assert.equal(await page.evaluate(() => window.copied), await page.locator('.mk-bio .tile-body').first().textContent());
   await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error('denied'); }; });
