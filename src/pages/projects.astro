@@ -6,7 +6,7 @@ export const prerender = true;
 ---
 
 <RootLayout title="Developer workshops | Ben Greenberg"
-  description="Run Ben Greenberg’s code in your browser, from encrypted Battleship to a search engine. Get the full workshop materials or invite Ben to teach."
+  description="Run Ben Greenberg’s code in your browser, from encrypted Battleship to a search engine. Browse materials from recent workshops or invite Ben to teach."
   items={WORKSHOPS.map(({ title, link }) => ({ name: title, url: link }))}>
   <div class="studio">
     <div class="journal-wrap studio-heading">
@@ -20,7 +20,7 @@ export const prerender = true;
   </div>
   <section class="journal-wrap materials" id="materials">
     <h2>Workshop materials</h2>
-    <p>I teach these at conferences and with engineering teams. You can also follow along at home. Each link opens the code and instructions on GitHub.</p>
+    <p>Here are a few of the workshops I’ve taught recently at conferences and with engineering teams. You can follow along at home with the code and instructions on GitHub.</p>
     <ul>
       {WORKSHOPS.map(({ title, description, link }) => (
         <li><a href={link}><h3>{title}</h3><span>{description}</span></a></li>
