@@ -85,7 +85,12 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
             </div>
             <div id="current-talk-info" class="mt-4" aria-live="off" aria-atomic="true">
               <p id="current-talk-title">{first.presentation}</p>
-              <p id="current-talk-details">{first.conference} • {formatDate(first.date)}</p>
+              <div class="recording-meta">
+                <p id="current-talk-details">{first.conference} • {formatDate(first.date)}</p>
+                <a id="recording-source" class="journal-link" href={first.link} target="_blank" rel="noopener noreferrer">
+                  Watch on YouTube <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
           </section>
         )}
@@ -158,6 +163,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
 
     function label(link: HTMLAnchorElement) {
       const { title, conference, date } = link.dataset;
+      document.querySelector<HTMLAnchorElement>('#recording-source')!.href = link.href;
       document.getElementById('current-talk-title')!.textContent = title ?? '';
       document.getElementById('current-talk-details')!.textContent = `${conference} • ${date}`;
     }
@@ -287,6 +293,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
   .track-copy h3 { font-size: clamp(18px, 1.35vw, 22px); color: inherit; line-height: 1.24; letter-spacing: -.022em; font-weight: 500; margin-bottom: 6px; }
   .track-copy time { font-size: 14px; color: var(--soft-ink); }
   #current-talk-title { font-size: clamp(23px, 2.4vw, 36px); line-height: 1.13; letter-spacing: -.036em; margin-bottom: 10px; }
+  .recording-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 18px; }
   #current-talk-details { color: var(--soft-ink); }
   .talk-screen { background: #10131b url('/static/images/stage-lights.webp') center / cover; }
   .talk-screen, .talk-poster { overflow: hidden; }

@@ -241,8 +241,13 @@ for (const width of [1280, 375]) await run(`keyboard tab and reverse order, menu
     const frame = page.locator('#video-player'); await frame.focus();
     await page.keyboard.press('Tab'); // enters controlled iframe control
     assert.equal(await page.frameLocator('#video-player').getByRole('button', {name:'Fixture player control'}).evaluate(el=>el===el.ownerDocument.activeElement), true);
-    await page.keyboard.press('Tab'); // leaves iframe into real next talk control
+    await page.keyboard.press('Tab'); // Direct link stays usable if the embed is blocked.
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'recording-source');
+    assert.equal(await page.locator(':focus').getAttribute('href'), recording.link);
+    await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').evaluate(el => el.classList.contains('talk-card')), true);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'recording-source');
     await page.keyboard.press('Shift+Tab');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'video-player');
     assert.equal(await page.frameLocator('#video-player').getByRole('button', {name:'Fixture player control'}).evaluate(el=>el===el.ownerDocument.activeElement), true);
@@ -334,6 +339,7 @@ await run('selecting a second recording replaces the player and updates its name
   assert.equal(new URL(await video.getAttribute('src')).pathname, '/embed/' + id);
   assert.ok((await video.getAttribute('title')).includes(name));
   assert.equal(await page.locator('#current-talk-title').textContent(), name);
+  assert.equal(await page.locator('#recording-source').getAttribute('href'), await card.getAttribute('href'));
 }, { reducedMotion: 'reduce' });
 
 const git = args => execFileSync('git', args, { encoding: 'utf8' }).trim();

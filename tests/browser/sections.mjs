@@ -70,6 +70,9 @@ try {
   };
   await scene('/talks');
   const rows = page.locator('.talk-card');
+  const source = page.getByRole('link', { name: 'Watch on YouTube' });
+  await expect(source).toHaveAttribute('href', await page.locator('.auditorium-play').getAttribute('href'));
+  await expect(source).not.toHaveAttribute('data-youtube-id');
   assert.ok(await rows.count() >= 50);
   await expect(page.locator('.talk-card:visible')).toHaveCount(7);
   await page.locator('#more').click();
@@ -86,12 +89,15 @@ try {
   const poster = page.locator('#play-recording');
   const id = await page.locator('.talk-card:visible').first().getAttribute('data-youtube-id');
   await expect(poster).toHaveAttribute('data-youtube-id', id);
+  const athensLink = await poster.getAttribute('href');
+  await expect(source).toHaveAttribute('href', athensLink);
   await expect(page.locator('iframe')).toHaveCount(0);
   await poster.click();
   await expect(page.locator('#video-player')).toHaveAttribute('src', new RegExp('/embed/' + id));
   await filter.fill('');
   await expect(page.locator('#video-player')).toHaveAttribute('src', new RegExp('/embed/' + id));
-  console.log('PASS speaking archive, matching poster and explicit playback');
+  await expect(source).toHaveAttribute('href', athensLink);
+  console.log('PASS speaking archive, matching poster, explicit playback and direct link');
 
   await scene('/blog');
   const visibleStory = page.locator('[data-essay][aria-hidden="false"] h2 a');
