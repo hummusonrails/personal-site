@@ -7,7 +7,7 @@
 export const PROFILE = {
   name: 'Ben Greenberg',
   handle: 'hummusonrails',
-  reviewed: '2026-12-08',
+  reviewed: '2026-12-26',
   canonical: 'https://greenberg.md/',
   site: 'https://www.bengreenberg.dev',
   email: 'ben@yalladevrel.com',
@@ -40,7 +40,7 @@ export const PROFILE = {
     { name: 'Ruby Central board member', program: 'Ruby Central', current: false },
   ],
   background:
-    'Second-career developer. Before software, he spent a decade in adult education, community organizing, and non-profit management.',
+    'Ben began his software career as a full-stack developer at a publicly traded financial services company in New York. He moved into developer relations in 2018. His work in developer experience engineering includes Station, an open-source documentation platform he helped build at Vonage. His first career spanned a decade in adult education, community organizing and nonprofit management.',
   openTo: [
     { what: 'Speaking and keynotes', how: 'Send the event, date, city, audience and format with the invitation form, or by email.', link: 'https://www.bengreenberg.dev/invite' },
     { what: 'Hands-on workshops', how: 'Use the same form and pick Workshop as the format.', link: 'https://www.bengreenberg.dev/invite' },

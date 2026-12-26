@@ -8,18 +8,21 @@ import { NEWSLETTER } from '@/lib/substack';
   ))}
 </fieldset>
 <div class="bio-copy" aria-live="polite">
-  <p>I’m Ben Greenberg, a software developer and educator leading developer relations at Arbitrum.</p>
-  <p>Before I was a developer, I spent a decade as an educator and community organizer. In 2017 I finished a coding bootcamp with a few months of Ruby and JavaScript under my belt.</p>
-  <p>I still teach. I’ve worked with developer communities on four continents and wrote <a href="/book">Vector Search with JavaScript</a> for The Pragmatic Bookshelf. I can travel globally for <a href="/talks">talks</a> and <a href="/projects">workshops</a>.</p>
-  <p>After speaking at RubyConf about changing careers, I wanted to help other people make the jump. I forked a job board and <a href="/blog/lessons-learned-from-maintaining-a-fork">started pulling it apart</a>. How do you make room on a developer’s profile for ten years of work in another field?</p>
-  <p>I’ve also served on the Ruby Central board. Today I work with teams through <a href="/devrel">Yalla DevRel</a> and write <a href={NEWSLETTER.url}>Code and Conduct</a>. Sometimes <a href="/blog/the-torah-figured-out-ai-agent-liability-2-000-years-ago">a story about an AI agent</a> sends me straight back to the Talmud.</p>
+  <p>I’m Ben Greenberg, a software engineer and educator who leads developer relations at Arbitrum.</p>
+  <p>I started my software career as a full-stack developer at a publicly traded financial services company in New York. In 2018, I moved into developer relations, where I’ve focused on developer experience engineering.</p>
+  <p class="extended">I joined Nexmo, now part of Vonage, as a Ruby developer advocate and platform engineer. I <a href="https://github.com/Vonage/vonage-ruby-sdk/pull/117">added support for the Conversations API</a> to our Ruby SDK.</p>
+  <p>At Vonage, I helped turn our API documentation site into <a href="https://github.com/Nexmo/station">Station</a>, an open-source Ruby gem other teams could use to publish their own docs.<span class="extended"> I went on to work at Orbit and then at New Relic, where I was Lead Developer Relations Engineer.</span></p>
+  <p>I wrote <a href="/book">Vector Search with JavaScript</a> for The Pragmatic Bookshelf and have taught developers on four continents. I can travel globally for <a href="/talks">talks</a> and <a href="/projects">workshops</a>.</p>
+  <p class="extended">Software is my second career. I spent a decade teaching adults and organizing communities before graduating from a coding bootcamp in 2017.</p>
+  <p class="extended">After speaking at RubyConf about changing careers, I wanted to help other people make the jump. I forked a job board and <a href="/blog/lessons-learned-from-maintaining-a-fork">started pulling it apart</a>. How do you make room on a developer’s profile for ten years of work in another field?</p>
+  <p class="extended">I’ve also served on the Ruby Central board. Today I work with teams through <a href="/devrel">Yalla DevRel</a> and write <a href={NEWSLETTER.url}>Code and Conduct</a>. Sometimes <a href="/blog/the-torah-figured-out-ai-agent-liability-2-000-years-ago">a story about an AI agent</a> sends me straight back to the Talmud.</p>
 </div>
 <style>
   .bio-length { display: none; margin-bottom: 22px; gap: 0 clamp(16px, 2vw, 36px); flex-wrap: wrap; border-bottom: 1px solid var(--rule); }
   @supports selector(:has(*)) {
     .bio-length { display: flex; }
     .bio-length:has([value="1"]:checked) + .bio-copy p:nth-child(n+2),
-    .bio-length:has([value="2"]:checked) + .bio-copy p:nth-child(n+4) { display: none; }
+    .bio-length:has([value="2"]:checked) + .bio-copy .extended { display: none; }
   }
   label { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--soft-ink); font-size: clamp(14px, 1.2vw, 18px); }
   input { position: absolute; opacity: 0; cursor: pointer; }
