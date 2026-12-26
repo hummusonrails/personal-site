@@ -125,6 +125,10 @@ for (const runtime of [wasm, local]) describe(runtime.life.runtime, () => {
       const leg = flight(a, b);
       expect(leg.miles).toBe(flight(b, a).miles);
       expect(leg.path).not.toMatch(/NaN|Infinity/);
+      if (a === b) continue;
+      expect(leg.path).toMatch(/^M/);
+      const crossesPacific = Math.abs(stops[a].lon - stops[b].lon) > 180;
+      expect(leg.path.split('M').length - 1).toBe(crossesPacific ? 2 : 1);
     }
   });
 

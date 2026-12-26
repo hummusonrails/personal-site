@@ -158,8 +158,8 @@
   background: var(--paper);
   overscroll-behavior: contain;
 }
-.stage-cinema::backdrop { background: #03040ae6; backdrop-filter: blur(14px); }
-body:has(.stage-cinema[open]) { overflow: hidden; }
+.stage-cinema::backdrop, .city-picker::backdrop { background: #03040ae6; backdrop-filter: blur(14px); }
+body:has(.show dialog[open]) { overflow: hidden; }
 .cinema-heading, .cinema-links { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; }
 .cinema-heading h2 { font-size: clamp(16px,2vw,24px); line-height: 1.17; letter-spacing: -.025em; }
 .cinema-frame { aspect-ratio: 16/9; background: #101116; }

@@ -24,7 +24,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
   </div>
 
   <div class="list-controls">
-    <input class="cms-input" type="search" id="q" placeholder="Search talks and conferences  ( / )" aria-label="Search talks" />
+    <input class="cms-input" type="search" id="q" placeholder="Search talks, conferences and cities  ( / )" aria-label="Search talks" />
     <select class="cms-select" id="region" aria-label="Region">
       <option value="">All regions</option>
       <option>NA</option><option>EMEA</option><option>APAC</option><option>LATAM</option><option>Global</option>
@@ -51,7 +51,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
   <script>
     import { api, esc, fmtDate, toast, watchDeploy } from '../../../scripts/admin/cms';
 
-    type Talk = { slug: string; presentation: string; conference: string; region: string; date: string; link: string; sha: string };
+    type Talk = { slug: string; presentation: string; conference: string; city?: string; region: string; date: string; link: string; sha: string };
     let talks: Talk[] = [];
     const state = { q: '', region: '' };
     const container = document.getElementById('talks-container')!;
@@ -71,7 +71,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       const years = new Set(talks.map((t) => t.date.slice(0, 4)));
       document.getElementById('talk-count')!.textContent = `${talks.length} talks across ${years.size} years`;
       const q = state.q.toLowerCase();
-      const shown = talks.filter((t) => (!state.region || t.region === state.region) && (!q || `${t.presentation} ${t.conference}`.toLowerCase().includes(q)));
+      const shown = talks.filter((t) => (!state.region || t.region === state.region) && (!q || `${t.presentation} ${t.conference} ${t.city || ''}`.toLowerCase().includes(q)));
       if (!shown.length) {
         container.innerHTML = `<div class="cms-empty"><div class="cms-empty-text">${talks.length ? 'No talks match.' : 'No talks yet.'}</div></div>`;
         return;
@@ -84,7 +84,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
               ${shown.map((t) => `
                 <tr>
                   <td class="title-cell"><a class="talk-title" href="/admin/talks/${esc(t.slug)}">${esc(t.presentation)}</a>${isVideo(t.link) ? '' : '<span class="no-video">no video</span>'}</td>
-                  <td>${esc(t.conference)}</td>
+                  <td>${esc(t.conference)}${t.city ? ' • ' + esc(t.city) : ''}</td>
                   <td><span class="cms-badge cms-badge-gray">${esc(t.region)}</span></td>
                   <td>${esc(fmtDate(t.date))}</td>
                   <td>

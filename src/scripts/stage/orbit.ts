@@ -31,53 +31,132 @@ export function orbit(host: HTMLElement, invalidate: () => void) {
   }));
   const index = document.querySelector<HTMLElement>('.route-index')!;
   const stops = [...index.querySelectorAll('li')];
-  const [previous, next] = index.querySelectorAll('button');
+  const talks = stops.map(stop => [...stop.querySelectorAll<HTMLElement>('.route-talk')]);
+  const [previous, next, choose, more] = index.querySelectorAll<HTMLButtonElement>('.route-controls button');
+  const picker = document.querySelector<HTMLDialogElement>('#city-picker')!;
+  const choices = [...picker.querySelectorAll<HTMLButtonElement>('[data-stop]')];
   const lines = [...host.querySelectorAll('path')];
   const flight = host.querySelector('circle')!;
   let active = 0;
-  let previousCity = 0;
+  let talk = 0;
   let travel = 1;
   let paths: ReturnType<typeof arc>[] = [];
   let yaw = pins[0].lon - .28;
   let tilt = pins[0].lat - .31;
+  let longitude = yaw;
   let targetYaw = yaw;
   let targetTilt = tilt;
   let drag: { x: number; yaw: number; pointer: number } | undefined;
 
+  function showTalk(i: number) {
+    const list = talks[active];
+    talk = i % list.length;
+    list.forEach((item, j) => item.classList.toggle('selected', j === talk));
+    more.hidden = list.length < 2;
+    more.querySelector('span')!.textContent = `Talk ${talk + 1} of ${list.length}`;
+    more.setAttribute('aria-label', `Next talk in ${pins[active].el.title}, showing talk ${talk + 1} of ${list.length}`);
+  }
+
   const select = (i: number) => {
-    previousCity = active;
+    const last = active;
     active = (i + pins.length) % pins.length;
-    paths = pins.map((pin, n) => n === active ? [] : arc(pins[active], pin));
-    travel = previousCity === active ? 1 : 0;
+    // Keep every stop visible, but only draw a few routes. Always include
+    // the city we just left, then skip destinations close to a drawn one.
+    const routes: Point[] = [];
+    const origin = pins[active];
+    const nearby = (a: Point, b: Point) => position(a.lon, a.lat, b.lon, b.lat).z > .975;
+    if (last !== active) routes.push(pins[last]);
+    for (let j = 1; j < pins.length && routes.length < lines.length; j++) {
+      const pin = pins[(active + j) % pins.length];
+      if (!nearby(origin, pin) && !routes.some(other => nearby(other, pin))) routes.push(pin);
+    }
+    paths = routes.map(pin => arc(origin, pin));
+    lines.slice(paths.length).forEach(line => line.removeAttribute('d'));
+    travel = last === active ? 1 : 0;
     pins.forEach(({ el }, n) => {
       el.classList.toggle('current', n === active);
-      stops[n].hidden = n !== active;
+      el.classList.remove('pointed');
+      stops[n].classList.toggle('selected', n === active);
     });
-    targetYaw = pins[active].lon - .28;
-    targetTilt = pins[active].lat - .31;
+    choices.forEach(choice => {
+      if (Number(choice.dataset.stop) === active) choice.setAttribute('aria-current', 'true');
+      else choice.removeAttribute('aria-current');
+    });
+    showTalk(last === active ? talk : 0);
+    targetYaw = origin.lon - .28;
+    targetTilt = origin.lat - .31;
     invalidate();
   };
   previous.addEventListener('click', () => select(active - 1));
   next.addEventListener('click', () => select(active + 1));
+  more.addEventListener('click', () => showTalk(talk + 1));
+  if (typeof picker.showModal === 'function') {
+    choose.hidden = false;
+    choose.addEventListener('click', () => {
+      picker.showModal();
+      picker.scrollTop = 0;
+    });
+    picker.addEventListener('click', e => {
+      if (e.target === picker) picker.close();
+    });
+    picker.addEventListener('close', () => choose.focus({ preventScroll: true }));
+    // Typing a letter cycles through matching destinations in the visible list.
+    picker.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey || !/^[a-z]$/i.test(e.key)) return;
+      const start = choices.findIndex(choice => choice === e.target) + 1;
+      const match = [...choices.slice(start), ...choices.slice(0, start)]
+        .find(choice => choice.textContent?.trim().toLowerCase().startsWith(e.key.toLowerCase()));
+      match?.focus();
+    });
+    choices.forEach(choice => choice.addEventListener('click', () => {
+      picker.close();
+      select(Number(choice.dataset.stop));
+    }));
+  }
   index.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     select(active + (event.key === 'ArrowLeft' ? -1 : 1));
     if (event.target instanceof HTMLAnchorElement) {
-      stops[active].querySelector('a')?.focus({ preventScroll: true });
+      talks[active][talk].querySelector('a')?.focus({ preventScroll: true });
+    } else if (event.target === more && more.hidden) {
+      next.focus({ preventScroll: true });
     }
   });
   index.dataset.ready = '';
   select(0);
 
+  function closest(e: PointerEvent, radius: number) {
+    const rect = host.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) / (rect.width * .46);
+    const y = (e.clientY - rect.top - rect.height / 2) / (rect.width * .46);
+    let nearest = -1;
+    pins.forEach(({lon, lat}, i) => {
+      const p = position(lon, lat, longitude, tilt);
+      const distance = Math.hypot(p.x - x, p.y - y);
+      if (p.z > 0 && distance < radius) {
+        nearest = i;
+        radius = distance;
+      }
+    });
+    return nearest;
+  }
+
+  function pointAt(i: number) {
+    host.classList.toggle('pointing', i >= 0);
+    pins.forEach(({ el }, n) => el.classList.toggle('pointed', n === i));
+  }
+  host.addEventListener('pointerleave', () => pointAt(-1));
   // Native vertical scrolling stays available even when a swipe starts on the globe.
   host.addEventListener('pointerdown', e => {
     if (e.button || !e.isPrimary || !host.closest('.projecting')) return;
+    pointAt(-1);
     drag = { x: e.clientX, yaw, pointer: e.pointerId };
     host.setPointerCapture(e.pointerId);
   });
   host.addEventListener('pointermove', e => {
+    if (!drag && e.pointerType === 'mouse' && host.closest('.projecting')) pointAt(closest(e, .08));
     if (!drag || drag.pointer !== e.pointerId) return;
     yaw = targetYaw = drag.yaw - (e.clientX - drag.x) * 3.8 / host.offsetWidth;
     invalidate();
@@ -95,20 +174,9 @@ export function orbit(host: HTMLElement, invalidate: () => void) {
       const distance = (i: number) => Math.abs(angle(pins[i].lon - .28 - yaw));
       select(pins.reduce((best, _, i) => distance(i) < distance(best) ? i : best, active));
     } else {
-      const rect = host.getBoundingClientRect();
-      const x = (e.clientX - rect.left - rect.width / 2) / (rect.width * .46);
-      const y = (e.clientY - rect.top - rect.height / 2) / (rect.width * .46);
-      let nearest = .16;
-      pins.forEach(({lon, lat}, i) => {
-        const p = position(lon, lat, yaw, tilt);
-        const distance = Math.hypot(p.x - x, p.y - y);
-        if (p.z > 0 && distance < nearest) {
-          nearest = distance;
-          select(i);
-        }
-      });
+      const i = closest(e, e.pointerType === 'mouse' ? .08 : .16);
+      select(i < 0 ? active : i);
     }
-    invalidate();
   });
 
   return {
@@ -127,7 +195,7 @@ export function orbit(host: HTMLElement, invalidate: () => void) {
       const ease = motion ? 1 - Math.exp(-elapsed * 6) : 1;
       yaw += angle(targetYaw - yaw) * ease;
       tilt += (targetTilt - tilt) * ease;
-      const longitude = yaw + rotation;
+      longitude = yaw + rotation;
       const radius = width * .46;
       pins.forEach(({el, lon, lat}) => {
         const p = position(lon, lat, longitude, tilt);
@@ -140,7 +208,7 @@ export function orbit(host: HTMLElement, invalidate: () => void) {
       travel = motion ? Math.min(1, travel + elapsed / 1.08) : 1;
       flight.style.opacity = '0';
       paths.forEach((path, i) => {
-        const current = i === previousCity && travel < 1;
+        const current = i === 0 && travel < 1;
         let d = '';
         let drawing = false;
         for (const {lon, lat, height} of path) {

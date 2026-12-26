@@ -30,6 +30,7 @@ export const GET: APIRoute = async ({ url }) => {
       slug: f.name.replace('.md', ''),
       presentation: data.presentation,
       conference: data.conference,
+      city: data.city,
       region: data.region,
       date: ymd(data.date),
       link: data.link,

@@ -10,6 +10,7 @@ export const GET: APIRoute = async () => {
     title: data.presentation,
     event: data.conference,
     region: data.region,
+    city: data.city,
     date: data.date.toISOString().slice(0, 10),
     link: data.link,
   }));

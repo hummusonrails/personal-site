@@ -1,11 +1,13 @@
 ---
 // Create or edit a talk (src/content/talks). Used by admin/talks/new and
 // admin/talks/[slug].
+import { cityNames } from '../../data/stops';
+
 interface Props {
   mode: 'new' | 'edit';
   slug?: string;
   sha?: string;
-  talk?: { presentation?: string; conference?: string; region?: string; date?: string; link?: string; image?: string };
+  talk?: { presentation?: string; conference?: string; city?: string; region?: string; date?: string; link?: string; image?: string };
 }
 const { mode, slug = '', sha = '', talk = {} } = Astro.props;
 const REGIONS: [string, string][] = [
@@ -32,6 +34,13 @@ const REGIONS: [string, string][] = [
           {REGIONS.map(([v, l]) => <option value={v} selected={talk.region === v}>{l}</option>)}
         </select>
       </div>
+    </div>
+    <div class="cms-form-group">
+      <label class="cms-label" for="city">City on the speaking globe (optional)</label>
+      <select class="cms-select" id="city">
+        <option value="">Leave off the globe</option>
+        {[...cityNames].sort().map(city => <option selected={talk.city === city}>{city}</option>)}
+      </select>
     </div>
     <div class="cms-form-row">
       <div class="cms-form-group">
@@ -114,6 +123,7 @@ const REGIONS: [string, string][] = [
 <script>
   import { api, esc, fmtDate, toast, watchDeploy } from '../../scripts/admin/cms';
   import { slugify } from '../../lib/cms/text';
+  import { recentTalksFrom, recordingId } from '../../lib/recordings';
 
   type Img = { name: string; path: string; url: string };
   const root = document.querySelector<HTMLElement>('.tf')!;
@@ -128,25 +138,24 @@ const REGIONS: [string, string][] = [
     presentation: $('presentation').value.trim(),
     conference: $('conference').value.trim(),
     region: $<HTMLSelectElement>('region').value,
+    city: $<HTMLSelectElement>('city').value || undefined,
     date: $('date').value,
     link: $('link').value.trim(),
     image: $('image').value || undefined,
   });
 
   // ---- live card
-  const youtubeId = (link: string) =>
-    link.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/live\/)([^&?/]+)/)?.[1] || null;
   function card() {
     const v = values();
-    const id = youtubeId(v.link);
+    const id = recordingId(v.link);
     const thumb = $<HTMLDivElement>('tf-thumb');
     thumb.style.backgroundImage = id ? `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)` : '';
-    thumb.textContent = id ? '' : v.link ? 'Not a YouTube link: listed without a video' : 'Add a YouTube link to show the video';
+    thumb.textContent = id ? '' : v.link ? 'Listed as an external link' : 'Add a YouTube link to show the video';
     $('tf-title').textContent = v.presentation || 'Presentation title';
-    $('tf-meta').textContent = [v.conference || 'Conference', v.region, v.date ? fmtDate(v.date) : ''].filter(Boolean).join(' • ');
-    const recent = v.date && new Date(v.date).getFullYear() >= new Date().getFullYear() - 1;
+    $('tf-meta').textContent = [v.conference || 'Conference', v.city || v.region, v.date ? fmtDate(v.date) : ''].filter(Boolean).join(' • ');
+    const recent = v.date && new Date(v.date).getUTCFullYear() >= recentTalksFrom;
     $('tf-hint').textContent = v.date
-      ? recent ? 'Shows under Recent talks with its video thumbnail.' : 'Shows in the Earlier talks list.'
+      ? recent ? 'Shows under Recent talks.' : 'Shows in the Earlier talks list.'
       : '';
   }
 
@@ -228,7 +237,9 @@ const REGIONS: [string, string][] = [
     const btn = $<HTMLButtonElement>('save-btn');
     btn.disabled = true;
     try {
-      const target = mode === 'edit' ? slug : slugify(`${v.presentation}-${v.conference}`);
+      // A long title can fill the slug on its own. Keep the date and city
+      // so repeat sessions at different venues get distinct files.
+      const target = mode === 'edit' ? slug : slugify([v.date, v.city, v.presentation, v.conference].filter(Boolean).join('-'));
       const res = await api<{ sha: string; commit: string; slug: string }>('/api/admin/talks', { json: { slug: target, frontmatter: v, sha: sha || undefined } });
       sha = res.sha;
       dirty = false;

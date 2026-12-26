@@ -1,5 +1,6 @@
 import {defineCollection, reference, z} from 'astro:content';
 import {glob} from 'astro/loaders';
+import { cityNames } from './data/stops';
 
 const authors = defineCollection({
     loader: glob({pattern: '**/*.md', base: './src/content/authors'}),
@@ -55,6 +56,8 @@ const talks = defineCollection({
   schema: z.object({
     presentation: z.string(),
     conference: z.string(),
+    // The globe needs coordinates for every named city. Leave online events unlocated.
+    city: z.enum(cityNames).optional(),
     region: z.string(),
     date: z.coerce.date(),
     link: z.string().url(),

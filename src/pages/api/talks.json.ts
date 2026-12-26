@@ -12,6 +12,7 @@ export async function GET() {
       conference: talk.data.conference,
       date: talk.data.date,
       region: talk.data.region,
+      city: talk.data.city,
       link: talk.data.link,
       image: talk.data.image,
     }));

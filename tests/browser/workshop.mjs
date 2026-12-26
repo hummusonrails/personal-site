@@ -196,6 +196,12 @@ async function examples(page) {
   await miles.locator('.run').click();
   await expect(miles.locator('output')).toHaveText('4,817 miles');
   await expect(miles.locator('li')).toContainText('Amsterdam → Denver');
+  await miles.locator('select').selectOption({ label: 'Bengaluru' });
+  await expect(miles.locator('.planned')).toHaveAttribute('d', /M.+M/);
+  await miles.locator('.run').click();
+  await expect(miles.locator('li').first()).toContainText('Denver → Bengaluru');
+  await miles.locator('select').selectOption({ label: 'Wisconsin Dells' });
+  await expect(miles.locator('[role=status]')).toContainText('Bengaluru to Wisconsin Dells');
   await miles.locator('[data-reset]').click();
   await expect(miles.locator('li')).toHaveCount(0);
 

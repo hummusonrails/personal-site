@@ -19,7 +19,6 @@ export function startShow() {
   const lab = show.querySelector<HTMLElement>('.workshop')!;
   const controls = lab.querySelector<HTMLElement>('.instruments')!;
   const motion = show.querySelector<HTMLButtonElement>('.stage-motion')!;
-  const dialog = show.querySelector('dialog');
   const stacked = matchMedia('(max-width: 850px), (max-aspect-ratio: 9/10)');
   const landscape = matchMedia('(min-width: 590px) and (max-height: 510px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -158,7 +157,7 @@ export function startShow() {
   new MutationObserver(invalidate).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('scroll', invalidate, { passive: true });
   document.addEventListener('visibilitychange', invalidate);
-  dialog?.addEventListener('toggle', invalidate);
+  show.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('close', invalidate));
   opening.addEventListener('pointermove', event => {
     if (!animate || event.pointerType === 'touch') return;
     hover = true;

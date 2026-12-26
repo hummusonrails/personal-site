@@ -2,6 +2,7 @@
 // previewing so both write exactly the same thing. Matches the collections in
 // content.config.ts.
 import matter from 'gray-matter';
+import { cityNames, type City } from '../../data/stops';
 export { slugify, readingStats } from './text';
 
 export const BLOG_DIR = 'src/content/blog';
@@ -73,6 +74,7 @@ export function blogFile(fields: BlogFields, content: string, existing: Record<s
 export interface TalkFields {
   presentation: string;
   conference: string;
+  city?: City;
   region: string;
   date: string;
   link: string;
@@ -83,6 +85,7 @@ export function talkFile(fields: TalkFields): string {
   return matter.stringify('', {
     presentation: fields.presentation.trim(),
     conference: fields.conference.trim(),
+    ...(fields.city ? { city: fields.city } : {}),
     region: fields.region,
     date: ymd(fields.date),
     link: fields.link.trim(),
@@ -95,6 +98,7 @@ export function talkProblems(f: Partial<TalkFields>): string[] {
   const out: string[] = [];
   if (!f.presentation?.trim()) out.push('Presentation title is required.');
   if (!f.conference?.trim()) out.push('Conference is required.');
+  if (f.city && !cityNames.includes(f.city)) out.push('Choose a city on the speaking globe or leave it blank.');
   if (!f.region) out.push('Region is required.');
   if (!f.date || !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) out.push('Date is required.');
   try {

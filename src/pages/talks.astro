@@ -3,15 +3,15 @@ import { getCollection } from 'astro:content';
 import RootLayout from '@/layouts/RootLayout.astro';
 import Credentials from '@/components/Credentials.astro';
 import { OFFERED_TALKS, TOPICS } from '@/data/speaking';
-import { recordingId } from '@/lib/recordings';
+import { archiveLinkLabel, recentTalksFrom, recordingId } from '@/lib/recordings';
 
 export const prerender = true;
 
 const talks = (await getCollection('talks'))
   .map(({ data }) => ({ ...data, youtubeId: recordingId(data.link) }))
   .sort((a, b) => b.date.getTime() - a.date.getTime());
-const recent = talks.filter(t => t.date.getUTCFullYear() >= 2022);
-const older = talks.filter(t => t.date.getUTCFullYear() < 2022);
+const recent = talks.filter(t => t.date.getUTCFullYear() >= recentTalksFrom);
+const older = talks.filter(t => t.date.getUTCFullYear() < recentTalksFrom);
 const first = recent.find(t => t.youtubeId);
 const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: day ? 'numeric' : undefined, timeZone: 'UTC',
@@ -98,11 +98,11 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
                   <span class="play-label"><span aria-hidden="true">▶</span><span class="sr-only">Play recording</span></span>
                 </>
               ) : (
-                <span>Event details</span>
+                <span>{archiveLinkLabel(talk.link)}</span>
               )}
             </div>
             <div class="track-copy"><h3>{talk.presentation}</h3>
-            <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.region}</p>
+            <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
             <time datetime={talk.date.toISOString()}>{formatDate(talk.date)}</time></div>
           </a>
         ))}
@@ -117,7 +117,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
           {older.map((talk) => (
             <a href={talk.link} target="_blank" rel="noopener noreferrer">
               <h3 class="font-semibold mb-2">{talk.presentation}</h3>
-              <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.region}</p>
+              <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
               <time class="text-sm text-dark-text-muted" datetime={talk.date.toISOString()}>{formatDate(talk.date, true)}</time>
               <span class="sr-only"> (opens in a new tab)</span>
             </a>

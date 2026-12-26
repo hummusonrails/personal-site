@@ -1,22 +1,21 @@
-import { geoInterpolate, geoDistance } from 'd3-geo';
+import { geoDistance, geoEquirectangular, geoPath } from 'd3-geo';
 import { stops } from '@/data/stops';
 import type { Runtime } from './runtime';
+
+// Clip great circles at the antimeridian so Pacific flights continue on the
+// opposite edge of the map instead of drawing a line through every continent.
+const draw = geoPath(geoEquirectangular()
+  .scale(1024 / (2 * Math.PI)).translate([512, 256]).precision(.1));
 
 // The map shares the globe's equirectangular texture. The path and length
 // come from a great circle on a sphere, not the length of a line on a map.
 export function flight(from: number, to: number) {
-  const [, origin, latA, lonA] = stops[from];
-  const [, destination, latB, lonB] = stops[to];
+  const { city: origin, lat: latA, lon: lonA } = stops[from];
+  const { city: destination, lat: latB, lon: lonB } = stops[to];
   const start: [number, number] = [lonA, latA];
   const end: [number, number] = [lonB, latB];
-  const point = geoInterpolate(start, end);
+  const path = draw({ type: 'LineString', coordinates: [start, end] }) ?? '';
   const miles = Math.round(3958.8 * geoDistance(start, end));
-  const path = Array.from({ length: 81 }, (_, i) => {
-    const [lon, lat] = point(i / 80);
-    const x = 512 + lon * 1024 / 360;
-    const y = 256 - lat * 512 / 180;
-    return (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2);
-  }).join('');
   return { origin, destination, path, miles };
 }
 

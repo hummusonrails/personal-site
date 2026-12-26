@@ -93,13 +93,79 @@ async function scenes(page) {
   await expect(city).toHaveText(firstCity);
   await expect.poll(() => page.locator('.flight-lines path').evaluateAll(paths => paths.some(p => p.getAttribute('d')?.length > 6))).toBe(true);
 
-  const talk = page.locator('.route-index li:visible a');
+  const talk = page.locator('.route-index li:visible a:visible');
   await talk.press('ArrowRight');
   await expect(city).not.toHaveText(firstCity);
   await expect(talk).toBeFocused();
   await talk.press('ArrowLeft');
   await expect(city).toHaveText(firstCity);
   await expect(talk).toBeFocused();
+
+  const allCities = page.getByRole('button', { name: `All ${cities.size} cities` });
+  const picker = page.getByRole('dialog', { name: 'Where I’ve spoken' });
+  assert.ok(cities.size >= 26);
+  await allCities.press('Enter');
+  await expect(picker).toBeVisible();
+  await expect(picker.locator('[aria-current]')).toContainText(firstCity);
+  const names = await picker.locator('[data-stop]').evaluateAll(buttons => buttons.map(b => b.firstChild.textContent.trim()));
+  assert.deepEqual(names, [...cities].sort((a, b) => a.localeCompare(b, 'en')));
+  await page.keyboard.press('b');
+  await expect(picker.getByRole('button', { name: /^Barcelona/ })).toBeFocused();
+  await page.keyboard.press('b');
+  await expect(picker.getByRole('button', { name: /^Bengaluru/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(allCities).toBeFocused();
+  const jump = async name => {
+    await allCities.click();
+    await picker.getByRole('button', { name: new RegExp('^' + name) }).click();
+    await expect(city).toHaveText(name);
+    await expect(allCities).toBeFocused();
+    await expect(talk).toHaveAttribute('href', /^https:/);
+  };
+  await jump('Wisconsin Dells');
+  await expect(page.locator('.next-talk')).toBeHidden();
+  await jump('Bengaluru');
+  await expect(talk).toHaveAttribute('href', /luma\.com/);
+  await jump('Athens');
+  const firstLink = await talk.getAttribute('href');
+  const more = page.getByRole('button', { name: /Next talk in Athens/ });
+  await more.press('Enter');
+  await expect(talk).not.toHaveAttribute('href', firstLink);
+  await expect(more).toBeFocused();
+  await more.press('Enter');
+  await expect(talk).toHaveAttribute('href', firstLink);
+  await talk.press('Enter');
+  await expect(frame).toBeVisible();
+  assert.equal(new URL(await frame.getAttribute('src')).searchParams.get('start'), '8151');
+  await page.keyboard.press('Escape');
+  await expect(talk).toBeFocused();
+  await jump('Minneapolis');
+  await talk.press('Enter');
+  await expect(frame).toBeVisible();
+  assert.equal(new URL(await frame.getAttribute('src')).searchParams.get('start'), '3484');
+  await page.keyboard.press('Escape');
+  await jump('Las Vegas');
+  await expect(talk).toContainText('x402 Payments with Ruby');
+  await jump(firstCity);
+
+  // Activate a specific projected marker, then spin the globe by hand.
+  const marker = page.locator('.city[title="Nairobi"]');
+  await expect(marker).toHaveCSS('opacity', '1');
+  const dot = await marker.boundingBox();
+  const pointer = phone ? page.touchscreen : page.mouse;
+  if (phone) await pointer.tap(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  else await pointer.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await expect(city).toHaveText('Nairobi');
+  const globe = await page.locator('.orbit').boundingBox();
+  await page.mouse.move(globe.x + globe.width * .7, globe.y + globe.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(globe.x + globe.width * .47, globe.y + globe.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await expect(city).not.toHaveText('Nairobi');
+  await jump(firstCity);
+  const appearanceCount = await page.locator('.route-talk a').count();
+  assert.ok(appearanceCount > cities.size);
+  console.log('PASS city list, repeat appearances, focus return and playback');
 
   const caption = page.locator('.gallery figcaption p');
   const photo = await caption.textContent();
@@ -122,6 +188,7 @@ async function scenes(page) {
   await page.mouse.up();
   await expect(caption).not.toHaveText(photo);
   console.log('PASS globe and gallery navigation, routes, drag and arrow keys');
+  return appearanceCount;
 }
 
 async function paintLights(page, curved) {
@@ -210,7 +277,7 @@ async function lights(page) {
 
 try {
   const page = await visit();
-  await scenes(page);
+  const appearanceCount = await scenes(page);
   const link = await lights(page);
   await page.goto(base + '/projects#life');
   await page.locator('.light-stage').click();
@@ -240,7 +307,25 @@ try {
   await expect(staticPage.locator('.route-index li:visible')).toHaveCount(await staticPage.locator('.city').count());
   await expect(staticPage.locator('[data-example=fleet]')).toHaveAttribute('href', /github\.com.*confidential-battleship/);
   assert.ok(await staticPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await expect(staticPage.locator('.route-talk a:visible')).toHaveCount(appearanceCount);
   await staticPage.close();
+
+  const about = await visit();
+  await about.goto(base + '/about');
+  const bio = about.locator('.bio-copy p:visible');
+  await expect(bio).toHaveCount(4);
+  await expect(bio.nth(1)).toContainText('full-stack developer');
+  await expect(bio.nth(1)).toContainText('New York');
+  await expect(bio.nth(1)).toContainText('developer experience engineering');
+  await expect(bio.nth(2)).toContainText('Station');
+  await expect(about.locator('.bio-copy .extended:visible')).toHaveCount(0);
+  await about.getByText('One sentence', { exact: true }).click();
+  await expect(bio).toHaveCount(1);
+  await about.getByText('Long version', { exact: true }).click();
+  await expect(about.locator('.bio-copy a[href*="vonage-ruby-sdk"]')).toBeVisible();
+  await expect(about.locator('.bio-copy .extended:visible')).toContainText(['Conversations API', 'Lead Developer Relations Engineer', 'coding bootcamp in 2017']);
+  await expect(about.locator('.bio-copy')).not.toContainText('under my belt');
+  await about.close();
   assert.deepEqual(errors, []);
   console.log('PASS blocked GPU, no JavaScript, working links and no errors');
 } finally {
