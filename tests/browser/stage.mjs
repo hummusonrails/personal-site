@@ -43,6 +43,9 @@ async function scenes(page) {
   await page.goto(base + '/');
   const show = page.locator('.show');
   await expect(show).toHaveClass(/projecting/);
+  // The production CSS bundles can arrive in a different order than in dev.
+  const nav = page.locator('.site-nav');
+  await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.stage-motion')).toHaveAttribute('data-paused', '');
   await expect(page.locator('.workshop')).toHaveAttribute('data-runtime', 'Rust / Wasm');
   assert.deepEqual([...modules], ['/wasm/workshop.wasm'], 'Only the shared runtime should load on arrival');
@@ -50,8 +53,10 @@ async function scenes(page) {
   if (phone) {
     await page.locator('#site-nav-burger').click();
     await expect(page.locator('.site-nav-links')).toBeVisible();
+    await expect(nav).toHaveCSS('background-color', 'rgb(7, 8, 13)');
     await page.locator('.site-nav-link').first().press('Escape');
     await expect(page.locator('.site-nav-links')).toBeHidden();
+    await expect(nav).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
   const watch = page.locator('.stage-watch');
   await watch.focus();

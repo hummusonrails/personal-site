@@ -1,5 +1,5 @@
 /* The opening is a dark stage in both reading themes. */
-.home-shell .site-nav, .show, .stage-cinema {
+.site-shell.home-shell .site-nav, .show, .stage-cinema {
   --ink: #fffaf1;
   --paper: #07080d;
   --accent-ink: #ff915c;
@@ -8,7 +8,7 @@
   color: var(--ink);
   color-scheme: dark;
 }
-.home-shell .site-nav {
+.site-shell.home-shell .site-nav {
   position: absolute;
   inset: 0 0 auto;
   padding-inline: var(--gutter);
@@ -16,7 +16,7 @@
   background: transparent;
   border: 0;
 }
-.home-shell .site-nav:has([data-open="true"]), .home-shell .site-nav-links[data-open="true"] { background: var(--paper); }
+.site-shell.home-shell .site-nav:has([data-open="true"]), .site-shell.home-shell .site-nav-links[data-open="true"] { background: var(--paper); }
 .opening {
   position: relative;
   display: grid;
@@ -179,7 +179,7 @@ body:has(.stage-cinema[open]) { overflow: hidden; }
   .stage-watch { gap: 8px; }
 }
 @media (max-width: 740px) and (orientation: portrait), (max-aspect-ratio: 11/10) {
-  .home-shell .site-nav { min-height: 68px; }
+  .site-shell.home-shell .site-nav { min-height: 68px; }
   .opening {
     min-height: 100svh;
     align-items: end;
@@ -216,7 +216,7 @@ body:has(.stage-cinema[open]) { overflow: hidden; }
   .stage-controls { bottom: 8px; }
 }
 @media (max-height: 600px) and (min-aspect-ratio: 11/10) {
-  .home-shell .site-nav { min-height: 54px; }
+  .site-shell.home-shell .site-nav { min-height: 54px; }
   .opening { min-height: 100svh; padding-block: 64px 54px; }
   .opening h1 { font-size: min(11vw, 16svh); }
   .stage-intro { margin-top: 13px; font-size: clamp(13px, 2.35vw, 15px); max-width: 54vw; }
@@ -277,6 +277,6 @@ body:has(.stage-cinema[open]) { overflow: hidden; }
 }
 
 @media (scripting: none) {
-  .home-shell .site-nav { position: static; background: var(--paper); }
+  .site-shell.home-shell .site-nav { position: static; background: var(--paper); }
   .stage-motion { display: none; }
 }
