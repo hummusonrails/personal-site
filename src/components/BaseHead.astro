@@ -23,6 +23,11 @@ const schema = !noindex && JSON.stringify(pageJsonLd({ ...Astro.props, descripti
 <meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
 <link rel="canonical" href={meta.canonical} />
 <link rel="preload" href="/fonts/Sohne-Buch.woff2" as="font" type="font/woff2" crossorigin />
+{Astro.url.pathname === '/' && <link rel="preload" href="/fonts/Anton-Latin.woff2" as="font" type="font/woff2" crossorigin />}
+
+{['/', '/projects', '/projects/'].includes(Astro.url.pathname) && (
+  <link rel="preload" href="/wasm/workshop.wasm" as="fetch" type="application/wasm" crossorigin />
+)}
 
 <script is:inline>
   (() => {
@@ -69,9 +74,8 @@ const schema = !noindex && JSON.stringify(pageJsonLd({ ...Astro.props, descripti
 <link rel="icon" type="image/png" sizes="32x32" href="/static/favicons/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/static/favicons/favicon-16x16.png" />
 <link rel="manifest" href="/static/favicons/site.webmanifest" />
-<link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#425d22" />
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8f7" />
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191c1b" />
+<link rel="mask-icon" href="/static/favicons/safari-pinned-tab.svg" color="#07080d" />
+<meta name="theme-color" content={Astro.url.pathname === '/' ? '#07080d' : '#0b0c10'} />
 <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Writing by Ben Greenberg" />
 <link rel="author" type="text/markdown" href={`${PROFILE.canonical}index.md`} title="Ben Greenberg’s profile" />
 <link rel="help" type="text/markdown" href={pathUrl('/llms.txt')} title="Site index for AI assistants" />

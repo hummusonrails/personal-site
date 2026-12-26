@@ -1,0 +1,50 @@
+---
+import { gallery, galleryWidths } from '@/data/gallery';
+import { CURRENT_RECOGNITION, PROFILE } from '@/data/profile';
+import '@/styles/community.css';
+---
+<section id="community" class="community" aria-labelledby="community-title">
+  <figure class="gallery" aria-label="Photos from workshops and conferences">
+    <div class="gallery-strip">
+      {gallery.map((photo, i) => (
+        <picture class="gallery-print" style={`--crop:${photo.position}`}>
+          <source type="image/avif"
+            srcset={galleryWidths(photo.width).map(w => `/previews/gallery-${photo.file}-${w}.avif ${w}w`).join(', ')}
+            sizes="(max-width: 670px) 77vw, (min-width: 1560px) 700px, 45vw" />
+          <img src={'/static/images/' + photo.file} width={photo.width} height={photo.height} alt={photo.alt}
+            loading="lazy" decoding="async" draggable="false" data-caption={photo.caption} data-order={i} />
+        </picture>
+      ))}
+    </div>
+    <figcaption class="journal-wrap" hidden>
+      <p aria-live="polite">{gallery[0].caption}</p>
+      <div>
+        <button type="button" aria-label="Previous photo">
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+        </button>
+        <button type="button" aria-label="Next photo">
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        </button>
+      </div>
+    </figcaption>
+  </figure>
+  <div class="journal-wrap community-story">
+    <div>
+      <h2 id="community-title">Before I was a developer, I was an educator and organizer.</h2>
+      <a href="/about" class="journal-link">More about me</a>
+    </div>
+    <div>
+      <p>I spent ten years teaching adults and organizing communities. In 2017 I was back in the classroom, this time learning Ruby and JavaScript.</p>
+      <p>I lead developer relations at Arbitrum and have built developer communities on four continents. Through <a href="/devrel">Yalla DevRel</a>, I help teams figure out where developers get stuck and build programs to support them.</p>
+      <p>I’m an {CURRENT_RECOGNITION[0]}, a {CURRENT_RECOGNITION[1]} and an {CURRENT_RECOGNITION[2]}.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href={`mailto:${PROFILE.email}`}>Get in touch</a>
+        <a class="journal-link" href="/devrel">Work with Yalla DevRel</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import { gallery } from '@/scripts/stage/gallery';
+  gallery(document.querySelector<HTMLElement>('.gallery')!);
+</script>

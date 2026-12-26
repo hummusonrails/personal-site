@@ -73,7 +73,12 @@ export default defineConfig({
         customPages: ['/invite', '/cups', '/cups/order'].map((path) => SITE_METADATA.siteUrl + path),
     }), react(), hostRoutes],
     // Tailwind 4, imported in src/styles/global.css.
-    vite: {plugins: [tailwindcss()]},
+    vite: {
+        plugins: [tailwindcss()],
+        // Preserve the workers’ import.meta.url references to their adjacent Wasm files.
+        optimizeDeps: {exclude: ['node-seal', '@jitl/quickjs-wasmfile-release-sync']},
+        worker: {format: 'es'},
+    },
     output: 'server',
     compressHTML: true,
     adapter: vercel({

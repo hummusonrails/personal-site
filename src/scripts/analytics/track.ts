@@ -61,7 +61,8 @@ function ignoredHere() {
 }
 
 function send(d: Record<string, unknown>) {
-  const body = JSON.stringify({ ...d, u: location.href });
+  // Fragments can contain a visitor's drawing for the light wall.
+  const body = JSON.stringify({ ...d, u: location.href.split('#')[0] });
   if (!navigator.sendBeacon?.('/api/p', new Blob([body], { type: 'text/plain' }))) {
     fetch('/api/p', { method: 'POST', body, keepalive: true }).catch(() => {});
   }

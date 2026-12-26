@@ -1,6 +1,8 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { join } from 'node:path';
+import { statSync } from 'node:fs';
 import sharp from 'sharp';
+import { gallery, galleryWidths } from '@/data/gallery';
 import { mediaPhotos } from '@/data/media';
 import { featuredShorts, featuredVideos } from '@/data/youtube';
 import { articleImages } from '@/lib/article-markup.mjs';
@@ -17,6 +19,10 @@ export const getStaticPaths: GetStaticPaths = async () => [
     params: { file: `stage-${width}.avif` },
     props: { source: 'ben.jpeg', width },
   })),
+  ...gallery.flatMap(photo => galleryWidths(photo.width).map(width => ({
+    params: { file: `gallery-${photo.file}-${width}.avif` },
+    props: { source: photo.file, width, quality: 56 },
+  }))),
   ...[180, 300, 480].map(width => ({
     params: { file: `book-${width}.avif` },
     props: { source: 'book_cover.png', width, quality: 60 },
@@ -41,10 +47,24 @@ export const getStaticPaths: GetStaticPaths = async () => [
   { params: { file: 'avatar.webp' }, props: { source: 'about_image.png', width: 96, height: 96 } },
 ];
 
+// Astro runs prerender routes on every request in development. Avoid making
+// the image encoder compete with the page and its demos on each reload.
+const previews = new Map<string, Uint8Array<ArrayBuffer>>();
+
 export const GET: APIRoute = async ({ params, props }) => {
   const { source, width, height, quality } = props;
-  const image = sharp(join(process.cwd(), 'public/static/images', source)).rotate().resize({ width, height });
+  const path = join(process.cwd(), 'public/static/images', source);
+  const key = import.meta.env.DEV ? params.file + ':' + statSync(path).mtimeMs : '';
   const avif = params.file?.endsWith('.avif');
-  const bytes = await (avif ? image.avif({ quality: quality ?? 52, effort: 4 }) : image.webp({ quality: quality ?? 78 })).toBuffer();
-  return new Response(new Uint8Array(bytes), { headers: { 'Content-Type': avif ? 'image/avif' : 'image/webp' } });
+  let bytes = previews.get(key);
+  if (!bytes) {
+    const image = sharp(path).rotate().resize({ width, height });
+    const preview = avif ? image.avif({ quality: quality ?? 52, effort: 4 }) : image.webp({ quality: quality ?? 78 });
+    bytes = new Uint8Array(await preview.toBuffer());
+    if (key) {
+      if (previews.size >= 40) previews.delete(previews.keys().next().value!);
+      previews.set(key, bytes);
+    }
+  }
+  return new Response(bytes, { headers: { 'Content-Type': avif ? 'image/avif' : 'image/webp' } });
 };

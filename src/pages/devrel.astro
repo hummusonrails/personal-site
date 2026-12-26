@@ -8,14 +8,15 @@ const call = 'https://calendar.google.com/appointments/schedules/AcZssZ3dnZ6Lyes
 
 <RootLayout title="Yalla DevRel | Developer relations consulting by Ben Greenberg"
   description="Ben Greenberg works with API, infrastructure and developer tool companies so more developers go from finding the product to building with it.">
-  <div class="section-container">
+  <div class="section-container consultancy">
     <header class="interior-title">
-      <h1>Yalla DevRel<span>.</span></h1>
-      <p>My consultancy for API, infrastructure and developer tool companies. I help developers go from finding your product to building with it.</p>
+      <h1>Yalla DevRel</h1>
+      <p>I work with API, infrastructure and developer tool companies. I find out where developers get stuck between signing up and making their first working request.</p>
       <div class="journal-actions">
-        <a class="journal-button" href={call}>Book a free call <span aria-hidden="true">↗</span></a>
-        <a class="journal-link" href={`${site}/scorecard`}>Score your own program <span aria-hidden="true">↗</span></a>
+        <a class="journal-button" href={call}>Book a free call</a>
+        <a class="journal-link" href={`${site}/scorecard`}>Score your own program</a>
       </div>
+      <img src="/previews/gallery-with_group.jpeg-860.avif" width="860" height="527" alt="Ben talking with developers at an event" />
     </header>
 
     <div class="devrel">
@@ -39,6 +40,11 @@ const call = 'https://calendar.google.com/appointments/schedules/AcZssZ3dnZ6Lyes
 </RootLayout>
 
 <style>
+  .consultancy { display: grid; grid-template-columns: .95fr 1fr; gap: 7vw; padding-block: clamp(42px, 5vw, 82px); }
+  .consultancy .interior-title h1 { font: 400 clamp(54px, 7.6vw, 112px)/1 var(--poster); text-transform: uppercase; letter-spacing: -.02em; margin-bottom: 24px; }
+  .consultancy header p { font-size: clamp(18px, 1.47vw, 22px); letter-spacing: -.02em; }
+  .consultancy img { margin-top: clamp(28px, 4vw, 58px); width: 100%; border-radius: 0; }
+  @media (max-width: 830px) { .consultancy { grid-template-columns: 1fr; gap: 0; } }
   .devrel { display: grid; gap: 2.2rem; max-width: 46rem; padding-top: 1.5rem; border-top: 1px solid var(--ink); }
   .devrel h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: .7rem; }
   .devrel p { color: var(--soft-ink); font-size: 1.05rem; line-height: 1.6; }

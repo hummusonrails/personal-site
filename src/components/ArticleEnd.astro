@@ -14,7 +14,7 @@ const { related, topic } = Astro.props;
     {related.map((post) => (
       <li><a href={`/blog/${post.id}`}>
         <FormattedDate date={post.data.date} />
-        <span>{post.data.title}</span><b aria-hidden="true">→</b>
+        <span>{post.data.title}</span>
       </a></li>
     ))}
   </ol>
@@ -35,7 +35,7 @@ const { related, topic } = Astro.props;
 <style>
   .article-end { padding-block: 1.5rem 2rem; }
   .article-end h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: 1rem; }
-  .article-end-newsletter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-block: 2rem 1.5rem; padding: 1.4rem 1.5rem; background: var(--panel); }
+  .article-end-newsletter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; margin-block: 2rem 1.5rem; padding-block: 1.4rem; border-block: 1px solid var(--rule); }
   .article-end-newsletter > div { flex: 1 1 18rem; }
   .article-end h3 { font: 400 1.6rem/1.15 var(--display); letter-spacing: -.035em; }
   .article-end p { color: var(--soft-ink); line-height: 1.6; }

@@ -8,15 +8,15 @@ export const prerender = true;
 <RootLayout title="About Ben Greenberg (@hummusonrails), Developer Relations Lead at Arbitrum"
   description={`Meet Ben Greenberg, ${PROFILE.headline}, and founder of Yalla DevRel. Learn about his work in developer communities and education.`}>
   <article class="journal-wrap about-spread">
-    <header class="journal-mast"><h1>About Ben<span>.</span></h1></header>
     <div class="about-columns">
       <figure><img src="/static/images/ben-mentoring.webp" width="720" height="711" fetchpriority="high" alt="Ben working through code with a developer at a workshop" /></figure>
-      <div><h2 class="desk-title">From the classroom<br /><em>to the terminal.</em></h2>
+      <div>
+        <h1 class="about-title">About Ben</h1>
         <div class="bio-text"><LengthBio /></div>
-        <div class="journal-actions"><a class="journal-button" href={`mailto:${PROFILE.email}`}>Email me <span aria-hidden="true">↗</span></a><a class="journal-link" href="/invite">Invite me to speak <span aria-hidden="true">→</span></a><a class="journal-link" href="/media">Get my media kit <span aria-hidden="true">→</span></a></div>
+        <div class="journal-actions"><a class="journal-button" href={`mailto:${PROFILE.email}`}>Email me</a><a class="journal-link" href="/invite">Invite me to speak</a><a class="journal-link" href="/media">Get my media kit</a></div>
       </div>
     </div>
-    <div class="desk-roles"><h2>Where I work</h2>{PROFILE.roles.map(role => <a href={'page' in role ? role.page : role.url}><span>{role.title}</span><strong>{role.org} {'page' in role ? '→' : '↗'}</strong></a>)}</div>
+    <div class="desk-roles"><h2>Where I work</h2>{PROFILE.roles.map(role => <a href={'page' in role ? role.page : role.url}><span>{role.title}</span><strong>{role.org}</strong></a>)}</div>
     <Credentials />
   </article>
 </RootLayout>

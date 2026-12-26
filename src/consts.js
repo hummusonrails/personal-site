@@ -11,7 +11,7 @@ export const SITE_METADATA = {
     theme: 'system', // Options: system, light, dark, Does not work yet
     siteUrl: 'https://www.bengreenberg.dev',
     siteRepo: 'https://github.com/hummusonrails/personal-site',
-    siteLogo: '/static/images/logo.png',
+    siteLogo: '/favicon.svg',
     socialBanner: '/static/images/twitter-card.png',
     locale: 'en-US',
 

@@ -1,0 +1,26 @@
+<div data-panel="pitgama" hidden>
+  <div class="clockface">
+    <svg viewBox="-240 -240 480 480" aria-hidden="true">
+      <circle r="133" fill="none" stroke="#e1c698" stroke-width=".7" opacity=".56"/>
+      <circle r="222" fill="none" stroke="#d6b890" stroke-width="3" stroke-dasharray="1 6" opacity=".5"/>
+      <g class="rays"></g>
+    </svg>
+    <div class="couplet" aria-live="polite" aria-atomic="true">
+      <div><span dir="rtl" lang="he"></span><span></span></div>
+      <div><span dir="rtl" lang="he"></span><span></span></div>
+    </div>
+  </div>
+  <div class="lab-tools">
+    <select aria-label="Pair order">
+      <option value="text">Verse order</option>
+      <option value="near">Fewest edits</option>
+      <option value="far">Most edits</option>
+    </select>
+    <div class="turn-page">
+      <button type="button" aria-label="Previous pair">←</button>
+      <output></output>
+      <button type="button" aria-label="Next pair">→</button>
+    </div>
+  </div>
+  <p role="status"></p>
+</div>

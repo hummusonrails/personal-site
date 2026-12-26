@@ -1,0 +1,52 @@
+---
+import { columns, rows, patterns, seed } from '@/lib/life';
+
+import { rules } from '@/scripts/lab/rules';
+const initial = new Uint8Array(columns * rows);
+seed(initial, 0);
+const cells = Array.from(initial, (live, i) => live ? `M${i % columns} ${Math.floor(i / columns)}h.85v.85h-.85Z` : '').join('');
+---
+<div class="life" role="group" aria-label="Conway’s Game of Life">
+  <div class="life-toolbar">
+    <select id="life-pattern" aria-label="Starting pattern">
+      {patterns.map((name, i) => <option value={i}>{name}</option>)}
+    </select>
+    <span class="life-runtime"></span>
+  </div>
+  <div class="life-grid">
+    <svg class="life-preview" viewBox={`0 0 ${columns} ${rows}`} role="img" aria-label="Two pulsars in Conway’s Game of Life">
+      <path d={cells} fill="currentColor"/>
+    </svg>
+    <canvas class="life-board" width="800" height="480" role="application"
+      aria-label="Draw cells" aria-describedby="paint-instructions" tabindex="0"></canvas>
+  </div>
+  <div class="life-tools">
+    <button type="button" data-action="play">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path class="pause" d="M2 1h4v14H2zm8 0h4v14h-4z"/>
+        <path class="resume" d="m2 1 13 7-13 7Z"/>
+      </svg>
+      <span>Play</span>
+    </button>
+    <button type="button" data-action="step">Step</button>
+    <button type="button" data-action="reset">Reset</button>
+    <button type="button" data-action="clear">Clear</button>
+    <span class="life-count">Gen <span>0</span></span>
+  </div>
+  <p id="paint-instructions">Tap or drag to draw. <span>Use the arrow keys to move and space to toggle a cell.</span></p>
+  <details class="life-rules">
+    <summary>Program the cells <span>B3/S23</span></summary>
+    <p>Write a JavaScript expression that returns true for a live cell in the next generation. <code>alive</code> is its state now. <code>neighbors</code> runs from 0 to 8.</p>
+    <textarea class="editor" aria-label="Cell rule" rows="3" maxlength="2000" spellcheck="false"
+      autocapitalize="off" autocomplete="off">{rules[0].expression}</textarea>
+    <div class="lab-tools">
+      <select aria-label="Load a rule">
+        {rules.map(rule => <option>{rule.name}</option>)}
+        <option disabled>Custom</option>
+      </select>
+      <button type="button" class="run">Apply rule</button>
+    </div>
+    <p role="status">QuickJS checks all 18 cases. The board uses the result on every step.</p>
+  </details>
+  <span class="sr-only life-status" role="status"></span>
+</div>

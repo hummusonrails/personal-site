@@ -1,0 +1,34 @@
+---
+import { stops } from '@/data/stops';
+---
+<div data-panel="miles" hidden>
+  <div class="itinerary">
+    <div><span>Flying from</span><strong></strong></div>
+    <label>Next stop
+      <select>
+        {stops.map(([, city], i) => <option value={i}>{city}</option>)}
+      </select>
+    </label>
+  </div>
+  <svg class="airspace" viewBox="110 0 564 300" aria-hidden="true">
+    <defs>
+      <pattern id="dots" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="1.4" fill="#87aeeb" />
+      </pattern>
+      <mask id="continents" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="512">
+        <image href="/previews/land.png" width="1024" height="512" />
+      </mask>
+    </defs>
+    <rect width="1024" height="512" fill="url(#dots)" mask="url(#continents)" opacity=".58" />
+    <g class="last-legs" />
+    <path class="planned" pathLength="1" />
+    {stops.map(([, , lat, lon]) => <circle class="airport" r="3.6" cx={512 + lon * 1024/360} cy={256 - lat * 512/180}/>)}
+  </svg>
+  <div class="lab-tools">
+    <button class="run" type="button">Check in</button>
+    <output aria-label="Miles balance"></output>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <p role="status"></p>
+  <ol class="manifest" aria-label="Latest check-ins"></ol>
+</div>

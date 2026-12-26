@@ -13,9 +13,8 @@ const initial = prompt && await guideReply(prompt, {
 ---
 
 <div class="cw-root" id="chat-widget" data-open={String(!!initial)}>
-  <button class="cw-pill" id="chat-widget-toggle" type="button" aria-expanded={String(!!initial)} aria-controls="chat-widget-panel">
-    <span class="cw-pill-dot" aria-hidden="true"></span>
-    Looking for something?
+  <button class="cw-open" id="chat-widget-toggle" type="button" aria-expanded={String(!!initial)} aria-controls="chat-widget-panel">
+    Search my talks, posts and workshops
   </button>
   <section class="cw-panel" id="chat-widget-panel" aria-label="Site guide">
     <header class="cw-head">
@@ -63,7 +62,7 @@ const initial = prompt && await guideReply(prompt, {
 
 <script>
   const root = document.getElementById('chat-widget')!;
-  const toggle = root.querySelector<HTMLButtonElement>('.cw-pill')!;
+  const toggle = root.querySelector<HTMLButtonElement>('.cw-open')!;
   const thread = root.querySelector<HTMLElement>('.chat-thread')!;
   const input = root.querySelector('input')!;
   const setOpen = (open: boolean, moveFocus = true) => {

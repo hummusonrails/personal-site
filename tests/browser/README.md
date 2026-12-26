@@ -8,16 +8,29 @@ External documents, including the player iframe, are controlled dependency fixtu
 Iframe boundary traversal and hit tests are not evidence of real YouTube playback.
 Manual play/pause/seek and focus appearance remain board #57.
 
-Use Node 22 and install dependencies plus Chromium:
+Use Node 22, Chromium and WebKit. Run the commands below from the project root.
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium webkit
 ASTRO_TELEMETRY_DISABLED=1 NODE_OPTIONS="--import $PWD/tests/browser/server-preload.mjs" npm run dev -- --config tests/browser/astro.config.mjs --host 127.0.0.1 --port 4356
 curl --fail http://127.0.0.1:4356/ > /dev/null # wait for a successful readiness response
-node tests/browser/journeys.mjs
+npm run test:browser
+npm run test:stage
+npm run test:stage -- --webkit
+npm run test:workshop
+npm run test:workshop -- --webkit
 npm run astro -- dev stop
 ```
+
+The stage and workshop scripts default to Chromium on desktop. The `--webkit`
+option uses a narrow viewport and touch input. `BROWSER_BASE_URL` changes
+the fixture origin. To verify the production workers and their Wasm paths,
+serve `.vercel/output/static` on loopback after `npm run build`. Set
+`WORKSHOP_ORIGIN=http://127.0.0.1:4361` for each workshop test if serving
+on port 4361. The stage suite needs an Astro server because the home page
+uses server rendering. Read the [implementation notes](../../docs/stage-and-workshops.md)
+for the behaviors under test.
 
 The browser config disables the development toolbar because it adds headings
 and accesses local storage. Production configuration is unchanged.
@@ -41,6 +54,6 @@ Other checks cover the skip link, the keyboard-operated site guide on a
 
 The runner reports every case independently, exits nonzero for any failure, and
 prints computed body/navigation colour observations. Source theme expectations
-come from global.css and journal.css; the menu breakpoint is global.css max-width
-860px, not journal.css's 759px editorial-layout breakpoint. Article expectations
-come from the source content collection metadata, not the rendered homepage.
+come from global.css and journal.css. The menu collapses at 860px in journal.css,
+and the editorial layout changes at 759px. The source content collection
+provides the expected article metadata.

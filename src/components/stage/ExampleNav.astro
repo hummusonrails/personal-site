@@ -1,0 +1,8 @@
+---
+import { experiments, original } from '@/data/experiments';
+---
+<nav class="lab-index" aria-label="Choose another example to run here">
+  {experiments.map(({ id, short, repo }) => (
+    <a href={original(repo)} data-example={id}>{short}</a>
+  ))}
+</nav>

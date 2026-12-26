@@ -19,11 +19,10 @@ const visibleShorts = shorts.filter(v => !unavailable.includes(v.id));
 <section class="yt" aria-labelledby="youtube-heading">
   <div class="yt-head">
     <div>
-      <p class="page-eyebrow">On air</p>
       <h2 class="yt-title" id="youtube-heading">{CHANNEL.name}<span class="sr-only"> on YouTube</span></h2>
-      <p class="yt-lede">Videos and shorts on AI, developer tools, and building in public.</p>
+      <p class="yt-lede">On YouTube I walk through the code behind my projects.</p>
     </div>
-    <a class="cta cta-primary" href={CHANNEL.url} target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a>
+    <a class="journal-link" href={CHANNEL.url} target="_blank" rel="noopener noreferrer">Subscribe on YouTube</a>
   </div>
   {visibleVideos.length > 0 && (
     <div class="yt-videos">
@@ -31,7 +30,6 @@ const visibleShorts = shorts.filter(v => !unavailable.includes(v.id));
         <a class="yt-card" href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">
           <span class="yt-thumb">
             <YouTubeThumbnail id={video.id} />
-            <span class="yt-play" aria-hidden="true">▶</span>
           </span>
           <span class="yt-card-title">{video.title}</span>
           <span class="yt-card-date"><FormattedDate date={video.published} /></span>

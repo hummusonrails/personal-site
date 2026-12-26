@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import { recordingId } from '@/lib/recordings';
+
+import { stops } from '@/data/stops';
+const archive = await getCollection('talks');
+const events = stops.map(([id, city, lat, lon]) => {
+  const talk = archive.find(talk => talk.id === id);
+  if (!talk) throw new Error(`Missing talk for ${city}: ${id}`);
+  return { city, lat, lon, ...talk.data, youtubeId: recordingId(talk.data.link) };
+});
+---
+<section class="road" id="speaking" aria-label="Speaking around the world">
+  <div class="journal-wrap scene-layout">
+    <div class="orbit" aria-hidden="true">
+      <img class="land-mask" src="/previews/land.png" width="1024" height="512" alt="" fetchpriority="low" />
+      <svg class="flight-lines" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1">
+        {events.map(() => <path />)}
+        <circle r="3.5" fill="#fff" opacity="0" />
+      </svg>
+      {events.map(({ city, lat, lon }) => (
+        <span class="city" data-lat={lat} data-lon={lon} style={`left: ${50 + lon / 3.6}%; top: ${50 - lat / 3.6}%`} title={city}></span>
+      ))}
+    </div>
+    <div class="route-index" role="group" aria-label="Selected appearances">
+      <ol aria-live="polite" aria-atomic="true">
+        {events.map(({ city, conference, presentation, date, link, youtubeId }) => (
+          <li>
+            <h2 class:list={{ long: city.length > 10 }}>{city}</h2>
+            <a href={link} data-youtube-id={youtubeId} data-title={presentation} data-conference={conference}>
+              <span class="sr-only">{youtubeId ? 'Play recording of' : 'Event details for'} </span>
+              {youtubeId && <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M1 1 13 8 1 15Z" /></svg>}
+              {presentation}
+            </a>
+            <p>{conference}, {date.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="route-controls">
+        <button type="button" aria-label="Previous city">
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12H3m8-8-8 8 8 8"/></svg>
+        </button>
+        <button type="button" aria-label="Next city">
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="scene-copy">
+      <p>I give keynotes, live coding talks and <a href="#workshop">hands-on workshops</a>. I can travel globally.</p>
+      <p>Browse <a href="/talks">talks and topics</a> or download my <a href="/media">speaker bio and photos</a>.</p>
+    </div>
+  </div>
+</section>

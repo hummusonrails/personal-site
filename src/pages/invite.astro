@@ -43,20 +43,20 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
 
 <RootLayout title="Invite Ben Greenberg to speak at your event"
   description="Send Ben Greenberg the date, city, audience and format of your conference, meetup, workshop or podcast.">
-  <div class="section-container">
+  <div class="section-container invitation">
     {sent ? (
       <header class="interior-title" role="status">
-        <h1>Got it, thanks<span>.</span></h1>
+        <h1>Got it, thanks</h1>
         <p>I’ll reply to the email address you gave me.</p>
         <div class="journal-actions">
-          <a class="journal-button" href="/media">Get my bio and photos <span aria-hidden="true">→</span></a>
-          <a class="journal-link" href="/talks">Watch a talk <span aria-hidden="true">→</span></a>
+          <a class="journal-button" href="/media">Get my bio and photos</a>
+          <a class="journal-link" href="/talks">Watch a talk</a>
         </div>
       </header>
     ) : (
       <>
         <header class="interior-title">
-          <h1>Invite me to speak<span>.</span></h1>
+          <h1>Invite me to speak</h1>
           <p>I can travel globally. You can also email me at <a class="modern-link" href={`mailto:${SITE_METADATA.email}`}>{SITE_METADATA.email}</a>.</p>
         </header>
 
@@ -106,7 +106,7 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
           <label class="invite-company" aria-hidden="true">Company
             <input name="company" tabindex="-1" autocomplete="off" />
           </label>
-          <div class="wide"><button class="journal-button" type="submit">Send invitation <span aria-hidden="true">→</span></button></div>
+          <div class="wide"><button class="journal-button" type="submit">Send invitation</button></div>
         </form>
       </>
     )}
@@ -114,6 +114,15 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
 </RootLayout>
 
 <style>
+  .invitation { padding-block: clamp(38px, 5.5vw, 90px); }
+  .invitation .interior-title h1 { margin: 0 0 24px -.02em; font: 400 clamp(50px, 7.8vw, 115px)/1.03 var(--poster); text-transform: uppercase; letter-spacing: -.018em; text-wrap: balance; }
+  .invitation header p { font-size: clamp(17px, 1.45vw, 23px); letter-spacing: -.015em; }
+  @media (min-width: 960px) {
+    .invitation:has(form) { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0 7vw; }
+    .invitation :is(form, .invite-problem) { grid-column: 2; }
+    .invitation header { grid-row: 1/4; }
+    .invitation .interior-title h1 { text-wrap: initial; }
+  }
   .invite-form { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1.5rem; max-width: 46rem; }
   .invite-form label { display: block; min-width: 0; font-weight: 500; }
   .invite-form .wide { grid-column: 1 / -1; }

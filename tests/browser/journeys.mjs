@@ -6,9 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { substackPosts, youtubeVideos } from './feed-fixtures.mjs';
 
 const base = process.env.BROWSER_BASE_URL ?? 'http://127.0.0.1:4356';
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ['--renderer-process-limit=1', '--num-raster-threads=2', '--mute-audio', '--enable-unsafe-swiftshader'] });
 const results = [];
-const headings = { '/blog': 'Articles & essays', '/talks': 'Conference talks.', '/projects': 'Developer Workshops', '/book': 'Vector Search with JavaScript', '/about': 'About Ben.', '/media': 'Media kit' };
+const headings = { '/blog': 'Articles & essays', '/talks': 'Conference talks', '/projects': 'Developer Workshops', '/book': 'Vector Search with JavaScript', '/about': 'About Ben', '/media': 'Media kit' };
 const sections = [['Speaking', '/talks'], ['Writing', '/blog'], ['Workshops', '/projects'], ['Book', '/book'], ['About', '/about'], ['Media kit', '/media']];
 const posts = (await Promise.all((await readdir('src/content/blog')).filter(f => f.endsWith('.md')).map(async file => {
   const { data } = matter(await readFile(`src/content/blog/${file}`, 'utf8'));
@@ -172,16 +172,19 @@ await run('organizer and all shared navigation pairs', async ctx => {
   }
 });
 const expectedColors = {
-  light: { body: ['rgb(20, 20, 23)', 'rgb(255, 255, 255)'], nav: ['rgb(25, 29, 27)', 'rgb(246, 248, 247)'] },
-  dark: { body: ['rgb(245, 239, 230)', 'rgb(20, 19, 17)'], nav: ['rgb(245, 247, 244)', 'rgb(25, 28, 27)'] },
+  light: { body: ['rgb(20, 20, 23)', 'rgb(255, 255, 255)'], shell: ['rgb(23, 23, 26)', 'rgb(247, 245, 240)'] },
+  dark: { body: ['rgb(245, 239, 230)', 'rgb(20, 19, 17)'], shell: ['rgb(250, 248, 242)', 'rgb(11, 12, 16)'] },
 };
 async function checkTheme(page, theme, phase) {
   assert.equal(await page.locator('html').getAttribute('data-theme'), theme, phase);
-  const colors = await page.evaluate(() => Object.fromEntries([['body','body'],['nav','.site-nav']].map(([name,sel]) => {
+  const colors = await page.evaluate(() => Object.fromEntries([['body','body'],['shell','.site-shell'],['nav','.site-nav']].map(([name,sel]) => {
     const style = getComputedStyle(document.querySelector(sel)); return [name,[style.color,style.backgroundColor]];
   })));
   console.log('COLORS', theme, new URL(page.url()).pathname, phase, JSON.stringify(colors));
-  assert.deepEqual(colors, expectedColors[theme], phase);
+  // The opening stays dark in both reading themes. Its nav sits over the photograph.
+  const nav = new URL(page.url()).pathname === '/'
+    ? ['rgb(255, 250, 241)', 'rgba(0, 0, 0, 0)'] : expectedColors[theme].shell;
+  assert.deepEqual(colors, { ...expectedColors[theme], nav }, phase);
 }
 for (const theme of ['dark', 'light']) await run(`theme persistence and computed colours: ${theme}`, async () => {
   const ctx = await context({ colorScheme: theme === 'dark' ? 'light' : 'dark' });

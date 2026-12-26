@@ -1,0 +1,42 @@
+---
+import { rooms, starter } from '@/scripts/lab/microphone';
+---
+<div data-panel="ruby" hidden>
+  <div class="lab-tools">
+    <select aria-label="Audience">
+      {rooms.map(room => <option>{room.name}</option>)}
+    </select>
+    <button type="button" data-reset>Reset code</button>
+  </div>
+  <svg class="audience" viewBox="0 0 480 222" role="img" aria-label="Microphone at seat 1, 4">
+    <defs>
+      <g id="seat">
+        <rect x="-14" y="-10" width="28" height="20" rx="6" fill="#242835" />
+        <path d="M-14 3v3q0 5 5 5h18q5 0 5-5V3" stroke="#515463" stroke-width="2" fill="none" />
+      </g>
+    </defs>
+    {Array.from({length: 50}, (_, i) => (
+      <use href="#seat" x={33 + (i%10) * 46} y={27 + Math.floor(i/10) * 42} />
+    ))}
+    <polyline stroke="#ff9864" fill="none" stroke-width="2.5" stroke-linejoin="round" />
+    {Array.from({length: 4}, (_, i) => (
+      <g class="listener">
+        <circle r="16" fill="#ff9557" />
+        <text text-anchor="middle" fill="#140d0a" font-size="18" font-weight="600" y="6">{i + 1}</text>
+      </g>
+    ))}
+    <g class="microphone">
+      <circle r="18" fill="#fffaf1" />
+      <g fill="none" stroke="#0c0e18" stroke-width="2">
+        <rect x="-3" y="-10" width="6" height="12" rx="3" fill="#0c0e18" />
+        <path d="M-7-3v2a7 7 0 0 0 14 0v-2M0 6v5m-4 0h8" />
+      </g>
+    </g>
+  </svg>
+  <textarea class="editor" aria-label="Ruby method" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" maxlength="4000">{starter}</textarea>
+  <div class="lab-tools">
+    <button type="button" class="run">Run Ruby</button>
+    <button type="button" data-solve>Show solution</button>
+  </div>
+  <p role="status"></p>
+</div>

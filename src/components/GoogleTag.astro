@@ -12,7 +12,8 @@ const src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 const start = `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', ${JSON.stringify(id)});`;
+gtag('config', ${JSON.stringify(id)}, location.hash.startsWith('#lights=')
+  ? { page_location: location.href.split('#')[0] } : {});`;
 // the tag is added by the script so the browser's mark is read before anything loads
 const guarded = `(() => {
   try { if (localStorage.getItem(${JSON.stringify(skipKey)}) === '1') return; } catch {}

@@ -9,12 +9,12 @@ import {SITE_METADATA} from "../consts";
 import type { PageMetadata as Props } from '@/lib/structured-data';
 ---
 
-<html lang={SITE_METADATA.language} class="scroll-smooth">
+<html lang={SITE_METADATA.language}>
     <head>
         <BaseHead {...Astro.props} />
     </head>
     <body>
-        <div class="site-shell">
+        <div class:list={["site-shell", { "home-shell": Astro.url.pathname === "/" }]}>
             <a class="journal-skip" href="#main-content">Skip to content</a>
             <SiteNav />
             <main class="site-main" id="main-content" tabindex="-1">

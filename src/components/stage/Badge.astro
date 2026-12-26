@@ -1,0 +1,92 @@
+<div data-panel="badge" hidden>
+  <div class="lanyard">
+    <div class="swing">
+      <div class="clip" aria-hidden="true"></div>
+      <div class="print">
+        <canvas width="960" height="1184" role="img" aria-label="Sample badge"></canvas>
+      </div>
+    </div>
+  </div>
+  <form class="lab-tools" autocomplete="off">
+    <label for="badge-name">Name</label>
+    <input id="badge-name" dir="auto" required maxlength="24" spellcheck="false" value="Ada" />
+    <button type="submit" class="run" disabled>Check in</button>
+  </form>
+  <p role="status">Loading Rust and Go…</p>
+  <div class="lab-tools">
+    <button type="button" data-save disabled>Save badge as PNG</button>
+    <button type="button" data-reset disabled>Clear list</button>
+  </div>
+</div>
+
+<style>
+  [data-panel="badge"] { max-width: 470px; margin: auto; }
+  .lanyard {
+    display: grid;
+    justify-items: center;
+    perspective: 880px;
+    padding-bottom: 18px;
+    mask-image: linear-gradient(transparent, black 11%);
+    user-select: none;
+  }
+  .swing {
+    --turn: 0deg;
+    --twist: 0deg;
+    --shine: 65%;
+    position: relative;
+    padding-top: 63px;
+    width: min(70%, max(174px, 27svh));
+    transform-origin: 50% 0;
+    transform: rotateZ(var(--turn)) rotateY(var(--twist));
+    cursor: grab;
+    touch-action: pan-y pinch-zoom;
+  }
+  .swing:active { cursor: grabbing; }
+  .swing::before, .swing::after {
+    content: '';
+    width: 27px;
+    height: 115px;
+    position: absolute;
+    bottom: calc(100% - 45px);
+    left: calc(50% - 13px);
+    transform-origin: center bottom;
+    transform: rotate(-28deg);
+    box-shadow: inset 2px 1px 4px #ffad82,inset -2px -1px 4px #8f2b00;
+    background:
+      repeating-linear-gradient(20deg,#0002 0 1px,transparent 1px 3px),
+      linear-gradient(90deg,#de4611,#ff783b 22%,#ff6826 65%,#af3005);
+  }
+  .swing::after { transform: rotate(24deg); }
+  .clip {
+    position: absolute;
+    left: 50%;
+    top: 35px;
+    width: 24px;
+    height: 44px;
+    transform: translateX(-50%);
+    border-radius: 3px 3px 55% 55%;
+    border: 1px solid #777880;
+    background: linear-gradient(#7c8388,#ececee 15%,#676968 22%,#1b191a 48%,#77797a 56%,#c4c5c3 78%,#3a3835 99%);
+    box-shadow: 0 2px 3px #0a0c1e94;
+    z-index: 1;
+  }
+  .print { position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 15px 27px #0006; }
+  .print::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(114deg, transparent 39%, #c6f4ff50 49%, #fff5 51%, #ffe4c02b 55%, transparent 63%);
+    background-size: 340% 100%;
+    background-position: var(--shine) 50%;
+    mix-blend-mode: soft-light;
+    box-shadow: inset 0 1px 2px #fffc, inset 0 -1px 2px #cce3feaa;
+    border-radius: inherit;
+  }
+  .print canvas { display: block; width: 100%; height: auto; }
+  form input {
+    min-width: 0; width: 60px; flex: 1;
+    border: 0; border-bottom: 1px solid #fffc;
+    background: transparent; padding: 6px 0;
+    font-size: 23px;
+  }
+</style>

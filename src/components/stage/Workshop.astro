@@ -1,0 +1,171 @@
+---
+import { programs } from '@/scripts/lab/programs';
+import Badge from './Badge.astro';
+import Microphone from './Microphone.astro';
+import Miles from './Miles.astro';
+import Pitgama from './Pitgama.astro';
+import Life from './Life.astro';
+import Navigation from './ExampleNav.astro';
+import { experiments, original } from '@/data/experiments';
+import { coordinate, lengths } from '@/scripts/lab/fleet';
+import '@/styles/scenes.css';
+import '@/styles/workshop.css';
+
+interface Props { standalone?: boolean }
+const { standalone = false } = Astro.props;
+const first = standalone ? 'fleet' : 'life';
+const sliders = ['Builds with a bug', 'Test catches a bug', 'False alarms on good builds'];
+---
+<section id="workshop" class="workshop" data-start={first} aria-label="Run a workshop in your browser">
+  <div class="journal-wrap scene-layout">
+    {standalone && <Navigation />}
+    <div class="scene-copy lab-copy">
+      {experiments.map(({ id, title, intro, tryIt, repo }) => (
+        <div data-description={id} hidden={id !== first}>
+          <h2 tabindex="-1">{title}</h2>
+          <p>{intro}</p>
+          <p>{tryIt}</p>
+          <div class="lab-links">
+            {id === 'life' && <button type="button" class="light-stage" hidden>Light the stage</button>}
+            {id !== 'algorithms' && <button type="button" data-source={id} aria-haspopup="dialog" hidden>View code</button>}
+            <a href={original(repo)}>{id === 'ruby' ? 'Ruby bot on GitHub' : 'GitHub'}</a>
+            {id === 'fleet' && <a href="https://hummusonrails.github.io/confidential-battleship-arbitrum/">Onchain game</a>}
+            {id === 'pitgama' && <a href="https://www.sefaria.org/Ecclesiastes.3.2-8?lang=bi">Read on Sefaria</a>}
+            {id === 'vectors' && <a href="/book">My book</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="instruments">
+      <noscript><p>These examples need JavaScript to run. You can read the code for each one on GitHub.</p></noscript>
+      <div data-panel="life" hidden={standalone}><Life /></div>
+      <div data-panel="fleet" role="group" aria-label="Encrypted fleet" hidden={!standalone}>
+        <div class="fleet-toolbar">
+          <ol class="fleet-ships" aria-label="Ship lengths from top left to bottom right">
+            {lengths.map(length => <li aria-label={'Ship of length ' + length}>{Array.from({ length }, () => <span />)}</li>)}
+          </ol>
+          <button type="button" class="fleet-restart">New fleet</button>
+        </div>
+        <div class="fleet-grid">
+          <span></span>
+          {Array.from({ length: 8 }, (_, col) => <span aria-hidden="true">{col + 1}</span>)}
+          {Array.from('ABCDEFGH', (label, row) => (
+            <Fragment>
+              <span aria-hidden="true">{label}</span>
+              {Array.from({ length: 8 }, (_, col) => (
+                <button type="button" aria-label={coordinate(row * 8 + col)} tabindex={row || col ? -1 : 0}></button>
+              ))}
+            </Fragment>
+          ))}
+        </div>
+        <p role="status">Loading the encrypted board…</p>
+      </div>
+
+      <div data-panel="algorithms" hidden>
+        <div class="lab-tools">
+          <select aria-label="JavaScript example">
+            {programs.map(item => <option>{item.name}</option>)}
+          </select>
+          <button type="button" data-reset>Restore code</button>
+        </div>
+        <textarea class="editor" aria-label="JavaScript function body" maxlength="8000" rows="10"
+          wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        <div class="lab-tools runner">
+          <button type="button" class="run">Run code</button>
+          <p role="status"></p>
+        </div>
+        <div class="plot" role="img"></div>
+        <input type="range" aria-label="Recorded frame" min="0" hidden />
+      </div>
+
+      <div data-panel="vectors" hidden>
+        <label for="search-articles">Topic</label>
+        <input type="search" id="search-articles" value="AI agents" maxlength="120" autocomplete="off" />
+        <p role="status"></p>
+        <ol class="matches"></ol>
+        <button class="run" type="button" hidden>Try again</button>
+      </div>
+
+      <Badge />
+      <Pitgama />
+      <div data-panel="dilemma" hidden>
+        <div class="lab-tools">
+          <label for="strategy">Opponent</label>
+          <select id="strategy">
+            <option value="copy">Copies your last move</option>
+            <option value="cooperate">Always cooperates</option>
+            <option value="defect">Always defects</option>
+            <option value="grudge">Holds a grudge</option>
+          </select>
+        </div>
+        <dl class="scores">
+          <div><dt>You</dt><dd>0</dd></div>
+          <div><dt>Opponent</dt><dd>0</dd></div>
+        </dl>
+        <ol class="rounds">
+          {Array.from({ length: 5 }, (_, i) => <li><span>—</span><b>Round {i + 1}</b><span>—</span></li>)}
+        </ol>
+        <p role="status"></p>
+        <div class="lab-tools">
+          <button type="button" class="run" data-move="0">Cooperate</button>
+          <button type="button" class="run" data-move="1">Defect</button>
+          <button type="button" data-reset>Restart</button>
+        </div>
+      </div>
+
+      <div data-panel="bayes" hidden>
+        <div class="chance"><strong></strong> chance of a bug after a failure</div>
+        <canvas width="1200" height="300" aria-hidden="true"></canvas>
+        <div class="key"><span>Bug caught</span><span>False alarm</span><span>Pass</span></div>
+        <p role="status"></p>
+        {sliders.map((label, i) => (
+          <div class="range">
+            <label for={'chance-' + i}>{label}</label>
+            <output for={'chance-' + i}></output>
+            <input type="range" id={'chance-' + i} min="1" max={i === 0 ? 99 : 100} value={[5, 94, 10][i]} />
+          </div>
+        ))}
+      </div>
+
+      <Microphone />
+      <Miles />
+      <div data-panel="readability" hidden>
+        <label for="paragraph">Your text</label>
+        <textarea id="paragraph" maxlength="10000" rows="5" spellcheck="false" autocomplete="off">I teach Rust by asking a room full of developers to bring a handful of pixels to life. With two or three neighbors a cell survives. With exactly three, a new cell is born.</textarea>
+        <dl class="scores">
+          <div><dt>Reading ease</dt><dd></dd></div>
+          <div><dt>US grade level</dt><dd></dd></div>
+        </dl>
+        <div class="lab-tools">
+          <p role="status"></p>
+          <button type="button">Reset</button>
+        </div>
+      </div>
+
+      <div data-panel="x402" hidden>
+        <div class="range">
+          <label for="budget">Agent’s limit</label>
+          <output for="budget"></output>
+          <input type="range" id="budget" min="0" max="10" value="5" />
+        </div>
+        <ol class="exchange"></ol>
+        <p role="status"></p>
+        <div class="lab-tools">
+          <button type="button" class="run" data-send>Send request</button>
+          <button type="button" data-reset>Start over</button>
+        </div>
+      </div>
+    </div>
+    {!standalone && <Navigation />}
+  </div>
+
+  <dialog class="code-view" aria-labelledby="source-name">
+    <div class="code-header">
+      <h2 id="source-name"></h2>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+    <div class="source-code"></div>
+    <a href="/projects">Workshop on GitHub</a>
+  </dialog>
+</section>

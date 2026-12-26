@@ -1,37 +1,37 @@
 [
   {
-    "title": "Vector Search Workshop with Node.js",
-    "description": "Workshop on building a vector search engine with Node.js",
+    "title": "Vector search with Node.js",
+    "description": "Turn text into embeddings, index them in Couchbase and find nearby documents.",
     "link": "https://github.com/hummusonrails/vector-search-nodejs-workshop"
   },
   {
-    "title": "X402 Demo on Arbitrum",
-    "description": "Demonstration of the Google AP2 protocol and the x402 standard",
+    "title": "HTTP 402 on Arbitrum",
+    "description": "Follow an agent from its first request through a payment and a retry using x402.",
     "link": "https://github.com/hummusonrails/x402-demo-arbitrum"
   },
   {
-    "title": "Prisoner's Dilemma Workshop - Arbitrum",
-    "description": "Interactive workshop exploring game theory concepts onchain",
+    "title": "Prisoner’s dilemma",
+    "description": "Write a smart contract to settle a game between two people who can’t see each other’s moves.",
     "link": "https://github.com/hummusonrails/arbitrum-prisoners-dilemma-workshop"
   },
   {
-    "title": "Arbitrum Developer Tooling Workshop",
-    "description": "Hands-on workshop covering essential developer tooling for smart contracts",
+    "title": "Arbitrum developer tools",
+    "description": "Write contracts in Solidity and Rust and connect both to a frontend in a GitHub Codespace.",
     "link": "https://github.com/hummusonrails/arbitrum-devtooling-workshop"
   },
   {
-    "title": "Stylus Workshop: Game of Life",
-    "description": "Build Conway's Game of Life using Rust and deployed to Arbitrum Stylus",
+    "title": "Game of Life in Rust",
+    "description": "Build a cellular automaton and deploy it to Arbitrum with Stylus.",
     "link": "https://github.com/hummusonrails/stylus-workshop-gol"
   },
   {
-    "title": "WasmCloud Workshop",
-    "description": "Get started with wasmCloud, an orchestrator for WebAssembly",
+    "title": "An introduction to wasmCloud",
+    "description": "Build a small database and an HTTP server as separate WebAssembly components.",
     "link": "https://github.com/hummusonrails/wasmcloud-workshop-wasmio"
   },
   {
-    "title": "Couchbase Capella with Terraform",
-    "description": "Infrastructure as code example for Couchbase Capella deployment",
+    "title": "Couchbase with Terraform",
+    "description": "Provision a Capella database using infrastructure as code.",
     "link": "https://github.com/hummusonrails/couchbase-capella-terraform-example"
   }
 ]

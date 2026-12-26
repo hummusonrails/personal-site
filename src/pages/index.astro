@@ -2,6 +2,10 @@
 import RootLayout from "@/layouts/RootLayout.astro";
 import '@/styles/home.css';
 import ChatWidget from "@/components/ChatWidget.astro";
+import Road from "@/components/stage/Road.astro";
+import Workshop from "@/components/stage/Workshop.astro";
+import Opening from "@/components/stage/Opening.astro";
+import Community from "@/components/stage/Community.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { SITE_METADATA } from '@/consts';
 import { getCollection } from 'astro:content';
@@ -25,79 +29,53 @@ const latestPosts = posts
 ---
 
 <RootLayout title={SITE_METADATA.title} description={SITE_METADATA.description}>
+  <div class="show">
+    <canvas class="stage-projection" aria-hidden="true"></canvas>
+    <Opening />
+    <Road />
+    <Workshop />
+  </div>
+
+  <Community />
+
+  <div id="writing">
+  <SubstackFeed server:defer>
+    <SubstackFeedFallback slot="fallback" />
+  </SubstackFeed>
+
   <div class="journal-wrap">
-    <header class="journal-mast">
-      <h1>Ben Greenberg<span>.</span></h1>
-      <p>Developer, author <br />&amp; speaker</p>
-    </header>
-    <section class="journal-feature" aria-labelledby="intro-title">
-      <picture class="lead-portrait">
-        <source type="image/avif"
-          srcset="/previews/event-420.avif 420w, /previews/event-680.avif 680w, /previews/event-880.avif 880w, /previews/event-1240.avif 1240w"
-          sizes="(min-width: 1440px) 660px, (min-width: 760px) 46vw, 90vw" />
-        <img
-          src="/static/images/ben-event.webp" srcset="/static/images/ben-event-small.webp 620w, /static/images/ben-event.webp 1240w"
-          sizes="(min-width: 1440px) 660px, (min-width: 760px) 46vw, 90vw"
-          alt="Ben Greenberg in a busy indoor venue" width="1240" height="744"
-          loading="eager" fetchpriority="high"
-        />
-      </picture>
-      <div class="journal-intro">
-        <h2 id="intro-title">I teach what <br /><em>I build.</em></h2>
-        <p>I lead developer relations at Arbitrum. Here I share code, talks, and workshops on vector search, AI agents, and the communities around developer tools.</p>
-        <div class="journal-actions">
-          <a class="journal-button" href="/invite">Invite me to speak <span aria-hidden="true">→</span></a>
-          <a class="journal-link" href="/blog">Read my writing <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="desk-speaking" aria-labelledby="speaking-title">
-      <div class="speaking-copy">
-        <p class="folio-label"><span aria-hidden="true"></span> Speaking &amp; teaching</p>
-        <h2 id="speaking-title">In front of<br /><em>a room.</em></h2>
-        <p>From ETHDenver to PyCon Kenya, I teach through live code, questions from the room, and workshops where everyone builds something.</p>
-        <div class="journal-actions"><a href="/talks" class="journal-button">See my talks <span aria-hidden="true">→</span></a><a href="/projects" class="journal-link">Browse workshops <span aria-hidden="true">→</span></a></div>
-        <a href="/media" class="organizer-link">Hosting an event? Get my bio and photos →</a>
-      </div>
-      <picture>
-        <source type="image/avif"
-          srcset="/previews/stage-440.avif 440w, /previews/stage-720.avif 720w, /previews/stage-1080.avif 1080w, /previews/stage-1422.avif 1422w"
-          sizes="(min-width: 1440px) 680px, (min-width: 760px) 48vw, 90vw" />
-        <img src="/static/images/ben.jpeg" width="1422" height="946" loading="lazy" decoding="async" alt="Ben presenting a technical talk on stage" />
-      </picture>
-    </section>
-
     <div class="journal-desk">
       <section class="desk-writing" aria-labelledby="latest-writing">
-        <div class="desk-heading"><h2 id="latest-writing">Latest writing</h2><a class="journal-link" href="/blog">All posts <span aria-hidden="true">→</span></a></div>
+        <div class="desk-heading"><h2 id="latest-writing">Latest writing</h2><a class="journal-link" href="/blog">All posts</a></div>
         <ol class="desk-posts">
           {latestPosts.map(post => (
             <li><a href={`/blog/${post.id}`}>
               <FormattedDate date={post.data.date} />
-              <span>{post.data.title}</span><b aria-hidden="true">↗</b>
+              <span>{post.data.title}</span>
             </a></li>
           ))}
         </ol>
       </section>
       <a href="/book" class="desk-book">
-        <div><p class="folio-label">The Pragmatic Bookshelf</p><h2>Vector Search<br /><em>with JavaScript</em></h2><span class="journal-link">Inside the book <span aria-hidden="true">→</span></span></div>
+        <div><h2>Vector Search<br /><em>with JavaScript</em></h2><span class="journal-link">Inside the book</span></div>
         <picture>
-          <source type="image/avif" srcset="/previews/book-180.avif 180w, /previews/book-300.avif 300w" sizes="(max-width: 759px) 105px, 150px" />
+          <source type="image/avif" srcset="/previews/book-180.avif 180w, /previews/book-300.avif 300w, /previews/book-480.avif 480w" sizes="(max-width: 820px) 37vw, 15vw" />
           <img src="/static/images/vector-book.webp" alt="" width="300" height="360" loading="lazy" decoding="async" />
         </picture>
       </a>
     </div>
   </div>
 
-  <SubstackFeed server:defer>
-    <SubstackFeedFallback slot="fallback" />
-  </SubstackFeed>
+  </div>
 
   <YouTubeFeed server:defer>
     <YouTubeSection slot="fallback" />
   </YouTubeFeed>
 
   <ChatWidget />
+  <script>
+    import { startShow } from "@/scripts/stage/show";
+    startShow();
+  </script>
 
 </RootLayout>

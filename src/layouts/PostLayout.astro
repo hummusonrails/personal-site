@@ -1,5 +1,4 @@
 ---
-import SectionContainer from "../components/SectionContainer.astro";
 import Link from "../components/Link.astro";
 import RootLayout from "./RootLayout.astro";
 import FormattedDate from "../components/FormattedDate.astro";
@@ -44,17 +43,11 @@ export const prerender = true;
 
 <RootLayout title={`${post.title} | ${article.authors.join(', ')}`} description={post.summary}
   canonicalUrl={post.canonicalUrl} image={post.image} {article}>
-  <SectionContainer>
     <ScrollTopAndComments />
     <article class="section-container animate-fade-in">
       <div class="max-w-4xl mx-auto">
         <!-- Article Header -->
         <header class="mb-10">
-          <div class="mb-3">
-            <div class="text-sm text-dark-text-muted font-mono">
-              <FormattedDate date={post.date} />
-            </div>
-          </div>
           <h1 class="post-title">{post.title}</h1>
 
           <!-- Authors -->
@@ -79,6 +72,7 @@ export const prerender = true;
                 </div>
               </div>
             ))}
+            <span class="text-dark-text-secondary"><FormattedDate date={post.date} /></span>
           </div>
         </header>
 
@@ -110,7 +104,6 @@ export const prerender = true;
         </footer>
       </div>
     </article>
-  </SectionContainer>
 </RootLayout>
 
 <script>
@@ -129,6 +122,8 @@ export const prerender = true;
 </script>
 
 <style>
+  .section-container { padding-block: clamp(38px, 6vw, 84px); }
+  .section-container .prose { margin-inline: auto; font-size: clamp(17px, 1.48vw, 21px); color: var(--ink); max-width: 70ch; overflow-wrap: anywhere; }
   .section-container h1.post-title {
     font: 400 clamp(2.125rem, 1.5rem + 2.75vw, 3.625rem) / 1.08 var(--display);
     letter-spacing: -0.045em;

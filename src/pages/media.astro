@@ -9,17 +9,17 @@ const bios = [
   {
     label: 'Short',
     hint: 'Session listings and social cards',
-    text: 'Ben Greenberg builds developer communities on four continents. He leads developer relations, wrote Vector Search with JavaScript (The Pragmatic Bookshelf), and teaches hands-on workshops.',
+    text: 'Ben Greenberg leads developer relations at Arbitrum. He wrote Vector Search with JavaScript for The Pragmatic Bookshelf and teaches hands-on coding workshops.',
   },
   {
     label: 'Medium',
     hint: 'Conference programs and podcast intros',
-    text: 'Ben Greenberg is a developer relations lead, author, and teacher who builds developer communities on four continents. He wrote Vector Search with JavaScript for The Pragmatic Bookshelf and has delivered talks and workshops across North America, Europe, Africa, and Asia, from vector search deep dives to community keynotes. He is an OpenAI Codex Ambassador, a Docker Captain, an Agentic AI Foundation Ambassador, and a former Ruby Central board member.',
+    text: 'Ben Greenberg leads developer relations at Arbitrum and wrote Vector Search with JavaScript for The Pragmatic Bookshelf. He has given talks and workshops on AI agents, search and developer communities across North America, Europe, Africa and Asia. He is an OpenAI Codex Ambassador, a Docker Captain, an Agentic AI Foundation Ambassador, and a former Ruby Central board member.',
   },
   {
     label: 'Long',
     hint: 'Event sites and speaker pages',
-    text: "Ben Greenberg is a developer relations lead, author, and teacher who builds developer communities on four continents. He currently leads developer relations at Arbitrum and wrote Vector Search with JavaScript, published by The Pragmatic Bookshelf. Over the past decade Ben has helped developers ship real things through conference talks, hands-on workshops, open source contributions, and a steady stream of writing on AI, developer experience, and community building. He is an OpenAI Codex Ambassador, a Docker Captain, an Agentic AI Foundation Ambassador, and a former Ruby Central board member. A second-career developer, he brings a people-first perspective to developer tooling.",
+    text: "Ben Greenberg leads developer relations at Arbitrum and founded the consultancy Yalla DevRel. He is the author of Vector Search with JavaScript, published by The Pragmatic Bookshelf. He has taught developers on four continents, from live coding sessions on building a search engine to workshops on writing smart contracts in Rust. Before becoming a software developer, Ben spent a decade as an educator and organizer. He writes about technology and ethics in his newsletter, Code and Conduct. Ben is an OpenAI Codex Ambassador, a Docker Captain, an Agentic AI Foundation Ambassador and a former Ruby Central board member.",
   },
 ];
 
@@ -28,7 +28,7 @@ const bios = [
 
 <RootLayout title="Ben Greenberg media kit | Speaker bio and photos" description="Ben Greenberg’s bios in three lengths, photos to download and the details event organizers and press ask for.">
   <div class="page-frame">
-    <p class="page-eyebrow">Press &amp; organizers</p>
+
     <h1 class="page-title-display">Media kit</h1>
     <p class="page-lede">
       Bios and photos for event organizers and press. Photos may be used for
@@ -41,9 +41,9 @@ const bios = [
       <h2 id="mk-bios" class="mk-heading">Bios</h2>
       <div class="mk-bios">
         {bios.map((bio) => (
-          <article class="mk-bio tile">
+          <article class="mk-bio">
             <div class="mk-bio-head">
-              <h3 class="tile-eyebrow">{bio.label}</h3>
+              <h3>{bio.label}</h3>
               <button class="mk-copy" type="button">Copy<span class="sr-only"> {bio.label.toLowerCase()} bio</span></button>
             </div>
             <p class="tile-body">{bio.text}</p>
@@ -102,36 +102,23 @@ const bios = [
 
 <style>
   .mk-section { margin-top: 3rem; }
-  .mk-heading {
-    font-family: var(--font-display);
-    font-weight: 700;
-    text-transform: uppercase;
-    font-size: 1.4rem;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-    margin-bottom: 1.2rem;
-  }
-  .mk-bios { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-  .mk-bio-head { display: flex; align-items: center; justify-content: space-between; }
-  .mk-copy {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent-text);
-    background: none;
-    border: 1px solid var(--dark-border);
-    border-radius: 0.4rem;
-    padding: 0.5rem 0.75rem;
-    cursor: pointer;
-  }
-  .mk-copy:hover { border-color: var(--accent); }
-  .mk-hint { font-size: 0.8rem; color: var(--text-muted); margin: 0; }
-  .mk-photos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  .mk-photo { display: block; border: 1px solid var(--dark-border); border-radius: 0.8rem; overflow: hidden; text-decoration: none; }
-  .mk-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .mk-photo:hover { border-color: var(--accent); }
-  .mk-photo-caption { display: block; padding: 0.6rem 0.8rem; font-size: 0.82rem; color: var(--text-secondary); }
+  .page-frame .page-title-display { font: 400 clamp(58px, 7.8vw, 118px)/1.05 var(--poster); text-transform: uppercase; letter-spacing: -.02em; }
+  .page-lede { font-size: clamp(17px, 1.5vw, 22px); }
+  .mk-heading { font: 400 clamp(32px, 3.1vw, 48px)/1.08 var(--display); letter-spacing: -.04em; margin-bottom: 22px; }
+  .mk-bios { display: grid; gap: 32px 4vw; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mk-bio { border-top: 1px solid var(--rule); padding-top: 10px; }
+  .mk-bio-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .mk-bio-head h3 { font-size: clamp(22px, 1.9vw, 28px); letter-spacing: -.035em; font-weight: 500; }
+  .mk-copy { min-height: 44px; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
+  .mk-copy:hover { color: var(--accent-ink); }
+  .mk-hint { font-size: 14px; color: var(--soft-ink); margin-top: 14px; }
+  .tile-body { font-size: clamp(17px, 1.32vw, 20px); line-height: 1.52; letter-spacing: -.01em; }
+  .mk-photos { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%,250px), 1fr)); }
+  .mk-photo { display: block; }
+  .mk-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+  .mk-photo:hover { color: var(--accent-ink); }
+  .mk-photo-caption { display: block; padding-block: 12px; font-size: 16px; text-decoration: underline; text-underline-offset: .2em; }
+  @media(max-width: 900px) { .mk-bios { grid-template-columns: 1fr; } }
   .mk-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; max-width: 44rem; }
   .mk-facts li { color: var(--text-secondary); line-height: 1.5; }
   .mk-facts b { color: var(--text-primary); font-weight: 600; display: inline-block; min-width: 6.5rem; }

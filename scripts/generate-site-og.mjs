@@ -1,26 +1,40 @@
-// Rebuild the portfolio's default social card from the same event portrait as the homepage.
+// With npm run dev running, use node scripts/generate-site-og.mjs [local URL].
+// Photograph the actual opening so the type, crop and lighting stay in sync.
+import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const portrait = await sharp('public/static/images/ben-event.webp')
-  .resize(560, 336)
-  .png()
-  .toBuffer();
+const site = new URL(process.argv[2] || 'http://localhost:4321');
+if (!['127.0.0.1', 'localhost', '[::1]'].includes(site.hostname)) throw Error('Use the local dev server');
 
-const type = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="#f6f8f7"/>
-  <g fill="#191d1b">
-    <text x="55" y="65" font-family="sans-serif" font-size="27">@hummusonrails</text>
-    <text x="48" y="200" font-family="Georgia,serif" font-size="122" letter-spacing="-6">Ben Greenberg<tspan fill="#425d22">.</tspan></text>
-    <path d="M54 234H1146" stroke="#191d1b"/>
-    <text x="655" y="381" font-family="Georgia,serif" font-size="68">I teach what</text>
-    <rect x="655" y="457" width="173" height="7" fill="#d5f64d"/>
-    <text x="655" y="457" font-family="Georgia,serif" font-style="italic" font-size="68" fill="#425d22">I build.</text>
-    <text x="655" y="523" font-family="sans-serif" font-size="25">Developer, author &amp; speaker</text>
-    <text x="655" y="562" font-family="sans-serif" font-size="21">bengreenberg.dev</text>
-  </g>
-</svg>`);
-
-await sharp(type)
-  .composite([{ input: portrait, left: 54, top: 264 }])
-  .png({ palette: true, quality: 95 })
-  .toFile('public/static/images/twitter-card.png');
+const browser = await chromium.launch({
+  args: ['--renderer-process-limit=1', '--num-raster-threads=2', '--mute-audio', '--enable-unsafe-swiftshader'],
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 630 }, colorScheme: 'light', reducedMotion: 'reduce',
+  });
+  await page.route('**/*', route => new URL(route.request().url()).origin === site.origin
+    ? route.continue() : route.abort());
+  await page.goto(site.href, { waitUntil: 'load' });
+  await page.addStyleTag({ content: `
+    .site-nav-links, .opening .journal-actions, .stage-controls, astro-dev-toolbar { display:none!important }
+    .home-shell .site-nav { min-height:100px }
+    .site-wordmark { font-size:23px }
+    .opening { min-height:630px; height:630px; padding-block:56px 0 }
+    .opening h1 { font-size:142px }
+    .stage-intro { font-size:25px; margin-top:30px }
+  ` });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    if (!document.fonts.check('142px Anton')) throw Error('Missing poster font');
+    await document.querySelector('.stage-speaker img').decode();
+    const lights = new Image();
+    lights.src = '/static/images/stage-lights.webp';
+    await lights.decode();
+  });
+  sharp.concurrency(2);
+  await sharp(await page.screenshot()).png({ palette: true, quality: 98 })
+    .toFile('public/static/images/twitter-card.png');
+} finally {
+  await browser.close();
+}
