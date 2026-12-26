@@ -1,0 +1,12 @@
+---
+interface Props { item: string }
+---
+<div class="reel-nav" hidden>
+  {['Previous', 'Next'].map((action, i) => (
+    <button type="button" data-step={i ? 1 : -1} aria-label={action + ' ' + Astro.props.item}>
+      <svg aria-hidden="true" width="27" height="23" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d={i ? 'M1 12H26L15 1M26 12 15 23' : 'M27 12H2L13 1M2 12 13 23'} />
+      </svg>
+    </button>
+  ))}
+</div>

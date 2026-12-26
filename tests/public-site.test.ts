@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parseHTML } from 'linkedom';
 import { beforeAll, expect, test } from 'vitest';
+import { unzipSync, strFromU8 } from 'fflate';
+import { mediaPhotos, bios, photoUsage } from '@/data/media';
 import remoteImages from '@/data/article-images.json';
 import { PROFILE } from '@/data/profile';
 import { SITE_ORIGIN } from '@/lib/site-url';
@@ -137,10 +139,31 @@ test('public pages have distinct metadata, one h1, an unbroken outline and worki
 });
 
 test('photo previews are smaller than the originals that visitors can still download', () => {
-  for (const photo of documentAt('/media').querySelectorAll('a[download]')) {
+  const photos = documentAt('/media').querySelectorAll('a.mk-photo[download]');
+  expect(photos).toHaveLength(mediaPhotos.length);
+  for (const photo of photos) {
     const full = photo.getAttribute('href')!;
     const preview = photo.querySelector('img')!.getAttribute('src')!;
     expect(preview).toMatch(/^\/previews\//);
     expect(statSync(root + preview).size).toBeLessThan(statSync(root + full).size);
   }
+});
+
+test('the downloadable kit has the same originals, usage terms and bios as the media page', () => {
+  const doc = documentAt('/media');
+  const zip = href(doc, 'a[download][href$=".zip"]');
+  expect(zip).toBe('/ben-greenberg-media-kit.zip');
+  const files = unzipSync(readFileSync(root + zip));
+  expect(Object.keys(files)).toHaveLength(mediaPhotos.length + bios.length + 1);
+  expect(strFromU8(files['Read me.txt'])).toContain(photoUsage);
+  for (const { file } of mediaPhotos) {
+    const original = readFileSync(root + '/static/images/' + file);
+    expect(original.equals(files['Photos/' + file]), file).toBe(true);
+  }
+  expect(doc.querySelectorAll('.mk-copy')).toHaveLength(bios.length);
+  const paragraphs = doc.querySelectorAll('.mk-bio .tile-body');
+  bios.forEach(({ label, text }, index) => {
+    expect(strFromU8(files['Bios/' + label + '.txt']).trim()).toBe(text);
+    expect(paragraphs[index].textContent).toBe(text);
+  });
 });

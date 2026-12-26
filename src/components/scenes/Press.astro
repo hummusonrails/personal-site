@@ -1,0 +1,138 @@
+---
+import FormattedDate from '../FormattedDate.astro';
+import Arrows from './Arrows.astro';
+import Motion from './Motion.astro';
+
+interface Props {
+  entries: { slug: string; excerpt?: string; data: { date: Date; title: string; summary: string } }[];
+}
+const { entries } = Astro.props;
+const first = entries[0];
+---
+
+<section class="scene press" aria-labelledby="writing">
+  <div class="desk">
+    <h1 class="poster" id="writing">Articles <span>&amp; essays</span></h1>
+    <div class="latest" aria-live="polite" aria-atomic="true">
+      {entries.map(({ slug, data, excerpt }, i) => (
+        <div data-essay={excerpt || data.summary} aria-hidden={i !== 0 ? "true" : "false"}>
+          <FormattedDate date={data.date} />
+          <h2 style={`--story-name: article-${slug}`}><a href={'/blog/' + slug}>{data.title}</a></h2>
+          <div class="journal-actions">
+            <a href={'/blog/' + slug} class="journal-button">Read article</a>
+            <a class="journal-link" href="#articles">Browse all</a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <Arrows item="article" />
+  </div>
+  <a class="editions" href={'/blog/' + first.slug} tabindex="-1" aria-label={'Read ' + first.data.title} draggable="false">
+    <canvas aria-hidden="true"></canvas>
+    <div class="proof" aria-hidden="true">
+      <i>Ben Greenberg</i>
+      <strong>{first.data.title}</strong>
+      <small>{first.excerpt || first.data.summary}</small>
+    </div>
+  </a>
+  <Motion />
+</section>
+
+<script>
+  import { writing } from '@/scripts/scenes/press';
+  const root = document.querySelector<HTMLElement>('.press');
+  if (root) writing(root);
+</script>
+<style>
+  .press {
+    display: flex;
+    align-items: center;
+    background:
+      linear-gradient(to bottom, #07080de6, transparent 24%, transparent 69%, #07080da6),
+      radial-gradient(ellipse 44% 65% at 92% 43%, #ca642b 0%, #62280d 43%, transparent 98%),
+      radial-gradient(ellipse 50% 40% at 64% 68%, #493c38, transparent 90%),
+      #09090c;
+    min-height: 100svh;
+    padding: max(108px, 13svh) var(--gutter) clamp(60px, 9svh, 120px);
+  }
+  .desk { position: relative; z-index: 1; width: 41%; }
+  .poster { font-size: clamp(88px, min(10.1vw, 16svh), 180px); }
+  .poster span { display: block; }
+  .latest { margin-top: clamp(24px, 4.2svh, 54px); display: grid; }
+  [data-essay] { grid-area: 1/1; display: flex; flex-direction: column; }
+  [data-essay][aria-hidden="true"] { visibility: hidden; }
+  .latest h2 { flex: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .press:not([data-still]) [aria-hidden="false"] h2 { view-transition-name: var(--story-name); }
+  }
+  .latest :global(time) { color: var(--soft-ink); font-size: 16px; }
+  .latest h2 {
+    font: 400 clamp(26px, min(2.25vw, 4.4svh), 42px)/1.15 Georgia, serif;
+    letter-spacing: -.032em;
+    text-wrap: pretty;
+    max-width: 28ch;
+    margin: 10px 0 0;
+  }
+  .latest h2 a:hover { color: var(--accent-ink); }
+  .desk :global(.reel-nav) { margin-top: clamp(20px, 4svh, 52px); }
+  .press a.editions {
+    position: absolute; right: -6%; top: 52%; transform: translateY(-50%);
+    width: 64%; height: min(87svh, 58vw, 1040px);
+    user-select: none; touch-action: pan-y pinch-zoom; -webkit-user-drag: none;
+  }
+  /* The canvas includes space for a flying sheet. Only the stack itself
+     should activate the article link, leaving the margins free for scrolling. */
+  .press a.editions { pointer-events: none; }
+  .editions::after { content: ""; position: absolute; inset: 8% 18% 8% 14%; pointer-events: auto; }
+  .editions[data-drag] { cursor: grabbing; }
+  .editions canvas { width: 100%; height: 100%; mask-image: linear-gradient(to right, transparent 1%, #000 19%); }
+  .editions canvas[data-render] + .proof { display: none; }
+  .proof {
+    position: absolute; inset: 12% auto auto 46%; transform: translateX(-50%) rotate(7deg);
+    height: 76%; aspect-ratio: .72; container-type: size;
+    background: linear-gradient(120deg, #fffaf0, #e9d7ba);
+    color: #171410;
+    box-shadow: 1px 8px 0 #dac09c, 2px 12px 0 #846043, 0 20px 45px #10050399;
+    font-family: Georgia, serif; overflow: hidden;
+  }
+  .proof > * { display: block; margin: 5cqw 6cqw; }
+  .proof i { font-size: 5cqw; border-bottom: 3px double; }
+  .proof strong { font-size: 8cqw; line-height: 1.06; }
+  .proof small { font-size: 3.65cqw; columns: 2; border-top: 2cqw solid #df4f1c; padding-top: 4cqw; line-height: 1.24; }
+  @media (max-width: 860px) {
+    .press {
+      flex-direction: column; align-items: stretch; justify-content: center;
+      padding: 50px var(--gutter) 38px;
+      background: radial-gradient(ellipse 86% 42% at 75% 26%, #be5222, #6c2b0f 42%, transparent 91%), #09090c;
+    }
+    .press a.editions {
+      order: -1; position: relative; inset: auto; transform: none;
+      margin: 0 calc(-1 * var(--gutter)); width: 100vw; height: min(45svh, 98vw, 580px);
+    }
+    .editions canvas { mask-image: none; }
+    .editions::after { inset: 8% 9%; }
+    .desk { width: 100%; }
+    .poster { font-size: 12.25vw; white-space: nowrap; }
+    .poster span { display: inline; }
+    .latest h2 { font-size: clamp(23px, 5.95vw, 35px); margin-top: 6px; max-width: 36ch; }
+    .latest :global(time) { font-size: 15px; }
+    .desk :global(.reel-nav), .latest { margin-top: 19px; }
+    .proof { left: 50%; }
+  }
+  @media (max-height: 800px) and (max-width: 600px) {
+    .press { padding-bottom: 23px; }
+    .press a.editions { height: max(245px, 41svh); }
+    .desk :global(.reel-nav), .latest { margin-top: 14px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .press { padding-top: 68px; flex-direction: row; align-items: center; justify-content: start; }
+    .press a.editions {
+      position: absolute; left: auto; right: -5%; top: 51%; transform: translateY(-50%);
+      width: 57%; height: min(100svh, 58vw); margin: 0;
+    }
+    .desk { width: 53%; }
+    .poster { font-size: 6.55vw; }
+    .latest h2 { font-size: clamp(19px, 3.2vw, 24px); }
+    .desk :global(.reel-nav), .latest, .press .journal-actions { margin-top: 12px; }
+  }
+</style>

@@ -3,6 +3,8 @@ import BaseHead from '../components/BaseHead.astro';
 import SiteNav from '../components/SiteNav.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import '../styles/journal.css';
+import '../styles/openings.css';
+import { hasOpening } from '@/lib/scene';
 
 import {SITE_METADATA} from "../consts";
 
@@ -14,7 +16,7 @@ import type { PageMetadata as Props } from '@/lib/structured-data';
         <BaseHead {...Astro.props} />
     </head>
     <body>
-        <div class:list={["site-shell", { "home-shell": Astro.url.pathname === "/" }]}>
+        <div class:list={["site-shell", { "home-shell": Astro.url.pathname === "/", "scene-shell": hasOpening(Astro.url.pathname) }]}>
             <a class="journal-skip" href="#main-content">Skip to content</a>
             <SiteNav />
             <main class="site-main" id="main-content" tabindex="-1">

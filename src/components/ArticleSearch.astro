@@ -1,0 +1,94 @@
+---
+interface Props { count: number }
+---
+<div id="article-search" hidden>
+  <div class="query">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.55" fill="none">
+      <circle cx="10" cy="10" r="7" /><path d="m15 15 7 7" />
+    </svg>
+    <input type="search" placeholder={`Search all ${Astro.props.count} articles`} aria-label="Search all articles" aria-controls="matches" maxlength="160" />
+  </div>
+  <p role="status"></p>
+  <ol id="matches" hidden></ol>
+</div>
+<script>
+  import { indexArticles, matchedExcerpt, type Article } from '@/scripts/lab/articles';
+  import { loadRuntime } from '@/scripts/lab/runtime';
+
+  const block = document.querySelector<HTMLElement>('#article-search');
+  if (block) setup(block);
+
+  function setup(root: HTMLElement) {
+    const input = root.querySelector('input')!;
+    const status = root.querySelector('[role="status"]')!;
+    const results = root.querySelector('ol')!;
+    const listing = document.getElementById('article-list')!;
+    const load = async () => {
+      const [res, runtime] = await Promise.all([fetch('/previews/articles.json'), loadRuntime()]);
+      if (!res.ok) throw Error();
+      const articles: Article[] = await res.json();
+      return indexArticles(articles, runtime);
+    };
+    let ready: ReturnType<typeof load> | undefined;
+    async function find() {
+      const term = input.value.trim();
+      if (!term) {
+        status.textContent = '';
+        results.hidden = true;
+        listing.hidden = false;
+        return;
+      }
+      try {
+        if (!ready) status.textContent = 'Searching…';
+        const search = await (ready ??= load());
+        if (term !== input.value.trim()) return;
+        const ranked = search(term);
+        status.textContent = ranked.length === 0 ? 'No matches. Try a topic like Ruby or Arbitrum.'
+          : ranked.length === 1 ? 'One article' : ranked.length + ' articles';
+        const links = ranked.map(({ article }) => {
+          const row = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '/blog/' + article.id;
+          link.textContent = article.title;
+          row.append(link);
+          const excerpt = matchedExcerpt(article, term);
+          if (excerpt) {
+            const context = document.createElement('p');
+            const mark = document.createElement('mark');
+            mark.textContent = excerpt.match;
+            context.append(excerpt.before, mark, excerpt.after);
+            row.append(context);
+          }
+          return row;
+        });
+        results.replaceChildren(...links);
+        results.hidden = false;
+        listing.hidden = true;
+      } catch {
+        ready = undefined;
+        if (input.value.trim()) status.textContent = 'Search is unavailable. You can still browse by date or topic.';
+        results.hidden = true;
+        listing.hidden = false;
+      }
+    }
+    input.addEventListener('input', find);
+    window.addEventListener('pageshow', find);
+    root.hidden = false;
+    void find();
+  }
+</script>
+<style>
+  .query { display: flex; align-items: center; gap: 16px; border-block: 1px solid var(--rule); }
+  .query:focus-within { border-bottom-color: var(--accent-ink); }
+  .query input {
+    flex: 1; min-width: 0; padding: 16px 0; border: 0; background: transparent; color: inherit; font-size: clamp(19px, 1.6vw, 24px);
+    background: transparent; color: var(--ink); letter-spacing: -.018em;
+  }
+  .query input::placeholder { color: var(--text-muted); opacity: 1; }
+  [role="status"]:not(:empty) { margin: 18px 0; color: var(--soft-ink); }
+  ol :global(li) { padding-block: 16px; border-top: 1px solid var(--rule); }
+  ol :global(a) { font: 400 clamp(22px, 2vw, 30px)/1.2 Georgia, serif; letter-spacing: -.025em; }
+  ol :global(a:hover) { color: var(--accent-ink); }
+  ol :global(p) { margin-top: 6px; color: var(--soft-ink); }
+  ol :global(mark) { background: var(--accent); color: #07080d; }
+</style>

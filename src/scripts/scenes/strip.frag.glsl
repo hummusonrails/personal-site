@@ -1,0 +1,42 @@
+#version 300 es
+precision highp float;
+uniform sampler2D photo;
+uniform vec2 sheet;
+uniform vec2 tilt;
+uniform float phase;
+uniform float key;
+in vec2 uv;
+in vec3 geometry;
+out vec4 result;
+void main() {
+  float x = geometry.x;
+  float y = geometry.y;
+  float border = .027 / sheet.y;
+  vec2 image = (uv - vec2(border,.092)) / vec2(1.-2.*border,.816);
+  vec2 edge = abs(image-.5);
+  float frame = max(edge.x,edge.y);
+  float softness = max(fwidth(frame), .0001);
+  float imageMask = 1.-smoothstep(.5-softness,.5+softness,frame);
+  vec3 stock = vec3(.035,.03,.034);
+  float rim = max(abs(y) - .496, (.004 - abs(frame-.5)));
+  stock += vec3(.26,.145,.068)*smoothstep(-.004,.004,rim);
+  float perforations = max(5.,round(sheet.y * 12.));
+  vec2 q = vec2(fract(uv.x*perforations)-.5,(abs(y)-.452)*12.);
+  vec2 d = abs(q) - vec2(.17,.205);
+  float hole = length(max(d,0.)) + min(max(d.x,d.y),0.) - .058;
+  float coverage = smoothstep(-.028,.028,hole);
+  float gleam = .013 / (.012+abs(x+.27*tilt.x+.24*y+.97+.35*sin(phase)));
+  float spill = smoothstep(.45,2.2,abs(x));
+  vec3 light = mix(vec3(1.,.36,.12),vec3(.16,.46,1.),smoothstep(-.2,.7,x));
+  float side = min(1.,abs(x)*.32);
+  vec3 printColor = texture(photo,image).rgb;
+  float luma = dot(vec3(.28,.60,.12),printColor);
+  printColor = mix(vec3(luma),printColor,.68+.32*key);
+  printColor *= 1.-.16*side;
+  vec3 rgb = mix(stock,printColor,imageMask);
+  rgb += light*(.26*gleam + spill*(.01+.13*side)) + .024*(.5-y);
+  rgb += light*.18*(1.-smoothstep(0.,.09,abs(hole)));
+  rgb *= .6+.4*key;
+  coverage *= 1. - smoothstep(1.95,2.92,abs(x));
+  result = vec4(rgb*coverage,coverage);
+}

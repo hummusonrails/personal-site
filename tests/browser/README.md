@@ -18,12 +18,14 @@ curl --fail http://127.0.0.1:4356/ > /dev/null # wait for a successful readiness
 npm run test:browser
 npm run test:stage
 npm run test:stage -- --webkit
+npm run test:sections
+npm run test:sections -- --webkit
 npm run test:workshop
 npm run test:workshop -- --webkit
 npm run astro -- dev stop
 ```
 
-The stage and workshop scripts default to Chromium on desktop. The `--webkit`
+The stage, sections and workshop scripts default to Chromium on desktop. The `--webkit`
 option uses a narrow viewport and touch input. `BROWSER_BASE_URL` changes
 the fixture origin. To verify the production workers and their Wasm paths,
 serve `.vercel/output/static` on loopback after `npm run build`. Set
@@ -31,6 +33,12 @@ serve `.vercel/output/static` on loopback after `npm run build`. Set
 on port 4361. The stage suite needs an Astro server because the home page
 uses server rendering. Read the [implementation notes](../../docs/stage-and-workshops.md)
 for the behaviors under test.
+
+The sections suite tests the speaking archive, article search, workshop
+navigation, book reader, vector diagram, biography photos and media downloads.
+It checks motion preferences across navigations and opens all six pages with
+scripts disabled. It also tests the writing and media previews without WebGL
+and runs the book example without Wasm.
 
 The browser config disables the development toolbar because it adds headings
 and accesses local storage. Production configuration is unchanged.

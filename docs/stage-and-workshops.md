@@ -5,9 +5,22 @@
 - The front page in `src/pages/index.astro` serves the opening, talks, workshops, gallery and article links immediately. The newsletter and video feeds update in separate Astro server islands. Both ship with working fallback links.
 - `src/components/stage/Opening.astro` selects the newest recorded talk from `src/content/talks`. Set an optional `city` in a talk’s frontmatter or in the talk editor to place it on the globe. Leave it blank for virtual events and unconfirmed venues. For a new destination, add its name, location and center coordinates once in `src/data/stops.ts`. The editor, globe and Miles Earned share that list. Restart the Astro dev server after adding a new city so the collection schema picks it up.
 - `src/lib/appearances.ts` groups all visits to each city, showing the most recent YouTube talk first when available. Other appearances come after the talks. It also includes the RubyConf awards ceremony and the Caribbean Developers Conference appearance, each linked to its source. The talks archive keeps each presentation at a separate event, even when the title repeats.
-- The portrait in `Portrait.astro` uses a hand-drawn clip path fitted to `public/static/images/ben.jpeg`. The original photo and media downloads stay intact. Update the clip path when replacing the portrait. The separate background is `stage-lights.webp`. Gallery crops and captions come from `src/data/gallery.ts`. Astro generates responsive AVIF files at build time in `src/pages/previews/[file].ts`.
+- The portrait in `src/components/stage/Portrait.astro` uses a hand-drawn clip path fitted to `public/static/images/ben.jpeg`. The original photo and media downloads stay intact. Update the clip path when replacing the portrait. The separate background is `stage-lights.webp`. Gallery crops and captions come from `src/data/gallery.ts`. Astro generates responsive AVIF files at build time in `src/pages/previews/[file].ts`.
 - After a change to the opening, run `node scripts/generate-site-og.mjs http://127.0.0.1:4321` with a local server running. This captures the 1200 × 630 sharing image with Chromium.
 - The public workshop directory uses `src/data/workshops.json`. Browser examples live in `src/data/experiments.ts`. Each example retains its original project link. The home page starts with Life. The workshop directory at `/projects` starts with the encrypted fleet. Both support the same fragments, such as `/#ruby` and `/projects#ruby`.
+
+## Main sections
+
+The six pages in `src/lib/scene.ts` share the home page masthead and use `src/styles/openings.css`. Each keeps its main links in the HTML. Components in `src/components/scenes` load only their own artwork and controls. The clock in `src/scripts/scenes/scene.ts` stops when a scene leaves the viewport, a dialog covers it or the tab is hidden. Pausing motion carries over to the next page in the same tab.
+
+| Page | Content and rendering |
+| --- | --- |
+| Speaking | `Auditorium.astro` masks the original `about_image.png` over a generated lighting backdrop. Keep the clip path in sync with the photograph. The archive filters `src/content/talks` in the browser. |
+| Writing | The front page turns the latest articles into paper textures. `print.ts` also draws the corresponding article illustrations. Search uses the workshop article index. |
+| Workshops | `studio.ts` aligns the background to the active exercise. The fleet animation reads the result of each shot from the visible board. |
+| Book | The model and reader in `Binding.astro` use the cover and table of contents. `VectorPlot.astro` uses the same cosine similarity function as the search workshop. |
+| About | The `data-frame` values in `LengthBio.astro` correspond to photographs in `scenes/Portrait.astro`. The image changes as the relevant paragraph comes into view. |
+| Media kit | `src/data/media.ts` supplies the filmstrip, gallery and ZIP. Keep the original photo dimensions accurate for the curved strip. Run the build to regenerate the archive from the original files and plain-text bios. |
 
 ## Rendering and controls
 

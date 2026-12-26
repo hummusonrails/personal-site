@@ -16,6 +16,7 @@
     "cups:images": "zsh scripts/cups/share/build.sh",
     "test": "vitest run",
     "test:browser": "node tests/browser/journeys.mjs",
+    "test:sections": "node tests/browser/sections.mjs",
     "test:stage": "node tests/browser/stage.mjs",
     "test:workshop": "node tests/browser/workshop.mjs"
   },
@@ -41,6 +42,7 @@
     "astro": "^7.4.14",
     "d3-geo": "^3.1.1",
     "dotenv": "^16.4.5",
+    "fflate": "0.7.5",
     "fs-extra": "^11.3.0",
     "gray-matter": "^4.0.3",
     "i18n-iso-countries": "^7.14.0",

@@ -61,7 +61,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href + '/')
   const root = document.documentElement;
   const update = () => {
     toggle.dataset.theme = root.dataset.theme;
-    if (!header.closest('.home-shell')) {
+    if (!header.closest('.scene-shell')) {
       const chrome = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (chrome) chrome.content = root.dataset.theme === 'light' ? '#f7f5f0' : '#0b0c10';
     }

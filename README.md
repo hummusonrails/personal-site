@@ -12,6 +12,7 @@ Use Node 22. Run `npm ci` and `npm run dev`, then open [localhost:4321](http://l
 | `npm test -- --maxWorkers=2` | Test a **fresh build**, including generated HTML and WebAssembly |
 | `npm run test:browser` | Check visitor journeys on the [fixture server](tests/browser/README.md) |
 | `npm run test:stage` | Test the stage, keyboard controls, projection sharing and fallbacks |
+| `npm run test:sections` | Test the six interactive sections, keyboard navigation and fallbacks |
 | `npm run test:workshop` | Run all 12 examples in a browser |
 | `npm run cups:models` | Export the cup models to `public/cups/models` |
 | `npm run cups:images` | Render the cup share images, cards and icons |

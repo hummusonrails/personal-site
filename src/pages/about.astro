@@ -1,22 +1,32 @@
 ---
 import RootLayout from "@/layouts/RootLayout.astro";
-import LengthBio from "@/components/LengthBio.astro";
+import Portrait from "@/components/scenes/Portrait.astro";
 import Credentials from "@/components/Credentials.astro";
 import { PROFILE } from "@/data/profile";
 export const prerender = true;
 ---
 <RootLayout title="About Ben Greenberg (@hummusonrails), Developer Relations Lead at Arbitrum"
   description={`Meet Ben Greenberg, ${PROFILE.headline}, and founder of Yalla DevRel. Read about his work in full-stack development, developer experience engineering and education.`}>
-  <article class="journal-wrap about-spread">
-    <div class="about-columns">
-      <figure><img src="/static/images/ben-mentoring.webp" width="720" height="711" fetchpriority="high" alt="Ben working through code with a developer at a workshop" /></figure>
-      <div>
-        <h1 class="about-title">About Ben</h1>
-        <div class="bio-text"><LengthBio /></div>
-        <div class="journal-actions"><a class="journal-button" href={`mailto:${PROFILE.email}`}>Email me</a><a class="journal-link" href="/invite">Invite me to speak</a><a class="journal-link" href="/media">Get my media kit</a></div>
+  <article>
+    <Portrait />
+    <div class="journal-wrap about-spread">
+      <div class="desk-roles">
+        <h2>Where I work</h2>
+        {PROFILE.roles.map(role => (
+          <a href={'page' in role ? role.page : role.url}><span>{role.title}</span><strong>{role.org}</strong></a>
+        ))}
       </div>
+      <Credentials />
     </div>
-    <div class="desk-roles"><h2>Where I work</h2>{PROFILE.roles.map(role => <a href={'page' in role ? role.page : role.url}><span>{role.title}</span><strong>{role.org}</strong></a>)}</div>
-    <Credentials />
   </article>
 </RootLayout>
+<style>
+  .about-spread { padding-block: clamp(38px, 5vw, 88px); }
+  .about-spread :global(.desk-roles) { padding-block: 30px 48px; gap: 24px 5vw; }
+  .about-spread :global(h2) { font-size: clamp(32px, 4.5vw, 78px); letter-spacing: -.052em; line-height: 1.06; }
+  .about-spread :global(.desk-roles span) { color: var(--soft-ink); }
+  .about-spread :global(.desk-roles strong) { font-size: clamp(20px, 1.7vw, 30px); font-weight: 500; line-height: 1.3; letter-spacing: -.02em; }
+  .about-spread :global(.desk-roles:first-child strong) { font-size: clamp(29px, 3vw, 50px); }
+  .about-spread :global(.desk-roles:first-child) { border-top: 0; }
+  .about-spread :global(.desk-roles:last-child) { border-bottom: 0; }
+</style>

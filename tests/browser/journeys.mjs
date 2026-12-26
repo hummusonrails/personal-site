@@ -113,6 +113,8 @@ for (const js of [true, false]) await run(`local YouTube thumbnails with ${js ? 
 }, { javaScriptEnabled: js, viewport: { width: 375, height: 812 } });
 
 async function startRecording(page) {
+  // Before the archive has been enhanced, the poster is a direct link to YouTube.
+  await page.locator('#watch-only').waitFor({ state: 'visible' });
   assert.equal(await page.locator('iframe').count(), 0, 'player does not load before activation');
   const poster = page.getByRole('link', { name: /^Play recording of/ });
   assert.equal(await poster.getAttribute('href'), recording.link);
@@ -181,8 +183,9 @@ async function checkTheme(page, theme, phase) {
     const style = getComputedStyle(document.querySelector(sel)); return [name,[style.color,style.backgroundColor]];
   })));
   console.log('COLORS', theme, new URL(page.url()).pathname, phase, JSON.stringify(colors));
-  // The opening stays dark in both reading themes. Its nav sits over the photograph.
-  const nav = new URL(page.url()).pathname === '/'
+  // Each cinematic opening shares a transparent nav in both reading themes.
+  const path = new URL(page.url()).pathname;
+  const nav = path === '/' || !!headings[path]
     ? ['rgb(255, 250, 241)', 'rgba(0, 0, 0, 0)'] : expectedColors[theme].shell;
   assert.deepEqual(colors, { ...expectedColors[theme], nav }, phase);
 }
@@ -320,7 +323,8 @@ await run('selecting a second recording replaces the player and updates its name
   const page = await ctx.newPage();
   await go(page, '/talks');
   await startRecording(page);
-  const card = page.locator('.talk-card[data-youtube-id]').nth(1);
+  await page.getByLabel('Playable on this page').check();
+  const card = page.locator('.talk-card[data-youtube-id]:visible').nth(1);
   const id = await card.getAttribute('data-youtube-id');
   const name = await card.locator('h3').textContent();
   await card.focus();

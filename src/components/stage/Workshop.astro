@@ -18,7 +18,13 @@ const sliders = ['Builds with a bug', 'Test catches a bug', 'False alarms on goo
 ---
 <section id="workshop" class="workshop" data-start={first} aria-label="Run a workshop in your browser">
   <div class="journal-wrap scene-layout">
-    {standalone && <Navigation />}
+    {standalone && (
+      <div class="studio-index">
+        <button type="button" data-shift="-1" aria-label="Previous examples" hidden>←</button>
+        <Navigation />
+        <button type="button" data-shift="1" aria-label="More examples" hidden>→</button>
+      </div>
+    )}
     <div class="scene-copy lab-copy">
       {experiments.map(({ id, title, intro, tryIt, repo }) => (
         <div data-description={id} hidden={id !== first}>

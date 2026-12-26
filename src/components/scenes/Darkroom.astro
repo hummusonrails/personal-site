@@ -1,0 +1,135 @@
+---
+import { mediaPhotos } from '@/data/media';
+import Arrows from './Arrows.astro';
+import Motion from './Motion.astro';
+const cover = mediaPhotos[0];
+function preview(photo: typeof cover) {
+  if (photo.file === 'ben.jpeg') return '/previews/stage-1080.avif';
+  if (photo.width <= 480) return '/static/images/' + photo.file;
+  return `/previews/gallery-${photo.file}-${Math.min(860, photo.width)}.avif`;
+}
+---
+<section class="scene darkroom" aria-labelledby="media-title">
+  <div class="kit">
+    <h1 class="poster" id="media-title">Media kit</h1>
+    <div>
+      <p>Seven original photos and three speaker bios for event organizers and the press.</p>
+      <div class="journal-actions">
+        <a class="journal-button" href="/ben-greenberg-media-kit.zip" download>Download kit (ZIP)</a>
+        <a class="journal-link" href="#mk-bios">Copy a bio</a>
+        <a class="journal-link" href="#mk-photos">All photos</a>
+      </div>
+    </div>
+  </div>
+  <a class="film" href={`/static/images/${cover.file}`} aria-label="View larger photo" draggable="false">
+    <canvas aria-hidden="true"></canvas>
+    <img class="proof" src={preview(cover)} width={cover.width} height={cover.height} alt={cover.alt} fetchpriority="high" />
+  </a>
+  <div class="film-controls">
+    <Arrows item="photo" />
+    <div aria-live="polite" aria-atomic="true">
+      {mediaPhotos.map((photo, i) => (
+        <p data-photo={preview(photo)} data-width={photo.width} data-height={photo.height} data-alt={photo.alt} hidden={i !== 0}>
+          {photo.caption}
+          <span>{photo.width} × {photo.height}</span>
+        </p>
+      ))}
+    </div>
+    <a class="journal-link download" href={`/static/images/${cover.file}`} download>
+      Download photo
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" fill="none">
+        <path d="M12 1v15m-6-6 6 6 6-6 M3 16v5h18v-5"/>
+      </svg>
+    </a>
+  </div>
+  <Motion />
+</section>
+<dialog class="enlarger" aria-label="Photo viewer">
+  <button aria-label="Close photo viewer" autofocus type="button" class="close">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path d="M4 4 20 20 M4 20 20 4"/></svg>
+  </button>
+  <img alt="" />
+  <div class="viewer-controls">
+    <Arrows item="photo" />
+    <p aria-live="polite"></p>
+    <a class="journal-link" href={`/static/images/${cover.file}`} download>Download photo</a>
+  </div>
+</dialog>
+<script>
+  import { darkroom } from '@/scripts/scenes/darkroom';
+  darkroom(document.querySelector<HTMLElement>('.darkroom')!);
+</script>
+<style>
+  .darkroom {
+    display: flex; flex-direction: column; justify-content: center;
+    padding-block: max(108px, 13svh) clamp(56px, 7svh, 100px);
+    min-height: 100svh;
+    background: radial-gradient(ellipse 34% 34% at 19% 60%,#d64c15, transparent),
+      radial-gradient(ellipse 40% 30% at 82% 60%,#2857aa,transparent), #07080d;
+  }
+  .kit {
+    display: flex; align-items: center; justify-content: space-between; gap: 26px;
+    margin: 0 var(--gutter); position: relative; z-index: 1;
+  }
+  .kit h1 { font-size: min(12.8vw, 19svh, 215px); }
+  .kit p { max-width: 38ch; color: var(--soft-ink); font-size: clamp(18px, 1.55vw, 25px); line-height: 1.35; letter-spacing: -.017em; text-wrap: pretty; }
+  .kit .journal-actions { margin-top: 16px; }
+  .darkroom a.film {
+    display: block; position: relative; height: min(57svh, 47vw, 840px); width: 100%;
+    touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-drag: none; cursor: zoom-in;
+  }
+  .film[data-drag] { cursor: grabbing; }
+  .film:focus-visible { outline-offset: -4px; }
+  .film canvas { width: 100%; height: 100%; }
+  .film .proof {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+    height: 72%; width: 95%; object-fit: contain;
+  }
+  .film canvas[data-render] + .proof { visibility: hidden; }
+  .film-controls, .viewer-controls {
+    margin: 0 auto; display: flex; gap: clamp(16px, 3vw, 62px); align-items: center; justify-content: center;
+    font-size: clamp(18px, 1.5vw, 25px); letter-spacing: -.02em;
+  }
+  .film-controls p { margin: 0; }
+  .film-controls span { display: block; font-size: 15px; color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+  .enlarger {
+    --ink: #fffaf1; --accent-ink: #ff9966;
+    position: fixed; inset: 0; margin: 0;
+    height: 100dvh; width: 100%; max-height: none; max-width: none;
+    color: var(--ink); background: #07080d; padding: 54px var(--gutter) 22px;
+  }
+  .enlarger[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; }
+  .enlarger img { width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; user-select: none; }
+  .enlarger .close { position: absolute; top: 5px; right: 12px; display: grid; place-items: center; cursor: pointer; height: 44px; width: 44px; }
+  .enlarger .close:hover { color: var(--accent-ink); }
+  :global(html:has(.enlarger[open])) { overflow: hidden; }
+  @media (min-width: 921px) and (max-height: 820px) {
+    .darkroom { padding-block: max(88px, 12.5svh) 32px; }
+    .darkroom a.film { height: min(54svh, 47vw); }
+  }
+  @media (max-width: 1080px) {
+    .kit h1 { font-size: 11.3vw; }
+    .kit .journal-actions { gap: 4px 18px; }
+  }
+  @media (max-width: 920px) {
+    .darkroom { padding-block: 84px 74px; }
+    .darkroom :global(.stage-motion) { bottom: 12px; }
+    .kit { display: block; }
+    .kit h1 { font-size: min(21vw, 145px); }
+    .kit p { margin-top: 14px; }
+    .darkroom a.film { height: min(46svh, 73vw); margin-block: 12px; }
+    .kit .journal-actions { gap: 4px 18px; }
+    .kit .journal-actions a { font-size: 15px; }
+    .film-controls, .viewer-controls { justify-content: space-between; width: var(--folio-width); flex-wrap: wrap; gap: 10px 18px; font-size: 17px; }
+    .film-controls p, .viewer-controls p { font-size: 18px; text-align: center; }
+    .film-controls > div[aria-live], .viewer-controls p { flex-basis: 100%; order: -1; }
+    .viewer-controls { width: 100%; }
+  }
+  @media (max-width: 450px) {
+    .kit .journal-actions { gap: 2px 14px; }
+    .kit .journal-actions a { font-size: 14px; }
+    .kit .journal-button { padding-inline: 12px; }
+    .film-controls span { display: inline; margin-left: 6px; font-size: 14px; }
+  }
+  @media (max-width: 365px) { .kit .journal-actions a:last-child { display: none; } }
+</style>

@@ -1,0 +1,99 @@
+---
+const points = [
+  { title: 'Hotel', x: .98, y: .14 },
+  { title: 'Bed & breakfast', x: .74, y: .62 },
+  { title: 'Restaurant', x: .08, y: .95 },
+];
+---
+<section class="scene example" aria-labelledby="question" hidden>
+  <div class="journal-wrap example-layout">
+    <div>
+      <h2 id="question">A place to stay</h2>
+      <p>Imagine you’re in town for a conference. You need a bed. How much do you care about getting a meal there, too?</p>
+      <label for="intent">Move the search between a bed and a meal.</label>
+      <input id="intent" type="range" min="0" max="90" step="1" value="14" />
+      <div class="ends" aria-hidden="true"><span>A bed</span><span>A meal</span></div>
+      <p class="nearest" role="status"></p>
+      <p>I picked two numbers for each place to keep the example small. The closer the arrows point in the same direction, the closer their cosine similarity is to 1.</p>
+      <a class="journal-link" href="/projects#vectors">Try vector search on my articles</a>
+    </div>
+    <svg class="plot" viewBox="0 0 470 356" aria-hidden="true">
+      <defs>
+        <radialGradient id="dot"><stop stop-color="#8af4df" stop-opacity=".8" /><stop offset="1" stop-color="#42a7fd" stop-opacity="0" /></radialGradient>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+          <path d="M0 0 8 4 0 8 2 4Z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g transform="translate(33 320)" stroke-width="1" stroke="#43637b" fill="none">
+        {Array.from({ length: 12 }, (_, i) => {
+          const r = (i+1)*25;
+          return <path d={`M0 ${-r} A${r} ${r} 0 0 1 ${r} 0`} opacity={.7 - i * .034} />;
+        })}
+        <path d="M0 -304V0H303" />
+        <line id="query" x1="0" y1="0" x2="301" y2="0" stroke="#fffaf1" stroke-width="2.6" marker-end="url(#arrow)" />
+        {points.map(({title,x,y}) => (
+          <g data-x={x} data-y={y} data-name={title}>
+            <line x1="0" x2={x*260} y1="0" y2={-y*260} stroke="currentColor" stroke-width="1.6" />
+            <g transform={`translate(${x*260} ${-y*260})`} stroke="none" fill="currentColor">
+              <circle r="26" fill="url(#dot)" />
+              <circle r="5" />
+              <text x="15" y="-1">{title}</text>
+              <text x="15" y="22"></text>
+            </g>
+          </g>
+        ))}
+        <circle r="4" fill="#fffaf1" />
+      </g>
+    </svg>
+  </div>
+</section>
+<script>
+  import { loadRuntime } from '@/scripts/lab/runtime';
+  const section = document.querySelector<HTMLElement>('.example')!;
+  const slider = section.querySelector<HTMLInputElement>('#intent')!;
+  const query = section.querySelector('#query')!;
+  const results = [...section.querySelectorAll<SVGGElement>('[data-x]')];
+  void loadRuntime().then(runtime => {
+    section.dataset.runtime = runtime.life.runtime;
+    section.hidden = false;
+    const draw = () => {
+      const deg = Number(slider.value);
+      const angle = deg * Math.PI / 180;
+      query.setAttribute('transform', 'rotate(' + -deg + ')');
+      slider.setAttribute('aria-valuetext', Math.round(100 * deg / 90) + '% of the way from a bed to a meal');
+      const scored = results.map(el => {
+        runtime.weights.set([Math.cos(angle), Number(el.dataset.x), Math.sin(angle), Number(el.dataset.y)]);
+        const score = runtime.cosine(2);
+        el.querySelector('text:last-child')!.textContent = score.toFixed(3);
+        return { el, score };
+      });
+      const best = scored.sort((a, b) => b.score - a.score)[0];
+      results.forEach(el => el.classList.toggle('closest', el === best.el));
+      section.querySelector('.nearest')!.textContent = best.el.dataset.name + ' is closest at ' + best.score.toFixed(3) + '.';
+    };
+    slider.addEventListener('input', draw);
+    draw();
+  });
+</script>
+<style>
+  .example { background: radial-gradient(ellipse 40% 60% at 72% 45%,#10213a,transparent), #07080d; }
+  .example-layout { display: grid; align-items: center; grid-template-columns: 1fr 1.2fr; gap: 12%; padding-block: clamp(50px,7vw,112px); border-top: 1px solid var(--rule); }
+  h2 { font-size: clamp(35px,4.45vw,80px); letter-spacing: -.055em; line-height: 1.05; }
+  p, label { display: block; margin-top: 20px; color: var(--soft-ink); font-size: clamp(17px, 1.4vw, 22px); letter-spacing: -.015em; max-width: 44ch; }
+  .nearest, label { color: var(--ink); }
+  .nearest { font-variant-numeric: tabular-nums; }
+  input { width: 100%; accent-color: var(--accent); cursor: ew-resize; min-height: 44px; }
+  .ends { display: flex; justify-content: space-between; }
+  .journal-link { margin-top: 10px; }
+  .plot { width: 100%; overflow: visible; font-size: 19px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  [data-x] { color: #b4bbc9; }
+  [data-x] circle:first-child { opacity: 0; }
+  [data-x].closest { color: #88f6d2; }
+  [data-x].closest circle:first-child { opacity: 1; }
+  [data-x] text { paint-order: stroke; stroke: #0b1321; stroke-width: 4px; stroke-linejoin: round; }
+  @media(max-width: 830px) {
+    .example-layout { grid-template-columns: 1fr; gap: 0; max-width: min(var(--folio-width), 540px); }
+    .example-layout > div { display: contents; }
+    .plot { grid-row: 3; margin-block: 18px; max-height: 35svh; font-size: 21px; }
+  }
+</style>

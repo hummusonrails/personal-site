@@ -10,11 +10,11 @@ import { NEWSLETTER } from '@/lib/substack';
 <div class="bio-copy" aria-live="polite">
   <p>I’m Ben Greenberg, a software engineer and educator who leads developer relations at Arbitrum.</p>
   <p>I started my software career as a full-stack developer at a publicly traded financial services company in New York. In 2018, I moved into developer relations, where I’ve focused on developer experience engineering.</p>
-  <p class="extended">I joined Nexmo, now part of Vonage, as a Ruby developer advocate and platform engineer. I <a href="https://github.com/Vonage/vonage-ruby-sdk/pull/117">added support for the Conversations API</a> to our Ruby SDK.</p>
-  <p>At Vonage, I helped turn our API documentation site into <a href="https://github.com/Nexmo/station">Station</a>, an open-source Ruby gem other teams could use to publish their own docs.<span class="extended"> I went on to work at Orbit and then at New Relic, where I was Lead Developer Relations Engineer.</span></p>
-  <p>I wrote <a href="/book">Vector Search with JavaScript</a> for The Pragmatic Bookshelf and have taught developers on four continents. I can travel globally for <a href="/talks">talks</a> and <a href="/projects">workshops</a>.</p>
+  <p class="extended" data-frame="ruby">I joined Nexmo, now part of Vonage, as a Ruby developer advocate and platform engineer. I <a href="https://github.com/Vonage/vonage-ruby-sdk/pull/117">added support for the Conversations API</a> to our Ruby SDK.</p>
+  <p data-frame="ruby">At Vonage, I helped turn our API documentation site into <a href="https://github.com/Nexmo/station">Station</a>, an open-source Ruby gem other teams could use to publish their own docs.<span class="extended"> I went on to work at Orbit and then at New Relic, where I was Lead Developer Relations Engineer.</span></p>
+  <p data-frame="teaching">I wrote <a href="/book">Vector Search with JavaScript</a> for The Pragmatic Bookshelf and have taught developers on four continents. I can travel globally for <a href="/talks">talks</a> and <a href="/projects">workshops</a>.</p>
   <p class="extended">Software is my second career. I spent a decade teaching adults and organizing communities before graduating from a coding bootcamp in 2017.</p>
-  <p class="extended">After speaking at RubyConf about changing careers, I wanted to help other people make the jump. I forked a job board and <a href="/blog/lessons-learned-from-maintaining-a-fork">started pulling it apart</a>. How do you make room on a developer’s profile for ten years of work in another field?</p>
+  <p class="extended" data-frame="community">After speaking at RubyConf about changing careers, I wanted to help other people make the jump. I forked a job board and <a href="/blog/lessons-learned-from-maintaining-a-fork">started pulling it apart</a>. How do you make room on a developer’s profile for ten years of work in another field?</p>
   <p class="extended">I’ve also served on the Ruby Central board. Today I work with teams through <a href="/devrel">Yalla DevRel</a> and write <a href={NEWSLETTER.url}>Code and Conduct</a>. Sometimes <a href="/blog/the-torah-figured-out-ai-agent-liability-2-000-years-ago">a story about an AI agent</a> sends me straight back to the Talmud.</p>
 </div>
 <style>
@@ -28,7 +28,17 @@ import { NEWSLETTER } from '@/lib/substack';
   input { position: absolute; opacity: 0; cursor: pointer; }
   label:has(:checked) { color: var(--ink); box-shadow: inset 0 -2px var(--accent-ink); }
   label:has(:focus-visible) { outline: 2px solid var(--accent-ink); outline-offset: 3px; }
-  .bio-copy { font-size: clamp(18px, 1.5vw, 24px); letter-spacing: -.017em; line-height: 1.5; }
+  .bio-copy { font-size: clamp(18px, 1.48vw, 25px); letter-spacing: -.017em; line-height: 1.5; text-wrap: pretty; color: #e4e3e4; }
+  .bio-copy p:first-child { font-size: clamp(24px, 2.4vw, 45px); letter-spacing: -.035em; line-height: 1.2; color: var(--ink); }
+  @media (max-width: 860px) {
+    .bio-copy { font-size: clamp(17px, 4.6vw, 21px); }
+    .bio-copy p:first-child { font-size: clamp(23px, 6vw, 36px); }
+    .bio-length { gap: 0 14px; }
+  }
+  @media (max-width: 360px) {
+    .bio-length { gap: 0 11px; }
+    .bio-length label { font-size: 13px; }
+  }
   p + p { margin-top: 1em; }
   a { text-decoration: underline; text-underline-offset: .14em; }
   a:hover, label:hover { color: var(--accent-ink); }

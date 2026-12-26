@@ -10,12 +10,12 @@ const {page: {currentPage, lastPage, url: {prev, next}}} = Astro.props;
 
 <nav class="flex flex-wrap gap-2 items-center justify-between py-6" aria-label="Article pages">
     {!prev && (
-        <button class="modern-button opacity-50 cursor-not-allowed" disabled>
+        <button class="journal-link opacity-50 cursor-not-allowed" disabled>
             ← Previous
         </button>
     )}
     {prev && (
-        <Link href={prev} rel="prev" class="modern-button no-underline">
+        <Link href={prev} rel="prev" class="journal-link">
             ← Previous
         </Link>
     )}
@@ -25,12 +25,12 @@ const {page: {currentPage, lastPage, url: {prev, next}}} = Astro.props;
     </span>
     
     {!next && (
-        <button class="modern-button opacity-50 cursor-not-allowed" disabled>
+        <button class="journal-link opacity-50 cursor-not-allowed" disabled>
             Next →
         </button>
     )}
     {next && (
-        <Link href={next} rel="next" class="modern-button no-underline">
+        <Link href={next} rel="next" class="journal-link">
             Next →
         </Link>
     )}

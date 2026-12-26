@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { recordingId } from '@/lib/recordings';
+import Motion from '../scenes/Motion.astro';
 import Portrait from './Portrait.astro';
 import '@/styles/stage.css';
 
@@ -36,12 +37,7 @@ const talk = (await getCollection('talks'))
         <path d="M8 0v26m-7-7 7 7 7-7"/>
       </svg>
     </a>
-    <button class="stage-motion" type="button" aria-label="Pause motion" title="Pause motion" hidden>
-      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-        <path class="pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
-        <path class="resume" d="m7 4 13 8-13 8Z"/>
-      </svg>
-    </button>
+    <Motion />
   </div>
   <canvas class="stage-wall" width="800" height="480" role="application" tabindex="0"
     aria-label="Draw on the stage lights" aria-describedby="paint-instructions"></canvas>

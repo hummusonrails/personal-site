@@ -10,8 +10,8 @@ export const experiments = [
   {
     id: 'fleet', short: 'Battleship', title: 'Encrypted fleet',
     repo: 'confidential-battleship-arbitrum',
-    intro: 'Can you fire at a ship without looking at the board? My original game uses Fhenix on Arbitrum. Here, Microsoft SEAL runs in a WebAssembly worker on your device.',
-    tryIt: 'Tap a square. Each quarter hides one straight ship. The worker decrypts just the result of your shot.',
+    intro: 'I built the original game with Fhenix on Arbitrum. Here, a WebAssembly worker runs Microsoft SEAL on your device and decrypts only the result of each shot.',
+    tryIt: 'Tap a square to fire. Each quarter hides one ship in a straight line.',
   },
   {
     id: 'algorithms', short: 'Live code', title: 'Code in motion',

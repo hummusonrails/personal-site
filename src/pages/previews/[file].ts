@@ -27,9 +27,9 @@ export const getStaticPaths: GetStaticPaths = async () => [
     params: { file: `book-${width}.avif` },
     props: { source: 'book_cover.png', width, quality: 60 },
   })),
-  ...mediaPhotos.map(({ file }) => ({
+  ...mediaPhotos.map(({ file, width }) => ({
     params: { file: file + '.webp' },
-    props: { source: file, width: 480, height: 360 },
+    props: { source: file, width: Math.min(width, 620) },
   })),
   // hqdefault.jpg includes letterboxing. Encode only the area the cards show.
   ...[...featuredVideos, ...featuredShorts].map(({ id }) => ({

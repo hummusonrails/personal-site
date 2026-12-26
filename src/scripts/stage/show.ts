@@ -1,3 +1,4 @@
+import { motionPreference } from '../scenes/motion';
 import { orbit } from './orbit';
 import { stageWall } from './wall';
 import { projection } from './projection';
@@ -21,8 +22,8 @@ export function startShow() {
   const motion = show.querySelector<HTMLButtonElement>('.stage-motion')!;
   const stacked = matchMedia('(max-width: 850px), (max-aspect-ratio: 9/10)');
   const landscape = matchMedia('(min-width: 590px) and (max-height: 510px)');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let animate = !reduced.matches;
+  const preference = motionPreference();
+  let animate = preference.enabled;
   let lights: ReturnType<typeof projection>;
   let elapsed = 0;
   let last = 0;
@@ -46,10 +47,6 @@ export function startShow() {
   const tour = orbit(globe, invalidate);
   function motionSetting(on: boolean) {
     animate = on;
-    const label = animate ? 'Pause motion' : 'Enable motion';
-    motion.toggleAttribute('data-paused', !animate);
-    motion.setAttribute('aria-label', label);
-    motion.title = label;
     if (!on) {
       hover = false;
       x = targetX = y = targetY = .5;
@@ -57,10 +54,7 @@ export function startShow() {
     setRunning?.(animate);
     invalidate();
   }
-  motionSetting(animate);
-  motion.hidden = false;
-  motion.addEventListener('click', () => motionSetting(!animate));
-  reduced.addEventListener('change', () => motionSetting(!reduced.matches));
+  preference.bind(motion, motionSetting);
 
   function render(now: number) {
     frame = 0;

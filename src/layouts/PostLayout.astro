@@ -46,18 +46,14 @@ export const prerender = true;
     <ScrollTopAndComments />
     <article class="section-container animate-fade-in">
       <div class="max-w-4xl mx-auto">
-        <!-- Article Header -->
-        <header class="mb-10">
-          <h1 class="post-title">{post.title}</h1>
-
-          <!-- Authors -->
-          <div class="flex flex-wrap gap-4 items-center">
+        <header class="issue">
+          <div class="byline">
             {filteredAuthors.map(({ slug, name, avatar, twitter }) => (
               <div class="flex items-center gap-3" key={slug}>
                 {avatar && (
                   <img
                     src={avatar === "/static/images/about_image.png" ? "/previews/avatar.webp" : avatar}
-                    width="48" height="48" decoding="async"
+                    width="42" height="42" decoding="async"
                     alt=""
                     class="rounded-full border border-dark-border"
                   />
@@ -74,6 +70,8 @@ export const prerender = true;
             ))}
             <span class="text-dark-text-secondary"><FormattedDate date={post.date} /></span>
           </div>
+          <h1 class="post-title" style={`--story-name: article-${post.slug}`}>{post.title}</h1>
+          <canvas class="imprint" width="1800" height="300" aria-hidden="true"></canvas>
         </header>
 
         <!-- Article Content -->
@@ -121,14 +119,39 @@ export const prerender = true;
   posts.forEach((post) => near.observe(post));
 </script>
 
+<script>
+  import { illustration } from '@/scripts/scenes/print';
+  const strip = document.querySelector<HTMLCanvasElement>('.imprint');
+  if (strip && !document.querySelector('.prose > p:first-child > img:first-child')) {
+    const ink = strip.getContext('2d');
+    if (ink) {
+      const scale = strip.width / 790;
+      ink.setTransform(scale, 0, 0, scale, -55 * scale, 0);
+      illustration(ink, 0, strip.height / scale, location.pathname);
+    }
+  }
+</script>
+
 <style>
-  .section-container { padding-block: clamp(38px, 6vw, 84px); }
+  .section-container { padding-block: clamp(27px, 4vw, 64px) clamp(48px, 6vw, 84px); }
+  .issue { margin-bottom: clamp(24px, 3vw, 46px); }
+  .byline {
+    display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+    gap: 10px; padding-bottom: 15px; border-bottom: 4px double var(--ink);
+  }
+  .byline :global(time) { font: 400 clamp(16px, 1.55vw, 21px) Georgia, serif; font-style: italic; }
+  .imprint { display: block; width: 100%; height: auto; margin-top: clamp(10px, 1.25vw, 20px); }
+  .section-container:has(.prose > p:first-child > img:first-child) .imprint { display: none; }
+  @media (scripting: none) { .imprint { display: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .post-title { view-transition-name: var(--story-name); }
+  }
   .section-container .prose { margin-inline: auto; font-size: clamp(17px, 1.48vw, 21px); color: var(--ink); max-width: 70ch; overflow-wrap: anywhere; }
   .section-container h1.post-title {
-    font: 400 clamp(2.125rem, 1.5rem + 2.75vw, 3.625rem) / 1.08 var(--display);
-    letter-spacing: -0.045em;
+    font: 700 clamp(2.125rem, 1.37rem + 2.85vw, 4.05rem) / 1.03 Georgia, serif;
+    letter-spacing: -.044em;
     text-wrap: balance;
     overflow-wrap: break-word;
-    margin: 0 0 1.25rem;
+    margin: clamp(18px, 2.3vw, 34px) 0 0;
   }
 </style>

@@ -1,18 +1,22 @@
 ---
 import { getCollection } from 'astro:content';
 import RootLayout from '@/layouts/RootLayout.astro';
+import Auditorium from '@/components/scenes/Auditorium.astro';
 import Credentials from '@/components/Credentials.astro';
 import { OFFERED_TALKS, TOPICS } from '@/data/speaking';
-import { archiveLinkLabel, recentTalksFrom, recordingId } from '@/lib/recordings';
+import { archiveLinkLabel, recordingId } from '@/lib/recordings';
 
 export const prerender = true;
 
 const talks = (await getCollection('talks'))
   .map(({ data }) => ({ ...data, youtubeId: recordingId(data.link) }))
   .sort((a, b) => b.date.getTime() - a.date.getTime());
-const recent = talks.filter(t => t.date.getUTCFullYear() >= recentTalksFrom);
-const older = talks.filter(t => t.date.getUTCFullYear() < recentTalksFrom);
-const first = recent.find(t => t.youtubeId);
+const first = talks.find(t => t.youtubeId);
+const demos: Record<string, [string, string]> = {
+  'agent-payments': ['x402', 'Run a payment'],
+  'confidential-battleship': ['fleet', 'Play Battleship'],
+  'user-uncertainty': ['vectors', 'Search my articles'],
+};
 const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: day ? 'numeric' : undefined, timeZone: 'UTC',
 });
@@ -21,21 +25,25 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
 <RootLayout title="Ben Greenberg, conference speaker | Talks and workshops"
   description="Talks and topics from Ben Greenberg on AI agents, vector search and developer relations, with recordings from DEVWorld, ETHCC and CityJS. Invite him to speak at your event."
   items={talks.map(t => ({ name: `${t.presentation} at ${t.conference}`, url: t.link }))}>
-  <div class="section-container">
-    <header class="interior-title speaking-intro">
-      <div>
-      <h1>Conference talks</h1>
-      <p>I give talks on AI agents, vector search and developer relations. In my <a class="modern-link" href="/projects">workshops</a>, we write code together. I can travel globally.</p>
-      <div class="journal-actions">
-        <a class="journal-button" href="/invite">Invite me to speak</a>
-        <a class="journal-link" href="/media">Speaker bio &amp; photos</a>
-      </div>
-      </div>
-      <img class="speaking-photo" src="/previews/gallery-about_image.png-646.avif" alt="Ben speaking at a conference" width="646" height="600" fetchpriority="high" />
-    </header>
+  <Auditorium>
+    {first && (
+      <a class="auditorium-play" href={first.link} data-youtube-id={first.youtubeId}
+        data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 36 36" fill="none">
+          <circle cx="18" cy="18" r="17" stroke="currentColor" />
+          <path d="M15 12.5 24 18l-9 5.5z" fill="currentColor" />
+        </svg>
+        Watch a talk
+      </a>
+    )}
+  </Auditorium>
+  <div class="journal-wrap">
 
     <section class="offered" aria-labelledby="offered-heading">
-      <h2 id="offered-heading">Talks you can book</h2>
+      <div class="schedule-heading">
+        <h2 class="bill" id="offered-heading">Talks you can book</h2>
+        <a class="journal-link" href="#recordings">Browse past talks</a>
+      </div>
       <ul>
         {OFFERED_TALKS.map((talk) => (
           <li>
@@ -44,6 +52,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
               <p>{talk.about}</p>
               <div class="journal-actions">
                 <a class="journal-link" href={`/invite?talk=${talk.id}`} aria-label={`Invite me to give this talk: ${talk.title}`}>Invite me to give this talk</a>
+                {demos[talk.id] && <a class="journal-link demo" href={`/projects#${demos[talk.id][0]}`}>{demos[talk.id][1]} <span aria-hidden="true">↗</span></a>}
               </div>
             </div>
           </li>
@@ -51,8 +60,66 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
       </ul>
     </section>
 
+  </div>
+  <section class="scene archive" id="recordings" aria-labelledby="archive-heading">
+    <div class="journal-wrap">
+      <div class="archive-title">
+        <h2 class="bill" id="archive-heading">Past talks</h2>
+        <div class="filters" hidden>
+          <label>
+            <span class="sr-only">Search by city, talk or conference</span>
+            <input type="search" id="talk-filter" placeholder="City, talk or conference" autocomplete="off" />
+          </label>
+          <label><input type="checkbox" id="watch-only" /> Playable on this page</label>
+        </div>
+      </div>
+      <div class="program">
+        {first && (
+          <section class="theater-container" aria-label="Talk recordings">
+            <div id="theater-screen" class="talk-screen">
+              <a id="play-recording" class="talk-poster" href={first.link} data-youtube-id={first.youtubeId}
+                data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
+                <img src={`https://i.ytimg.com/vi/${first.youtubeId}/maxresdefault.jpg`} width="1280" height="720" alt="" loading="lazy" />
+                <span class="play-label"><span aria-hidden="true">▶</span> Play recording<span class="sr-only" data-screen-name> of {first.presentation} at {first.conference}</span></span>
+              </a>
+            </div>
+            <div id="current-talk-info" class="mt-4" aria-live="off" aria-atomic="true">
+              <p id="current-talk-title">{first.presentation}</p>
+              <p id="current-talk-details">{first.conference} • {formatDate(first.date)}</p>
+            </div>
+          </section>
+        )}
+        <div>
+          <p id="result-count" role="status">{talks.length} talks and events</p>
+          <div class="program-list">
+            {talks.map((talk) => (
+              <a href={talk.link} class="talk-card" data-youtube-id={talk.youtubeId}
+                data-title={talk.presentation} data-conference={talk.conference} data-date={formatDate(talk.date, true)}>
+                <div class="talk-preview">
+                  {talk.youtubeId ? (
+                    <>
+                      <img src={`https://i.ytimg.com/vi/${talk.youtubeId}/hqdefault.jpg`}
+                        width="480" height="360" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />
+                      <span class="play-label"><span aria-hidden="true">▶</span><span class="sr-only">Play recording</span></span>
+                    </>
+                  ) : (
+                    <span>{archiveLinkLabel(talk.link)} <span aria-hidden="true">↗</span></span>
+                  )}
+                </div>
+                <div class="track-copy"><h3>{talk.presentation}</h3>
+                <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
+                <time datetime={talk.date.toISOString()}>{formatDate(talk.date, true)}</time></div>
+              </a>
+            ))}
+          </div>
+          <button class="journal-link" id="more" type="button" hidden>Show all {talks.length} talks and events</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="journal-wrap speakers">
     <section class="topics" aria-labelledby="topics-heading">
-      <h2 id="topics-heading">Topics I speak about</h2>
+      <h2 id="topics-heading" class="bill">Topics I speak about</h2>
       <p>Pick one and I’ll build a talk or workshop for your audience.</p>
       <ul>
         {TOPICS.map((topic) => (
@@ -65,78 +132,86 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
     </section>
 
     <Credentials />
-
-    <div class="program">
-    {first && (
-      <section class="theater-container" aria-label="Talk recordings">
-        <div id="theater-screen" class="talk-screen">
-          <a id="play-recording" class="talk-poster" href={first.link} data-youtube-id={first.youtubeId}
-            data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
-            <img src={`https://i.ytimg.com/vi/${first.youtubeId}/maxresdefault.jpg`} width="1280" height="720" alt="" loading="lazy"
-              onerror={`this.onerror=()=>this.hidden=true;this.src='https://i.ytimg.com/vi/${first.youtubeId}/hqdefault.jpg'`} />
-            <span class="play-label"><span aria-hidden="true">▶</span> Play recording<span class="sr-only"> of {first.presentation} at {first.conference}</span></span>
-          </a>
-        </div>
-        <div id="current-talk-info" class="mt-4" role="status" aria-atomic="true">
-          <p id="current-talk-title" class="text-xl font-semibold mb-1">{first.presentation}</p>
-          <p id="current-talk-details" class="text-dark-text-secondary text-sm">{first.conference} • {formatDate(first.date)}</p>
-        </div>
-      </section>
-    )}
-
-    <section aria-labelledby="recent-talks-heading">
-      <h2 id="recent-talks-heading" class="text-2xl font-bold mb-6">Recent talks</h2>
-      <div class="program-list">
-        {recent.map((talk) => (
-          <a href={talk.link} class="talk-card" data-youtube-id={talk.youtubeId}
-            data-title={talk.presentation} data-conference={talk.conference} data-date={formatDate(talk.date)}>
-            <div class="talk-preview">
-              {talk.youtubeId ? (
-                <>
-                  <img src={`https://i.ytimg.com/vi/${talk.youtubeId}/hqdefault.jpg`}
-                    width="480" height="360" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />
-                  <span class="play-label"><span aria-hidden="true">▶</span><span class="sr-only">Play recording</span></span>
-                </>
-              ) : (
-                <span>{archiveLinkLabel(talk.link)}</span>
-              )}
-            </div>
-            <div class="track-copy"><h3>{talk.presentation}</h3>
-            <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
-            <time datetime={talk.date.toISOString()}>{formatDate(talk.date)}</time></div>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    </div>
-    {older.length > 0 && (
-      <section class="mt-16" aria-labelledby="earlier-talks-heading">
-        <h2 id="earlier-talks-heading" class="text-2xl font-bold mb-6">Earlier talks and events</h2>
-        <div class="earlier-list">
-          {older.map((talk) => (
-            <a href={talk.link} target="_blank" rel="noopener noreferrer">
-              <h3 class="font-semibold mb-2">{talk.presentation}</h3>
-              <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
-              <time class="text-sm text-dark-text-muted" datetime={talk.date.toISOString()}>{formatDate(talk.date, true)}</time>
-              <span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          ))}
-        </div>
-      </section>
-    )}
   </div>
-
   <script>
     import { recordingPlayer } from '@/lib/recordings';
-    // The poster and grid are ordinary destination links without JavaScript.
-    // Only load the player when someone asks to watch a recording here.
+
+    const search = document.querySelector<HTMLInputElement>('#talk-filter')!;
+    const playable = document.querySelector<HTMLInputElement>('#watch-only')!;
+    const rows = [...document.querySelectorAll<HTMLAnchorElement>('.talk-card')];
+    const more = document.querySelector<HTMLButtonElement>('#more')!;
+    const count = document.querySelector<HTMLElement>('#result-count')!;
+    const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+    const terms = rows.map(row => normalize(row.textContent ?? ''));
     const screen = document.getElementById('theater-screen');
+    const theater = document.querySelector<HTMLElement>('.theater-container');
+    const poster = document.querySelector<HTMLAnchorElement>('#play-recording');
+    const image = poster?.querySelector('img');
+    if (image) {
+      const useFallback = () => {
+        if (image.src.endsWith('/maxresdefault.jpg')) image.src = image.src.replace('maxresdefault', 'hqdefault');
+        else image.hidden = true;
+      };
+      image.addEventListener('error', useFallback);
+      if (image.complete && !image.naturalWidth) useFallback();
+    }
+
+    function label(link: HTMLAnchorElement) {
+      const { title, conference, date } = link.dataset;
+      document.getElementById('current-talk-title')!.textContent = title ?? '';
+      document.getElementById('current-talk-details')!.textContent = `${conference} • ${date}`;
+    }
+
+    function suggest(recording?: HTMLAnchorElement) {
+      // Searching doesn't interrupt an actual recording or start playback.
+      if (!poster?.isConnected || !theater || !image) return;
+      theater.hidden = !recording;
+      if (!recording || poster.href === recording.href) return;
+      const { youtubeId, title, conference, date } = recording.dataset;
+      Object.assign(poster.dataset, { youtubeId, title, conference, date });
+      poster.href = recording.href;
+      image.hidden = false;
+      image.src = 'https://i.ytimg.com/vi/' + youtubeId + '/maxresdefault.jpg';
+      poster.querySelector('[data-screen-name]')!.textContent = ` of ${title} at ${conference}`;
+      label(recording);
+    }
+    const limit = 7;
+    function filter(expanded = false) {
+      const query = normalize(search.value.trim());
+      const words = query.split(/\s+/);
+      const all = expanded || playable.checked || !!query;
+      let matches = 0;
+      let recording: HTMLAnchorElement | undefined;
+      rows.forEach((row, i) => {
+        const match = (!playable.checked || row.dataset.youtubeId) && words.every(word => terms[i].includes(word));
+        if (match) {
+          matches++;
+          if (row.dataset.youtubeId) recording ??= row;
+        }
+        row.hidden = !match || (!all && matches > limit);
+      });
+      suggest(recording);
+      more.hidden = all || matches <= limit;
+      count.textContent = matches === 0 ? 'No matches. Try another city or topic.'
+        : (more.hidden ? matches : limit + ' of ' + matches) + (matches === 1 ? ' result' : ' talks and events');
+    }
+
+    document.querySelector<HTMLElement>('.filters')!.hidden = false;
+    search.addEventListener('input', () => filter());
+    playable.addEventListener('change', () => filter());
+    more.addEventListener('click', () => {
+      filter(true);
+      rows[limit]?.focus({ preventScroll: true });
+    });
+    filter();
+
+    // The original links still work without scripts or with a modifier key.
+    // Load a single player only when the visitor asks for it.
     document.querySelectorAll<HTMLAnchorElement>('a[data-youtube-id]').forEach(link => {
       link.addEventListener('click', event => {
         if (!screen || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
-        const { title, conference, date } = link.dataset;
+        if (theater) theater.hidden = false;
         const player = recordingPlayer(link);
         player.id = 'video-player';
         player.className = 'w-full h-full';
@@ -145,61 +220,89 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
           if (card.dataset.youtubeId === link.dataset.youtubeId) card.setAttribute('aria-current', 'true');
           else card.removeAttribute('aria-current');
         });
-        document.getElementById('current-talk-title')!.textContent = title ?? '';
-        document.getElementById('current-talk-details')!.textContent = `${conference} • ${date}`;
+        document.getElementById('current-talk-info')!.setAttribute('aria-live', 'polite');
+        label(link);
         player.focus({ preventScroll: true });
-        screen.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+        screen.scrollIntoView({ block: 'center', behavior: document.querySelector('.stage-motion[data-paused]') ? 'instant' : 'smooth' });
       });
     });
   </script>
 </RootLayout>
 
 <style>
-  .speaking-intro { display: grid; grid-template-columns: 1.16fr 1fr; align-items: center; gap: clamp(24px, 5vw, 78px); padding-bottom: clamp(24px, 2vw, 40px); }
-  .speaking-intro h1 { font: 400 clamp(78px, 9.6vw, 146px)/1.02 var(--poster); text-transform: uppercase; letter-spacing: -.02em; margin: 0 0 28px -.02em; }
-  .speaking-intro p { max-width: 45ch; font-size: clamp(17px, 1.55vw, 23px); letter-spacing: -.015em; }
-  .speaking-photo { display: block; width: 100%; height: auto; aspect-ratio: 1.14; object-fit: cover; object-position: 50% 35%; border-radius: 0; }
-  :is(.offered, .topics, .program) h2, #earlier-talks-heading { font: 400 clamp(31px, 3vw, 46px)/1.05 var(--display); letter-spacing: -.055em; margin-bottom: 1rem; }
-  :is(.offered, .topics) { margin-bottom: 2.5rem; }
-  .offered li { display: grid; grid-template-columns: 1fr 1.25fr; gap: .6rem 3rem; padding-block: 1.5rem; border-top: 1px solid var(--rule); }
-  .offered h3 { font-weight: 500; font-size: clamp(1.2rem, 1.6vw, 1.5rem); line-height: 1.22; letter-spacing: -.03em; text-wrap: balance; }
-  :is(.offered, .topics) p { color: var(--soft-ink); line-height: 1.55; max-width: 60ch; }
-  .offered .journal-actions { margin-top: .8rem; }
-  .topics ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; margin-top: 1.25rem; }
-  .topics li { padding-block: 1.1rem; border-top: 1px solid var(--rule); }
-  .topics h3 { font-weight: 500; font-size: 1.15rem; letter-spacing: -.02em; margin-bottom: .3rem; }
+  .offered, .archive, .speakers { padding-block: clamp(56px, 8vw, 142px); }
+  .schedule-heading, .archive-title { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: clamp(24px, 3.6vw, 66px); }
+  .offered li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 7vw;
+    padding-block: clamp(24px, 3vw, 56px);
+    border-top: 1px solid var(--rule);
+  }
+  .offered li::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--accent-ink);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform .44s;
+  }
+  .offered li:is(:hover,:focus-within)::before { transform: scaleX(1); }
+  .offered h3 { font-size: clamp(26px, 2.9vw, 46px); line-height: 1.09; letter-spacing: -.041em; text-wrap: balance; }
+  :is(.offered, .topics) p { color: var(--soft-ink); font-size: clamp(17px, 1.36vw, 21px); letter-spacing: -.015em; line-height: 1.55; max-width: 55ch; }
+  .offered .journal-actions { margin-top: 12px; gap: 0 22px; }
+  .offered li:last-child { padding-bottom: 0; }
+  .topics { padding-bottom: clamp(48px, 6vw, 98px); }
+  .topics > p { margin-top: 20px; }
+  .topics ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7vw; margin-top: 2rem; }
+  .topics li { padding-block: 1.4rem; border-top: 1px solid var(--rule); }
+  .topics h3 { font-weight: 500; font-size: clamp(22px, 2vw, 32px); letter-spacing: -.035em; margin-bottom: .45rem; }
   .topics h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
-  @media (max-width: 759px) { .offered li, .topics ul { grid-template-columns: 1fr; } }
+  .topics h3 a:hover { color: var(--accent-ink); }
+  .archive { background: radial-gradient(ellipse 65% 760px at 10% 480px, #332024 0%, transparent 83%), #07080d; }
+  .filters:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .filters label { display: flex; align-items: center; gap: 10px; cursor: pointer; min-height: 44px; }
+  #talk-filter { border: 0; border-bottom: 1px solid var(--soft-ink); width: min(300px, 82vw); padding: 12px 0; background: transparent; }
+  #talk-filter::placeholder { color: var(--soft-ink); }
+  #watch-only { width: 18px; height: 18px; color: var(--accent); background-color: transparent; border-color: var(--soft-ink); }
+  #watch-only:checked { background-color: #b74110; }
+  #more { margin-top: 12px; }
+  #result-count { margin-bottom: 15px; color: var(--soft-ink); }
   .talk-poster, .talk-preview { display: grid; place-items: center; position: relative; }
   .talk-poster { height: 100%; }
-  .program { display: grid; grid-template-columns: minmax(0,1.62fr) minmax(330px,1fr); align-items: start; gap: clamp(24px,3.6vw,56px); padding-top: clamp(42px,5vw,80px); }
-  .theater-container { position: sticky; top: calc(80px + 5svh); }
-  .talk-card { display: grid; grid-template-columns: minmax(98px, 34%) 1fr; align-items: center; gap: 18px; padding-block: 18px; border-top: 1px solid var(--rule); }
+  .program { display: grid; grid-template-columns: minmax(0,1.52fr) minmax(340px,1fr); align-items: start; gap: clamp(24px,4vw,78px); }
+  .theater-container { position: sticky; top: 9svh; }
+  .program:has(.theater-container[hidden]) { grid-template-columns: 1fr; }
+  @media (min-width: 941px) {
+    .program:has(.theater-container[hidden]) .program-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4vw; }
+  }
+  .talk-card { display: grid; grid-template-columns: minmax(96px, 32%) 1fr; align-items: center; gap: 18px; padding-block: 18px; border-top: 1px solid var(--rule); }
   .talk-card[aria-current] { color: var(--accent-ink); }
-  .talk-preview { aspect-ratio: 16/10; background: var(--panel); color: var(--soft-ink); font-size: 13px; }
+  .talk-preview { position: relative; aspect-ratio: 16/10; color: var(--soft-ink); font-size: 14px; text-align: center; }
+  .talk-preview:has(img) { background: #12131a; }
   .track-copy h3 { font-size: clamp(18px, 1.35vw, 22px); color: inherit; line-height: 1.24; letter-spacing: -.022em; font-weight: 500; margin-bottom: 6px; }
   .track-copy time { font-size: 14px; color: var(--soft-ink); }
-  .earlier-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5vw; margin-bottom: 6vw; }
-  .earlier-list a { border-top: 1px solid var(--rule); padding-block: 22px; }
-  .earlier-list h3 { font-size: clamp(19px,1.6vw,25px); line-height: 1.25; font-weight: 500; letter-spacing: -.025em; }
+  #current-talk-title { font-size: clamp(23px, 2.4vw, 36px); line-height: 1.13; letter-spacing: -.036em; margin-bottom: 10px; }
+  #current-talk-details { color: var(--soft-ink); }
   .talk-screen { background: #10131b url('/static/images/stage-lights.webp') center / cover; }
   .talk-screen, .talk-poster { overflow: hidden; }
   .talk-poster img, .talk-preview img { position: absolute; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   .play-label { position: relative; display: flex; align-items: center; gap: .75rem; padding: .8rem 1.2rem; border-radius: 2px; background: #09090ed9; color: white; font-weight: 600; }
   .talk-preview .play-label { width: 2.4rem; height: 2.4rem; border-radius: 100%; justify-content: center; padding: 0 0 0 .2rem; }
   a:hover .play-label, a:focus-visible .play-label { color: #110a07; background: var(--accent); }
-  :is(.talk-card, .earlier-list a):hover h3 { text-decoration: underline; text-underline-offset: .18em; }
+  .talk-card:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
   @media (max-width: 940px) {
     .program { grid-template-columns: 1fr; }
     .theater-container { position: static; }
     .program-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4vw; }
   }
   @media (max-width: 759px) {
-    .speaking-intro, .earlier-list, .program-list { grid-template-columns: 1fr; }
-    .speaking-intro h1 { font-size: min(19.1vw, 104px); margin-bottom: 16px; }
-    .speaking-photo { aspect-ratio: 1.87; object-position: 50% 5%; }
+    .offered li, .topics ul, .program-list { grid-template-columns: 1fr; }
     .talk-card { gap: 14px; }
-    .speaking-intro .journal-actions { gap: 6px 18px; margin-top: 16px; }
   }
   @media (max-height: 630px) { .theater-container { position: static; } }
 </style>

@@ -1,0 +1,131 @@
+---
+import { PROFILE } from '@/data/profile';
+import { gallery, galleryWidths } from '@/data/gallery';
+import LengthBio from '../LengthBio.astro';
+import Motion from './Motion.astro';
+
+const frames = [
+  { name: 'ruby', file: 'ben_and_matz.jpeg', crop: '55% 35%' },
+  { name: 'teaching', file: 'new_home_picture.png', crop: '46% 30%' },
+  { name: 'community', file: 'with_group.jpeg', crop: '64% 44%' },
+].map(frame => ({ ...frame, ...gallery.find(photo => photo.file === frame.file)! }));
+const event = [420,680,880,1240].map(w => `/previews/event-${w}.avif ${w}w`).join(', ');
+---
+<section class="scene biography" aria-labelledby="about">
+  <svg width="0" height="0" class="cut" aria-hidden="true">
+    <defs>
+      <clipPath id="outline" clipPathUnits="objectBoundingBox">
+        <path transform={`scale(${1/1240} ${1/744})`} d="M503 744 Q515 665 533 608 C552 541 555 501 598 477 Q614 467 649 459 L670 445 687 442 704 429 726 419 Q743 401 745 381 L727 344 Q719 331 714 282 Q715 272 725 273 L726 222 Q736 176 768 157 C790 123 853 106 891 149 Q928 166 932 237 L932 276 Q946 276 937 317 Q931 348 917 356 L890 401 L892 419 909 443 944 458 976 472 Q1028 495 1047 525 L1061 552 1078 666 1095 719 1086 744Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+  <div class="album">
+    <figure class="frame current" data-print="event">
+      <div class="depth">
+        <img class="hall" src="/previews/event-1240.avif" srcset={event} sizes="(max-width: 640px) 165vw, 100vw" width="1240" height="744" fetchpriority="high" alt="" />
+        <div class="lamps" aria-hidden="true"></div>
+        <img class="subject" src="/previews/event-1240.avif" srcset={event} sizes="(max-width: 640px) 165vw, 100vw" width="1240" height="744" fetchpriority="high" alt="Ben Greenberg between sessions on the conference floor" />
+      </div>
+    </figure>
+    {frames.map(frame => (
+      <figure class="frame candid" data-print={frame.name} aria-hidden="true">
+        <img data-srcset={galleryWidths(frame.width).map(w => `/previews/gallery-${frame.file}-${w}.avif ${w}w`).join(', ')}
+          style={`object-position: ${frame.crop}`} sizes="(max-width: 860px) 100vw, 60vw" width={frame.width} height={frame.height}
+          alt={frame.alt} decoding="async" />
+      </figure>
+    ))}
+    <Motion />
+  </div>
+  <div class="story">
+    <h1 class="poster" id="about">About Ben</h1>
+    <LengthBio />
+    <div class="journal-actions">
+      <a class="journal-button" href={`mailto:${PROFILE.email}`}>Email me</a>
+      <a class="journal-link" href="/invite">Invite me to speak</a>
+      <a class="journal-link" href="/media">Media kit</a>
+    </div>
+  </div>
+</section>
+<script>
+  import { portrait } from '@/scripts/scenes/portrait';
+  portrait(document.querySelector<HTMLElement>('.biography')!);
+</script>
+<style>
+  .cut { position: absolute; }
+  .biography { display: grid; grid-template-columns: 1fr; align-items: start; }
+  .album, .story { grid-area: 1 / 1; }
+  .album {
+    position: sticky; top: 0; height: 100svh; width: 100%; overflow: hidden;
+    pointer-events: none; background: #08090d;
+    --pan: 0px; --rise: 0px; --focus: 1;
+  }
+  .album :global(.stage-motion) { pointer-events: auto; }
+  .frame { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .75s ease; }
+  .current { opacity: 1; }
+  .frame img { height: 100%; width: 100%; object-fit: cover; }
+  .frame[data-print="event"] { container-type: size; }
+  .depth {
+    width: max(90cqw, 166.68cqh);
+    aspect-ratio: 1240 / 744; position: absolute; top: 40%; left: 75%;
+    transform: translate(-67%, -40%) scale(var(--focus)); transform-origin: 67% 40%;
+  }
+  .hall, .subject, .lamps { position: absolute; inset: 0; }
+  .hall {
+    transform: translate(var(--pan),var(--rise)) scale(1.085);
+    filter: blur(7px) brightness(.65) saturate(1.25);
+  }
+  .lamps {
+    background:
+      radial-gradient(circle closest-side at 52% 28%,#ffd980cf, transparent 84%),
+      radial-gradient(circle closest-side at 75% 32%,#fc753c61, transparent 68%),
+      radial-gradient(circle closest-side at 87% 25%,#618cffaa, transparent 95%);
+    mix-blend-mode: screen;
+    transform: translate(calc(var(--pan) * 3), calc(var(--rise) * 2));
+  }
+  .subject {
+    clip-path: url('#outline'); transform: translate(calc(var(--pan) * -.36), calc(var(--rise) * -.36)) scale(1.018);
+    transform-origin: 67% 40%; filter: saturate(.82);
+  }
+  .candid { left: 38%; }
+  .candid img { transform: scale(1.07) translate(var(--pan),var(--rise)); }
+  .frame[data-print="ruby"] { left: 46%; }
+  .album::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to right,#08090d 24%,#08090df5 43%,#08090da6 52%,transparent 65%),
+      linear-gradient(to bottom,#08090def,transparent 25%,transparent 66%,#08090da6 90%,#08090d);
+  }
+  .story {
+    z-index: 1; position: relative; align-self: center;
+    width: min(44vw, 790px); margin-left: var(--gutter);
+    padding: max(122px, 15svh) 0 max(70px, 10svh);
+  }
+  .story h1 { font-size: min(10.2vw, 182px); margin-bottom: 28px; }
+  .story .journal-actions { margin-top: 38px; }
+  @media (max-width: 1100px) {
+    .story .journal-actions { gap: 6px 19px; }
+    .story .journal-actions a { font-size: 15px; }
+  }
+  @media (max-width: 860px) {
+    .album {
+      z-index: 2; height: 44svh; top: -9svh;
+      mask-image: linear-gradient(to bottom, #000 88%, transparent);
+    }
+    .album::after { background: linear-gradient(#08090de6,transparent 32%,transparent 75%,#08090d 98%); }
+    .depth { width: max(114cqw,174cqh); left: 50%; top: 45%; }
+    .candid, .frame[data-print="ruby"] { left: 0; top: 9svh; }
+    .candid img { object-position: 50% 20% !important; }
+    .frame[data-print="ruby"] img { object-position: 50% 5% !important; }
+    .frame[data-print="community"] img { object-position: 38% 25% !important; }
+    .story .journal-actions a { min-height: 44px; }
+    .album :global(.stage-motion) { bottom: 12%; filter: drop-shadow(0 1px 5px #000); }
+    .story { width: var(--folio-width); max-width: 610px; margin-inline: auto; padding: 44svh 0 54px; }
+    .story h1 { font-size: min(20vw, 125px); margin-bottom: 12px; }
+    .story :global(a), .story :global(input) { scroll-margin-top: 35svh; }
+    .story .journal-actions { gap: 6px 16px; margin-top: 24px; }
+  }
+  @media (max-height: 500px) and (max-width: 860px) {
+    .album { position: relative; top: auto; height: 75svh; }
+    .depth { top: 58%; }
+    .story { padding-top: 75svh; }
+  }
+</style>
