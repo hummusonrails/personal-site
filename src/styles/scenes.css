@@ -27,7 +27,7 @@
   overflow-wrap: normal;
 }
 :is(.scene-copy, [data-description]) > p {
-  font-size: clamp(17px, 1.35vw, 22px);
+  font-size: var(--copy);
   letter-spacing: -.015em;
   line-height: 1.51;
   max-width: 41ch;
@@ -37,7 +37,7 @@
 :is(.scene-copy, [data-description]) > p + p { margin-top: .85em; }
 .scene-copy a { text-decoration: underline; text-underline-offset: .18em; color: var(--ink); }
 .scene-copy a:hover { color: var(--accent-ink); }
-.scene-copy .journal-link { margin-top: 1em; font-size: 1.1rem; }
+.scene-copy .journal-link { margin-top: 1em; font-size: var(--copy); }
 
 .road .scene-layout { grid-template-rows: auto auto; }
 .road .scene-copy { align-self: start; }

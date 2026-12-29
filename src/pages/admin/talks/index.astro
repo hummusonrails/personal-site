@@ -1,30 +1,22 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Wait from '../../../components/admin/Wait.astro';
 ---
 
 <AdminLayout title="Talks" activeSection="talks">
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">Talks</span>
+    <h1 class="cms-breadcrumb-current">Talks</h1>
+    <span id="talk-count"></span>
   </Fragment>
 
   <Fragment slot="actions">
-    <a href="/admin/talks/new" class="cms-btn cms-btn-primary">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      New Talk
-    </a>
+    <a href="/admin/talks/new" class="cms-btn cms-btn-primary">New talk</a>
   </Fragment>
 
-  <div class="cms-page-header">
-    <div>
-      <h1 class="cms-page-title">Talks & Presentations</h1>
-      <p class="cms-page-subtitle" id="talk-count"></p>
-    </div>
-  </div>
-
   <div class="list-controls">
-    <input class="cms-input" type="search" id="q" placeholder="Search talks, conferences and cities  ( / )" aria-label="Search talks" />
+    <input class="cms-input" type="search" id="q" placeholder="Search talks, conferences and cities" aria-label="Search talks" aria-keyshortcuts="/" title="Press / to search" />
     <select class="cms-select" id="region" aria-label="Region">
       <option value="">All regions</option>
       <option>NA</option><option>EMEA</option><option>APAC</option><option>LATAM</option><option>Global</option>
@@ -32,10 +24,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
   </div>
 
   <div id="talks-container">
-    <div class="cms-loading-overlay">
-      <div class="cms-spinner"></div>
-      <span>Loading talks...</span>
-    </div>
+    <Wait label="Loading talks" class="cms-table-wrap" rows={14} row={52} />
   </div>
 
   <style>
@@ -45,7 +34,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     :global(.talk-title) { color: var(--cms-text); text-decoration: none; font-weight: 500; }
     :global(.talk-title:hover) { text-decoration: underline; }
     :global(.cms-table td.title-cell) { max-width: 420px; white-space: normal; }
-    :global(.no-video) { font-size: 11px; color: var(--cms-warning); margin-left: 6px; }
+    :global(.has-video) { font-size: 13px; font-weight: 400; color: var(--cms-text-muted); margin-left: 8px; }
   </style>
 
   <script>
@@ -69,7 +58,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 
     function render() {
       const years = new Set(talks.map((t) => t.date.slice(0, 4)));
-      document.getElementById('talk-count')!.textContent = `${talks.length} talks across ${years.size} years`;
+      document.getElementById('talk-count')!.textContent = `${talks.length} over ${years.size} years`;
       const q = state.q.toLowerCase();
       const shown = talks.filter((t) => (!state.region || t.region === state.region) && (!q || `${t.presentation} ${t.conference} ${t.city || ''}`.toLowerCase().includes(q)));
       if (!shown.length) {
@@ -79,19 +68,19 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       container.innerHTML = `
         <div class="cms-table-wrap">
           <table class="cms-table">
-            <thead><tr><th>Presentation</th><th>Conference</th><th>Region</th><th>Date</th><th style="text-align:right;">Actions</th></tr></thead>
+            <thead><tr><th>Presentation</th><th>Conference</th><th>Region</th><th>Date</th><th></th></tr></thead>
             <tbody>
               ${shown.map((t) => `
                 <tr>
-                  <td class="title-cell"><a class="talk-title" href="/admin/talks/${esc(t.slug)}">${esc(t.presentation)}</a>${isVideo(t.link) ? '' : '<span class="no-video">no video</span>'}</td>
-                  <td>${esc(t.conference)}${t.city ? ' • ' + esc(t.city) : ''}</td>
-                  <td><span class="cms-badge cms-badge-gray">${esc(t.region)}</span></td>
+                  <td class="title-cell"><a class="talk-title" href="/admin/talks/${esc(t.slug)}">${esc(t.presentation)}</a>${isVideo(t.link) ? '<span class="has-video">video</span>' : ''}</td>
+                  <td>${esc(t.conference)}${t.city ? ', ' + esc(t.city) : ''}</td>
+                  <td>${esc(t.region)}</td>
                   <td>${esc(fmtDate(t.date))}</td>
                   <td>
                     <div class="cms-actions">
                       <a href="${esc(t.link)}" target="_blank" rel="noopener" class="cms-btn cms-btn-ghost cms-btn-sm">Open</a>
                       <a href="/admin/talks/${esc(t.slug)}" class="cms-btn cms-btn-ghost cms-btn-sm">Edit</a>
-                      <button type="button" data-delete="${esc(t.slug)}" class="cms-btn cms-btn-danger cms-btn-sm">${pending.has(t.slug) ? 'Confirm' : 'Delete'}</button>
+                      <button type="button" data-delete="${esc(t.slug)}" class="cms-btn ${pending.has(t.slug) ? 'cms-btn-danger' : 'cms-btn-ghost'} cms-btn-sm">${pending.has(t.slug) ? 'Delete now' : 'Delete'}</button>
                     </div>
                   </td>
                 </tr>`).join('')}

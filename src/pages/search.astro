@@ -36,16 +36,14 @@ const results = await search();
 ---
 
 <RootLayout title="Search articles | Ben Greenberg" description="Search Ben Greenberg’s articles and essays." noindex>
-  <div class="section-container">
+  <div class="section-container simple-page">
     <h1>Search articles</h1>
-    <form role="search" action="/search" class="flex flex-wrap gap-3 items-center">
-      <label for="query">Topic or keyword</label>
-      <input id="query" name="q" type="search" required value={query}
-        class="bg-transparent border-current rounded-sm max-w-full" />
+    <form role="search" action="/search">
+      <input name="q" type="search" required value={query} aria-label="Topic or keyword" placeholder="Topic or keyword" />
       <button class="journal-button" type="submit">Search</button>
     </form>
     {query && (
-      <p class="mt-6" role="status">
+      <p role="status">
         {results.length ? `${results.length} ${results.length === 1 ? 'result' : 'results'} for “${query}”`
           : `No articles matched “${query}”. Try a different keyword.`}
       </p>
@@ -53,17 +51,32 @@ const results = await search();
     {results.length > 0 && (
       <ul id="search-results">
         {results.map(({ id, data }) => (
-          <li class="py-6 border-b border-(--dark-border)">
+          <li class="article-row">
             <FormattedDate date={data.date} />
-            <h2><a class="modern-link" href={`/blog/${id}`}>{data.title}</a></h2>
+            <h2><a href={`/blog/${id}`}>{data.title}</a></h2>
             <p>{data.summary}</p>
-            <div class="flex flex-wrap gap-2 mt-2">
+            <div class="flex flex-wrap gap-1.5">
               {data.tags.map(tagId).map(slug => slug && <Tag {slug} />)}
             </div>
           </li>
         ))}
       </ul>
     )}
-    <a href="/blog" class="journal-link mt-6">Browse all articles</a>
+    <a href="/blog" class="journal-link">Browse all articles</a>
   </div>
 </RootLayout>
+
+<style>
+  form { display: flex; align-items: center; gap: 16px; padding-block: 10px; border-block: 1px solid var(--rule); }
+  form:focus-within { border-bottom-color: var(--accent-ink); }
+  input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: transparent; color: var(--ink); font-size: var(--lede); letter-spacing: -.018em; }
+  input::placeholder { color: var(--text-muted); opacity: 1; }
+  .simple-page > [role="status"] { margin-block: 24px; font-size: var(--copy); }
+  li { padding-block: 24px; border-top: 1px solid var(--rule); }
+  li:last-child { border-bottom: 1px solid var(--rule); }
+  li :global(time) { color: var(--soft-ink); }
+  h2 { font: 400 var(--row)/1.12 Georgia, serif; letter-spacing: -.028em; margin-block: 8px; text-wrap: pretty; }
+  h2 a:hover { color: var(--accent-ink); }
+  li p { max-width: 68ch; color: var(--soft-ink); font-size: var(--copy); }
+  .journal-link { margin-top: 20px; }
+</style>

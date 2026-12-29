@@ -1,6 +1,6 @@
 // dates and filters and loading and failure states for the views that read from google
 import {
-  addDays, button, carryRange, day0, el, fmtDay, listState, parseYmd, siteParams, tooltip, ymd, type ListState, type Tip,
+  addDays, button, carryRange, day0, el, fmtDay, listState, parseYmd, removeButton, siteParams, tooltip, ymd, type ListState, type Tip,
 } from './desk-kit';
 
 export interface GoogleRange { from: string; to: string; prevFrom: string; prevTo: string; days: number }
@@ -160,9 +160,7 @@ export function googleView<R extends GoogleReport>(o: ViewOptions<R>): View {
       const text = o.filters[k].show?.(v) ?? v;
       const value = el('b', '', text);
       value.title = text;
-      const x = button('', '×', () => view.unfilter(k));
-      x.setAttribute('aria-label', `Remove filter ${o.filters[k].label}`);
-      chip.append(value, x);
+      chip.append(value, removeButton(`Remove filter ${o.filters[k].label}`, () => view.unfilter(k)));
       return chip;
     });
     $('chips').replaceChildren(...chips, ...(o.chipLinks?.(view) ?? []));

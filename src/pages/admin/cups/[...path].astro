@@ -13,11 +13,11 @@ const q = Astro.url.searchParams;
 const flash = q.get('ok') ? { text: q.get('ok')!.slice(0, 300), bad: false } : q.get('err') ? { text: q.get('err')!.slice(0, 300), bad: true } : null;
 ---
 
-<AdminLayout title={`${page.title} · Netilat yadayim cups`} activeSection="cups">
+<AdminLayout title={`${page.title}, netilat yadayim cups`} activeSection="cups">
   <Fragment slot="breadcrumb">
     <a href={A}>Netilat yadayim cups</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">{page.title}</span>
+    <h1 class="cms-breadcrumb-current">{page.title}</h1>
   </Fragment>
 
   <Fragment slot="actions">
@@ -32,7 +32,6 @@ const flash = q.get('ok') ? { text: q.get('ok')!.slice(0, 300), bad: false } : q
         </a>
       ))}
     </nav>
-    <h1>{page.title}</h1>
     {flash && <p class={`flash ${flash.bad ? 'bad' : ''}`} role="status">{flash.text}</p>}
     <Fragment set:html={page.body.s} />
   </div>

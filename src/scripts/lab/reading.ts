@@ -27,8 +27,9 @@ export function reading(panel: HTMLElement, runtime: Runtime) {
   const count = panel.querySelector('[role="status"]')!;
   function render() {
     const result = scoreText(input.value, runtime);
-    ease.textContent = result?.ease.toFixed(1) ?? '—';
-    grade.textContent = result?.grade.toFixed(1) ?? '—';
+    // A space keeps the row's height while there is no score.
+    ease.textContent = result?.ease.toFixed(1) ?? '\u00a0';
+    grade.textContent = result?.grade.toFixed(1) ?? '\u00a0';
     count.textContent = result
       ? result.words + (result.words === 1 ? ' word in ' : ' words in ') + result.sentences +
         (result.sentences === 1 ? ' sentence' : ' sentences')

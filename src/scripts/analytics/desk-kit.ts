@@ -51,6 +51,16 @@ export const button = (cls: string, text: string, onClick: () => void) => {
   return b;
 };
 
+/** the cross at the end of a filter chip */
+export const removeButton = (label: string, onClick: () => void) => {
+  const b = button('', '', onClick);
+  b.setAttribute('aria-label', label);
+  const icon = svgEl('svg', { viewBox: '0 0 24 24', width: 14, height: 14, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true' });
+  icon.append(svgEl('path', { d: 'M6 6l12 12M18 6 6 18' }));
+  b.append(icon);
+  return b;
+};
+
 /** top of an axis with four whole steps */
 export const niceMax = (v: number) => {
   if (v <= 4) return 4;
@@ -125,14 +135,14 @@ export function tile(d: TileDef, prevLabel: string) {
   if (d.onPick) t.setAttribute('aria-pressed', String(!!d.pressed));
   t.append(el('div', 'tile-label', d.label), el('div', 'tile-value', d.value));
   const delta = el('div', 'tile-delta');
-  if (d.delta === null || !Number.isFinite(d.delta)) delta.textContent = `nothing to compare in ${prevLabel}`;
+  if (d.delta === null || !Number.isFinite(d.delta)) delta.textContent = 'no earlier data';
   else {
     const size = Math.abs(d.delta);
     const amount = d.unit ? d.unit(size) : d.pp ? `${Math.round(size * 100)} pts` : `${(size * 100).toFixed(0)}%`;
     // a change too small to show has no direction
     const way = parseFloat(amount) === 0 ? 0 : Math.sign(d.delta);
     const better = d.good ? way > 0 : way < 0;
-    const txt = `${way > 0 ? '▲ +' : way < 0 ? '▼ −' : '±'}${amount}`;
+    const txt = `${way > 0 ? '+' : way < 0 ? '−' : '±'}${amount}`;
     const s = el('span', way ? (better ? 'up' : 'down') : '', txt);
     delta.append(s, document.createTextNode(` vs ${prevLabel}`));
   }

@@ -3,13 +3,13 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 import BlogEditor from '../../../components/admin/BlogEditor';
 ---
 
-<AdminLayout title="New Post" activeSection="blog">
+<AdminLayout title="New post" activeSection="blog">
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <a href="/admin/blog">Blog Posts</a>
+    <a href="/admin/blog">Blog posts</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">New Post</span>
+    <h1 class="cms-breadcrumb-current">New post</h1>
   </Fragment>
 
   <BlogEditor client:load mode="new" />

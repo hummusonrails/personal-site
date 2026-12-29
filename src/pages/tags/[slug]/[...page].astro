@@ -66,7 +66,7 @@ export async function getStaticPaths({ paginate }) {
 export const prerender = true;
 ---
 <ListWithTagsLayout
-  title={`Posts tagged with "${tagData?.name || slug}"`}
+  title={`${tagData?.name || slug} articles`}
   description={`Browse Ben Greenberg’s articles on ${tagData?.name || slug}. ${tagData?.description ?? ''}`.trim()}
   page={page}
 />

@@ -147,7 +147,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
       }),
       Link.configure({ openOnClick: false }),
       Image,
-      Placeholder.configure({ placeholder: 'Start writing your post... (paste or drop images here)' }),
+      Placeholder.configure({ placeholder: 'Write here. Paste or drop images anywhere.' }),
       Underline,
       Table.configure({ resizable: false }),
       TableRow,
@@ -572,8 +572,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
                 </button>
               ))}
               <span className="be-tabs-stats">
-                {stats.words.toLocaleString()} words · {stats.minutes} min read
-                {uploading > 0 && <> · <span className="cms-spinner be-spin" /> uploading</>}
+                {stats.words.toLocaleString()} words, {stats.minutes} min read{uploading > 0 && ', uploading an image'}
               </span>
             </div>
             {unsafeHtml.length > 0 && editorMode !== 'rich' && (
@@ -601,7 +600,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
                   onDrop={onDropFiles}
                   onPaste={onPasteFiles}
                   spellCheck
-                  placeholder="Write your markdown here..."
+                  placeholder="Markdown"
                 />
               )}
               {editorMode === 'split' && <PreviewFrame html={previewHtml} title={fields.title} />}
@@ -610,9 +609,9 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
           <input ref={imageFileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { [...(e.target.files || [])].forEach((f) => uploadRef.current(f)); e.target.value = ''; }} />
 
           <div className="cms-card be-import">
-            <input className="cms-input" type="url" value={importUrl} onChange={(e) => setImportUrl(e.target.value)} placeholder="Import a post from a URL (dev.to, Substack, any article)..." />
+            <input className="cms-input" type="url" value={importUrl} onChange={(e) => setImportUrl(e.target.value)} placeholder="Import a post from a URL (dev.to, Substack, any article)" />
             <button className="cms-btn cms-btn-secondary" onClick={handleImportUrl} disabled={importing || !importUrl} type="button">
-              {importing ? <><span className="cms-spinner be-spin" /> Importing...</> : 'Import URL'}
+              {importing ? <><span className="cms-spinner be-spin" /> Importing</> : 'Import URL'}
             </button>
             <input ref={mdFileRef} type="file" accept=".md,.mdx,.markdown" onChange={handleMdFile} hidden />
             <button className="cms-btn cms-btn-secondary" onClick={() => mdFileRef.current?.click()} type="button">Upload .md</button>
@@ -622,10 +621,10 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
         <aside className="be-side">
           <div className="cms-card be-panel be-sticky">
             <div className="be-status">
-              <span className={`cms-badge ${fields.draft ? 'cms-badge-yellow' : 'cms-badge-green'}`}>
-                {mode === 'new' ? 'New post' : saved.fields.draft ? 'Draft' : 'Published'}
-              </span>
-              <span className="be-dirty">{saving ? 'Saving...' : dirty ? 'Unsaved changes' : mode === 'edit' ? 'All changes saved' : ''}</span>
+              {mode === 'edit' && (
+                <span className={`cms-badge ${saved.fields.draft ? 'cms-badge-yellow' : 'cms-badge-green'}`}>{saved.fields.draft ? 'Draft' : 'Published'}</span>
+              )}
+              <span className="be-dirty">{saving ? 'Saving' : dirty ? 'Unsaved changes' : mode === 'edit' ? 'All changes saved' : ''}</span>
             </div>
             <div className="be-actions">
               {(mode === 'new' || saved.fields.draft) ? (
@@ -640,10 +639,10 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
                 </>
               )}
             </div>
-            <div className="be-kbd">⌘S saves · changes deploy in about a minute</div>
+            <div className="be-kbd">⌘S saves. Changes go live in about a minute.</div>
             <div className="be-links">
               <button type="button" className="be-link" onClick={handlePreview} disabled={previewing}>
-                {previewing ? 'Building preview...' : 'Full-site preview'}
+                {previewing ? 'Building preview' : 'Full-site preview'}
               </button>
               {previewUrl && <><a className="be-link" href={previewUrl} target="_blank" rel="noopener noreferrer">Open preview</a><button type="button" className="be-link" onClick={cleanupPreview}>Discard preview</button></>}
               {liveUrl && <a className="be-link" href={liveUrl} target="_blank" rel="noopener noreferrer">View live</a>}
@@ -672,7 +671,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
               {fields.tags.map((t) => (
                 <span key={t} className="cms-tag-pill" title={newTags.some((n) => n.slug === t) ? 'New tag, created when you save' : t}>
                   {tagName(t)}{newTags.some((n) => n.slug === t) ? ' (new)' : ''}
-                  <button onClick={() => removeTag(t)} type="button" aria-label={`Remove ${t}`}>&times;</button>
+                  <button onClick={() => removeTag(t)} type="button" aria-label={`Remove ${t}`}><Glyph size={12} d="M6 6l12 12M18 6 6 18" /></button>
                 </span>
               ))}
             </div>
@@ -686,7 +685,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
                 else setTagInput(v);
               }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(tagInput); } }}
-              placeholder="Add a tag, or type a new one and press Enter"
+              placeholder="Add a tag"
             />
             <datalist id="be-tag-list">
               {tagSuggestions.map((t) => <option key={t.slug} value={t.slug}>{t.name}</option>)}
@@ -700,7 +699,7 @@ export default function BlogEditor({ mode: initialMode, slug: initialSlug, initi
             <label className="cms-label be-gap">Cover image</label>
             {fields.images && <img className="be-cover" src={imgSrc(fields.images)} alt="" />}
             <div className="be-row">
-              <input className="cms-input" value={fields.images} onChange={(e) => set('images', e.target.value)} placeholder="https://... or upload" />
+              <input className="cms-input" value={fields.images} onChange={(e) => set('images', e.target.value)} placeholder="Image URL" />
               <button type="button" className="cms-btn cms-btn-secondary cms-btn-sm" onClick={() => coverFileRef.current?.click()}>Upload</button>
             </div>
             <input ref={coverFileRef} type="file" accept="image/*" hidden onChange={async (e) => {
@@ -753,6 +752,10 @@ function PreviewFrame({ html, title }: { html: string; title: string }) {
   return <iframe className="be-preview" sandbox="allow-popups" srcDoc={doc} title="Preview" />;
 }
 
+const Glyph = ({ d, size = 17 }: { d: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+
 function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
   const B = ({ on, run, title, children, style }: { on?: boolean; run: () => void; title: string; children: React.ReactNode; style?: React.CSSProperties }) => (
     <button type="button" className={`be-tool ${on ? 'on' : ''}`} onClick={run} title={title} aria-label={title} style={style}>{children}</button>
@@ -770,9 +773,9 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
       <B on={editor.isActive('heading', { level: 3 })} run={() => c().toggleHeading({ level: 3 }).run()} title="Heading 3">H3</B>
       <B on={editor.isActive('heading', { level: 4 })} run={() => c().toggleHeading({ level: 4 }).run()} title="Heading 4">H4</B>
       {sep}
-      <B on={editor.isActive('bulletList')} run={() => c().toggleBulletList().run()} title="Bullet list">•</B>
+      <B on={editor.isActive('bulletList')} run={() => c().toggleBulletList().run()} title="Bullet list"><Glyph d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></B>
       <B on={editor.isActive('orderedList')} run={() => c().toggleOrderedList().run()} title="Numbered list">1.</B>
-      <B on={editor.isActive('blockquote')} run={() => c().toggleBlockquote().run()} title="Quote">❝</B>
+      <B on={editor.isActive('blockquote')} run={() => c().toggleBlockquote().run()} title="Quote"><Glyph d="M5 17c3 0 4-2 4-5V7H5v5h4M14 17c3 0 4-2 4-5V7h-4v5h4" /></B>
       <B on={editor.isActive('codeBlock')} run={() => {
         if (editor.isActive('codeBlock')) return c().toggleCodeBlock().run();
         const lang = prompt('Code language (optional, e.g. ts, rust, bash):') ?? '';
@@ -786,8 +789,8 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
         if (url === null) return;
         if (!url) c().unsetLink().run();
         else c().extendMarkRange('link').setLink({ href: url }).run();
-      }} title="Link">🔗</B>
-      <B run={onImage} title="Upload image">🖼</B>
+      }} title="Link"><Glyph d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></B>
+      <B run={onImage} title="Upload image"><Glyph d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01" /></B>
       <B run={() => {
         const url = prompt('YouTube or Vimeo URL:');
         const id = url?.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
@@ -795,12 +798,12 @@ function Toolbar({ editor, onImage }: { editor: Editor; onImage: () => void }) {
         const src = id ? `https://www.youtube.com/embed/${id}` : vimeo ? `https://player.vimeo.com/video/${vimeo}` : null;
         if (url && !src) return toast('That does not look like a YouTube or Vimeo link', 'error');
         if (src) c().insertContent({ type: 'iframe', attrs: { src, title: 'Video player' } }).run();
-      }} title="Embed video">▶</B>
-      <B run={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert table">▦</B>
-      <B run={() => c().setHorizontalRule().run()} title="Divider">―</B>
+      }} title="Embed video"><Glyph d="M3 5h18v14H3zM10 9l5 3-5 3z" /></B>
+      <B run={() => c().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert table"><Glyph d="M3 5h18v14H3zM3 10h18M9 5v14M15 5v14" /></B>
+      <B run={() => c().setHorizontalRule().run()} title="Divider"><Glyph d="M4 12h16" /></B>
       {sep}
-      <B run={() => c().undo().run()} title="Undo (⌘Z)">↶</B>
-      <B run={() => c().redo().run()} title="Redo (⇧⌘Z)">↷</B>
+      <B run={() => c().undo().run()} title="Undo (⌘Z)"><Glyph d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></B>
+      <B run={() => c().redo().run()} title="Redo (⇧⌘Z)"><Glyph d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" /></B>
     </div>
   );
 }
@@ -815,13 +818,13 @@ const PREVIEW_CSS = `
   pre { background: #18181b; border: 1px solid #27272a; border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; }
   code { font-family: 'SF Mono', ui-monospace, monospace; font-size: 0.9em; }
   :not(pre) > code { background: #27272a; padding: 0.1em 0.35em; border-radius: 4px; }
-  blockquote { margin: 1em 0; padding-left: 1em; border-left: 3px solid #10a37f; color: #a1a1aa; }
+  blockquote { margin: 1em 0; padding-left: 1.5em; color: #a1a1aa; }
   table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid #27272a; padding: 6px 10px; text-align: left; }
   hr { border: 0; border-top: 1px solid #27272a; margin: 2em 0; }
 `;
 
 const CSS = `
-  .be { max-width: 1240px; margin: 0 auto; }
+  .be { max-width: 1240px; }
   .be-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
   @media (max-width: 1100px) { .be-grid { grid-template-columns: minmax(0, 1fr); } }
   .be-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -837,17 +840,17 @@ const CSS = `
   .be-tabs { display: flex; align-items: center; border-bottom: 1px solid var(--cms-border); background: var(--cms-surface); flex-wrap: wrap; }
   .be-tabs button { padding: 10px 16px; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--cms-text-muted); font: 500 13px var(--cms-font); cursor: pointer; }
   .be-tabs button.on { background: var(--cms-card); color: var(--cms-text); border-bottom-color: var(--cms-primary); }
-  .be-tabs-stats { margin-left: auto; padding: 0 14px; font-size: 12px; color: var(--cms-text-muted); display: inline-flex; align-items: center; gap: 4px; }
+  .be-tabs-stats { margin-left: auto; padding: 0 14px; font-size: 13px; color: var(--cms-text-muted); display: inline-flex; align-items: center; gap: 4px; }
   .be-spin { width: 12px; height: 12px; display: inline-block; vertical-align: middle; }
-  .be-note { padding: 8px 14px; font-size: 12.5px; color: var(--cms-warning); background: rgba(245, 158, 11, 0.08); border-bottom: 1px solid var(--cms-border); }
-  .be-toolbar { display: flex; gap: 2px; padding: 6px 10px; border-bottom: 1px solid var(--cms-border); flex-wrap: wrap; align-items: center; position: sticky; top: 0; background: var(--cms-card); z-index: 1; }
-  .be-tool { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 28px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: var(--cms-text-secondary); cursor: pointer; font: 600 13px var(--cms-font); }
+  .be-note { padding: 8px 14px; font-size: 13px; color: var(--cms-warning); background: rgba(245, 158, 11, 0.08); border-bottom: 1px solid var(--cms-border); }
+  .be-toolbar { display: flex; padding: 6px 10px; border-bottom: 1px solid var(--cms-border); flex-wrap: wrap; align-items: center; position: sticky; top: 0; background: var(--cms-card); z-index: 1; }
+  .be-tool { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 5px; border: 0; border-radius: 4px; background: transparent; color: var(--cms-text-secondary); cursor: pointer; font: 600 13px var(--cms-font); }
   .be-tool:hover { background: var(--cms-border); color: var(--cms-text); }
   .be-tool.on { background: var(--cms-primary-muted); color: var(--cms-primary); }
   .be-tool-wide { padding: 0 10px; font-weight: 500; }
-  .be-sep { width: 1px; height: 18px; background: var(--cms-border); margin: 0 6px; }
-  .be-hint { font-size: 12px; color: var(--cms-text-muted); margin-left: 8px; }
-  .be-md { display: block; width: 100%; min-height: 560px; background: var(--cms-bg); border: 0; color: var(--cms-text); font: 13.5px/1.7 var(--cms-font-mono); padding: 20px; resize: vertical; outline: none; tab-size: 2; }
+  .be-sep { width: 1px; height: 18px; background: var(--cms-border); margin: 0 4px; }
+  .be-hint { font-size: 13px; color: var(--cms-text-muted); margin-left: 8px; }
+  .be-md { display: block; width: 100%; min-height: 560px; background: var(--cms-bg); border: 0; color: var(--cms-text); font: 13px/1.7 var(--cms-font-mono); padding: 20px; resize: vertical; outline: none; tab-size: 2; }
   .be-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .be-split .be-md { border-right: 1px solid var(--cms-border); }
   @media (max-width: 900px) { .be-split { grid-template-columns: minmax(0, 1fr); } }
@@ -855,11 +858,11 @@ const CSS = `
   .be-import { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px; }
   .be-import .cms-input { flex: 1; min-width: 220px; }
   .be-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-  .be-dirty { font-size: 12px; color: var(--cms-text-muted); }
+  .be-dirty { font-size: 13px; color: var(--cms-text-muted); }
   .be-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .be-actions .cms-btn { justify-content: center; }
   .be-actions .cms-btn:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
-  .be-kbd { font-size: 11.5px; color: var(--cms-text-muted); margin-top: 8px; }
+  .be-kbd { font-size: 13px; color: var(--cms-text-muted); margin-top: 8px; }
   .be-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--cms-border); }
   .be-link { background: none; border: 0; padding: 0; color: var(--cms-primary); font: 500 13px var(--cms-font); cursor: pointer; text-decoration: none; }
   .be-link:hover { text-decoration: underline; }
@@ -869,7 +872,7 @@ const CSS = `
   .be-gap { margin-top: 14px; }
   .be-gap-sm { margin-top: 8px; }
   .be-row { display: flex; gap: 8px; align-items: center; }
-  .be-warn { margin-top: 8px; font-size: 12px; color: var(--cms-warning); }
+  .be-warn { margin-top: 8px; font-size: 13px; color: var(--cms-warning); }
   .be-count { float: right; font-weight: 400; color: var(--cms-text-muted); }
   .be-count.good { color: var(--cms-success); } .be-count.bad { color: var(--cms-danger); }
   .be-summary { font-family: var(--cms-font); resize: vertical; min-height: 70px; }
@@ -877,10 +880,10 @@ const CSS = `
   .be-social { border: 1px solid var(--cms-border); border-radius: 10px; overflow: hidden; background: var(--cms-bg); }
   .be-social img { display: block; width: 100%; aspect-ratio: 1.91 / 1; object-fit: cover; }
   .be-social-body { padding: 10px 12px; }
-  .be-social-host { font-size: 11.5px; color: var(--cms-text-muted); }
+  .be-social-host { font-size: 13px; color: var(--cms-text-muted); }
   .be-social-title { font-weight: 600; font-size: 14px; margin: 2px 0; }
   .be-social-title.bad { color: var(--cms-warning); }
-  .be-social-desc { font-size: 12.5px; color: var(--cms-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .be-social-desc { font-size: 13px; color: var(--cms-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .be-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 16px; border: 1px solid var(--cms-warning); border-radius: 10px; background: rgba(245, 158, 11, 0.08); font-size: 14px; }
 
   .cms-editor-content { min-height: 520px; padding: 20px 24px; outline: none; font-size: 15.5px; line-height: 1.75; color: var(--cms-text); }
@@ -892,7 +895,7 @@ const CSS = `
   .cms-editor-content ul, .cms-editor-content ol { padding-left: 1.5em; margin: 0.5em 0; }
   .cms-editor-content ul { list-style: disc; } .cms-editor-content ol { list-style: decimal; }
   .cms-editor-content li { margin: 0.25em 0; }
-  .cms-editor-content blockquote { border-left: 3px solid var(--cms-primary); padding-left: 1em; margin: 0.8em 0; color: var(--cms-text-secondary); }
+  .cms-editor-content blockquote { padding-left: 1.5em; margin: 0.8em 0; color: var(--cms-text-secondary); }
   .cms-editor-content code { background: rgba(255,255,255,0.06); padding: 0.15em 0.35em; border-radius: 4px; font-family: var(--cms-font-mono); font-size: 0.875em; }
   .cms-editor-content pre { background: var(--cms-bg); border: 1px solid var(--cms-border); border-radius: 8px; padding: 1em; margin: 1em 0; overflow-x: auto; }
   .cms-editor-content pre code { background: none; padding: 0; }

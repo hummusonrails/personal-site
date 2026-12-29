@@ -14,8 +14,10 @@ async function index(path: string) {
 }
 
 export async function answer(thread: HTMLElement, question: string) {
-  const request = element('div', 'chat-message');
-  request.append(element('div', 'chat-avatar chat-avatar-user', 'You'), element('p', '', question));
+  const request = element('div', 'chat-message is-user');
+  const asked = element('p', '');
+  asked.append(element('span', 'sr-only', 'You: '), question);
+  request.append(asked);
   thread.append(request);
   thread.scrollTop = thread.scrollHeight;
 
@@ -46,7 +48,7 @@ export async function answer(thread: HTMLElement, question: string) {
     buttons.append(button);
   }
   body.append(buttons);
-  message.append(element('div', 'chat-avatar chat-avatar-assistant', 'BG'), body);
+  message.append(body);
   thread.append(message);
   thread.scrollTop = message.offsetTop - thread.offsetTop;
 }

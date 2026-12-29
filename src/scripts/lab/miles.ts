@@ -55,7 +55,7 @@ export function miles(panel: HTMLElement, runtime: Runtime, motion: () => boolea
     const row = document.createElement('li');
     const amount = document.createElement('span');
     amount.textContent = '+' + format(leg.miles);
-    row.append(leg.origin + ' → ' + leg.destination, amount);
+    row.append(leg.origin + ' to ' + leg.destination, amount);
     history.prepend(row);
     const route = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     route.setAttribute('d', leg.path);

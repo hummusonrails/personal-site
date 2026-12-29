@@ -26,9 +26,9 @@
 .desk .rows.compare tbody td { height: 46px; border-top: 1px solid var(--grid); }
 .desk .rows.compare tbody .label, .desk .rows.compare tbody .sub { display: block; overflow: hidden; text-overflow: ellipsis; padding: 0; margin: 0; }
 .desk .rows.compare tbody .label { font-weight: 500; }
-.desk .rows.compare tbody .sub { font-size: 12px; }
+.desk .rows.compare tbody .sub { font-size: 13px; }
 .desk .rows.compare .value, .desk .rows.compare .change { display: block; line-height: 1.3; }
-.desk .rows.compare .change { font-size: 11.5px; }
+.desk .rows.compare .change { font-size: 13px; }
 .desk .compare .change.up { color: var(--up); }
 .desk .compare .change.down { color: var(--down); }
 @media (max-width: 560px) { .desk .rows.compare { --page-col: 148px; --num-col: 82px; } }

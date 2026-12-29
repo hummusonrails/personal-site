@@ -5,7 +5,7 @@ import { archiveLinkLabel } from '@/lib/recordings';
 
 const stops = speakingTour((await getCollection('talks')).map(({ data }) => data));
 const byName = stops.map((stop, i) => ({ ...stop, i })).sort((a, b) => a.city.localeCompare(b.city, 'en'));
-const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <section class="road" id="speaking" aria-label="Speaking around the world">
   <div class="journal-wrap scene-layout">
@@ -28,7 +28,7 @@ const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'nume
               {talks.map(({ conference, presentation, date, link, youtubeId }) => (
                 <div class="route-talk">
                   <a href={link} data-youtube-id={youtubeId} data-title={presentation} data-conference={conference}>
-                    <span class="sr-only">{youtubeId ? 'Play recording' : archiveLinkLabel(link)} — </span>
+                    <span class="sr-only">{youtubeId ? 'Play recording' : archiveLinkLabel(link)}: </span>
                     {youtubeId ? (
                       <svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true"><path d="M1 1 13 8 1 15Z" /></svg>
                     ) : (

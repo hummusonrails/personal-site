@@ -48,7 +48,7 @@ export const GET: APIRoute = async ({ props }) => {
   const dateStr = new Date(date).toLocaleDateString('en-US', {
     timeZone: 'UTC',
     year: 'numeric',
-    month: 'long',
+    month: 'short',
     day: 'numeric',
   });
 

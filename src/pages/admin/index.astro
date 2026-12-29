@@ -1,74 +1,65 @@
 ---
 import AdminLayout from '../../layouts/AdminLayout.astro';
+import Wait from '../../components/admin/Wait.astro';
 ---
 
 <AdminLayout title="Dashboard" activeSection="dashboard">
   <Fragment slot="breadcrumb">
-    <span class="cms-breadcrumb-current">Dashboard</span>
+    <h1 class="cms-breadcrumb-current">Dashboard</h1>
   </Fragment>
 
   <Fragment slot="actions">
-    <a href="/admin/blog/new" class="cms-btn cms-btn-primary">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      New Post
-    </a>
+    <a href="/admin/blog/new" class="cms-btn cms-btn-primary">New post</a>
   </Fragment>
-
-  <div class="cms-page-header">
-    <div>
-      <h1 class="cms-page-title">Dashboard</h1>
-      <p class="cms-page-subtitle">bengreenberg.dev at a glance</p>
-    </div>
-  </div>
 
   <div class="cms-stats">
     <a class="cms-stat dash-stat" href="/admin/analytics#range=7d">
       <div class="cms-stat-label">Visitors, last 7 days</div>
-      <div class="cms-stat-value" id="stat-visitors">--</div>
-      <div class="dash-delta" id="stat-visitors-delta"></div>
+      <div class="cms-stat-value" id="stat-visitors">&nbsp;</div>
+      <div class="dash-delta" id="stat-visitors-delta">&nbsp;</div>
     </a>
     <a class="cms-stat dash-stat" href="/admin/blog">
       <div class="cms-stat-label">Blog posts</div>
-      <div class="cms-stat-value" id="stat-blog">--</div>
-      <div class="dash-delta" id="stat-blog-sub"></div>
+      <div class="cms-stat-value" id="stat-blog">&nbsp;</div>
+      <div class="dash-delta" id="stat-blog-sub">&nbsp;</div>
     </a>
     <a class="cms-stat dash-stat" href="/admin/talks">
       <div class="cms-stat-label">Talks</div>
-      <div class="cms-stat-value" id="stat-talks">--</div>
-      <div class="dash-delta" id="stat-talks-sub"></div>
+      <div class="cms-stat-value" id="stat-talks">&nbsp;</div>
+      <div class="dash-delta" id="stat-talks-sub">&nbsp;</div>
     </a>
     <a class="cms-stat dash-stat" href="/admin/projects">
       <div class="cms-stat-label">Workshops</div>
-      <div class="cms-stat-value" id="stat-projects">--</div>
+      <div class="cms-stat-value" id="stat-projects">&nbsp;</div>
     </a>
   </div>
 
   <div class="dash-grid">
     <section class="cms-card dash-card">
       <div class="dash-head"><h2>Top pages, last 7 days</h2><a href="/admin/analytics#range=7d">Analytics</a></div>
-      <div id="top-pages" class="dash-list"><div class="cms-spinner"></div></div>
+      <div id="top-pages" class="dash-list"><Wait label="Loading top pages" /></div>
     </section>
 
     <section class="cms-card dash-card">
       <div class="dash-head"><h2>Drafts in progress</h2><a href="/admin/blog">All posts</a></div>
-      <div id="drafts" class="dash-list"><div class="cms-spinner"></div></div>
+      <div id="drafts" class="dash-list"><Wait label="Loading drafts" /></div>
     </section>
 
     <section class="cms-card dash-card">
-      <div class="dash-head"><h2>Recent posts</h2><a href="/admin/blog/new">New post</a></div>
-      <div id="recent-posts" class="dash-list"><div class="cms-spinner"></div></div>
+      <div class="dash-head"><h2>Recent posts</h2></div>
+      <div id="recent-posts" class="dash-list"><Wait label="Loading recent posts" /></div>
     </section>
 
     <section class="cms-card dash-card">
       <div class="dash-head"><h2>Recent deploys</h2><a href="https://vercel.com/bencgreenbergs-projects/personal-site/deployments" target="_blank" rel="noopener">Vercel</a></div>
-      <div id="deploys" class="dash-list"><div class="cms-spinner"></div></div>
+      <div id="deploys" class="dash-list"><Wait label="Loading deploys" /></div>
     </section>
   </div>
 
   <style>
     .dash-stat { text-decoration: none; color: inherit; transition: border-color 0.15s; }
     .dash-stat:hover { border-color: var(--cms-border-hover); }
-    .dash-delta { font-size: 12.5px; color: var(--cms-text-muted); margin-top: 4px; }
+    .dash-delta { font-size: 13px; color: var(--cms-text-muted); margin-top: 4px; }
     :global(.dash-delta .up) { color: var(--cms-success); }
     :global(.dash-delta .down) { color: var(--cms-danger); }
     .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -78,11 +69,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     .dash-head h2 { font-size: 15px; font-weight: 600; }
     .dash-head a { font-size: 13px; color: var(--cms-primary); text-decoration: none; }
     .dash-head a:hover { text-decoration: underline; }
-    .dash-list { display: flex; flex-direction: column; gap: 2px; min-height: 60px; }
+    .dash-list { display: flex; flex-direction: column; gap: 2px; min-height: 226px; --row: 38px; }
+    .dash-list :global(.cms-wait i) { border: 0; padding: 0 10px; }
     :global(.dash-row) { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: inherit; font-size: 14px; }
     :global(a.dash-row:hover) { background: rgba(255, 255, 255, 0.03); }
     :global(.dash-row .t) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-    :global(.dash-row .m) { flex-shrink: 0; font-size: 12.5px; color: var(--cms-text-muted); font-variant-numeric: tabular-nums; }
+    :global(.dash-row .m) { flex-shrink: 0; font-size: 13px; color: var(--cms-text-muted); font-variant-numeric: tabular-nums; }
     :global(.dash-none) { font-size: 13px; color: var(--cms-text-muted); padding: 8px 10px; }
     :global(.dot) { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--cms-text-muted); }
     :global(.dot.READY) { background: var(--cms-success); }
@@ -106,10 +98,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     api<Post[]>('/api/admin/blog').then((posts) => {
       const drafts = posts.filter((p) => p.draft);
       $('stat-blog').textContent = String(posts.length - drafts.length);
-      $('stat-blog-sub').textContent = `published · ${drafts.length} draft${drafts.length === 1 ? '' : 's'}`;
+      $('stat-blog-sub').textContent = `and ${drafts.length} draft${drafts.length === 1 ? '' : 's'}`;
       $('drafts').innerHTML = drafts.length
         ? drafts.map((p) => `<a class="dash-row" href="/admin/blog/${esc(p.slug)}"><span class="t">${esc(p.title)}</span><span class="m">${nf.format(p.words)} words</span></a>`).join('')
-        : none('No drafts. Start one from New Post.');
+        : none('No drafts.');
       $('recent-posts').innerHTML = posts.filter((p) => !p.draft).slice(0, 6)
         .map((p) => `<a class="dash-row" href="/admin/blog/${esc(p.slug)}"><span class="t">${esc(p.title)}</span><span class="m">${esc(fmtDate(p.date))}</span></a>`).join('') || none('No posts yet.');
     }).catch((err) => { $('drafts').innerHTML = fail(err); $('recent-posts').innerHTML = fail(err); });
@@ -137,11 +129,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const cur = r.summary.current.visitors, prev = r.summary.previous.visitors;
       $('stat-visitors').textContent = nf.format(cur);
       const d = prev ? Math.round(((cur - prev) / prev) * 100) : null;
-      $('stat-visitors-delta').innerHTML = d === null ? 'no data for the week before' : `<span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}%</span> vs the week before`;
+      $('stat-visitors-delta').innerHTML = d === null ? 'no data for the week before' : d === 0 ? 'same as the week before'
+        : `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? 'up' : 'down'} ${Math.abs(d)}%</span> on the week before`;
       $('top-pages').innerHTML = r.pages.slice(0, 6)
         .map((p) => `<a class="dash-row" href="https://www.bengreenberg.dev${esc(p.key)}" target="_blank" rel="noopener"><span class="t" title="${esc(p.title || '')}">${esc(p.key)}</span><span class="m">${nf.format(p.visitors)} visitors</span></a>`).join('')
         || none('No visits yet this week.');
-    }).catch((err) => { $('top-pages').innerHTML = fail(err); $('stat-visitors').textContent = '--'; });
+    }).catch((err) => { $('top-pages').innerHTML = fail(err); $('stat-visitors-delta').textContent = 'could not load'; });
 
     type Deploy = { state: string; message: string | null; createdAt: number; inspectorUrl: string | null };
     api<{ configured: boolean; deploys: Deploy[] }>('/api/admin/deploys').then((d) => {

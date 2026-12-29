@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: 'left' | 'right' | 'out' | 'play' | 'close';
+  size?: number;
+}
+const { name, size = 22 } = Astro.props;
+const lines = {
+  left: 'M21 12H3m8-8-8 8 8 8',
+  right: 'M3 12h18m-8-8 8 8-8 8',
+  out: 'M4 20 20 4M7 4h13v13',
+  close: 'm4 4 16 16M20 4 4 20',
+};
+---
+{name === 'play' ? (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 2 21 12 5 22Z" /></svg>
+) : (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={size < 18 ? 2.2 : 1.5} aria-hidden="true"><path d={lines[name]} /></svg>
+)}

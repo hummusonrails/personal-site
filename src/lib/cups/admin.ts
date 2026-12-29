@@ -26,7 +26,10 @@ const wa = (phone: string, text: string) => {
   return `https://wa.me/${d}?text=${encodeURIComponent(text)}`;
 };
 const first = (name: unknown) => String(name).split(' ')[0];
-const depositBy = new Intl.ListFormat('en-US', { type: 'disjunction', style: 'short' }).format(config.deposit_methods);
+// "2026-12-29" and "2026-12" as they read elsewhere in the admin
+const dayLabel = (d: string) => new Date(`${d}T00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const monthLabel = (m: string) => new Date(`${m}-01T00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const depositBy =new Intl.ListFormat('en-US', { type: 'disjunction', style: 'short' }).format(config.deposit_methods);
 const payLinks = (s: Settings) => Object.entries(s.pay_links).filter(([, url]) => url);
 const orderUrl = (o: Row) => `${SHOP_URL}/order/${o.token}`;
 
@@ -121,7 +124,7 @@ export function orderDetail(o: Row, events: Row[], s: Settings) {
     <dl class="kv">
       <dt>Placed</dt><dd>${jlm(o.created_at)}</dd>
       <dt>Cup</dt><dd>${shekel(o.price)}, ${config.options[o.option as 'standard' | 'custom'].name.toLowerCase()}</dd>
-      <dt>Phone</dt><dd><a href="tel:${o.phone}">${o.phone}</a> · <a href="${wa(o.phone, `Hi ${first(o.name)}, it's Ben about your netilat yadayim cup.`)}" target="_blank" rel="noopener">WhatsApp</a></dd>
+      <dt>Phone</dt><dd><a href="tel:${o.phone}">${o.phone}</a>, <a href="${wa(o.phone, `Hi ${first(o.name)}, it's Ben about your netilat yadayim cup.`)}" target="_blank" rel="noopener">WhatsApp</a></dd>
       <dt>Email</dt><dd><a href="mailto:${o.email}">${o.email}</a></dd>
       ${o.notes ? html`<dt>Their note</dt><dd class="pre">${o.notes}</dd>` : ''}
       <dt>Deposit</dt><dd>${o.deposit_paid_at ? `${shekel(o.deposit)} paid${o.deposit_method ? ` by ${o.deposit_method}` : ''} ${jlm(o.deposit_paid_at)}` : `${shekel(o.deposit)} not paid yet`}</dd>
@@ -141,7 +144,7 @@ export function orderDetail(o: Row, events: Row[], s: Settings) {
     <h3>Status</h3>
     <form method="post" action="${P}/orders/${o.id}/status" class="stack">
       <select name="status">${Object.entries(STATUSES).map(([st, l]) => html`<option value="${st}" ${st === o.status ? 'selected' : ''}>${l}</option>`)}</select>
-      <button class="btn">Save status</button>
+      <button class="btn ghost">Save status</button>
     </form>
     ${o.status === 'ready' ? html`<p><a class="btn ghost" href="${wa(o.phone, readyText(o, s))}" target="_blank" rel="noopener">Tell ${first(o.name)} it's ready on WhatsApp</a></p>` : ''}
     <h3>Deposit</h3>
@@ -170,8 +173,7 @@ export function orderDetail(o: Row, events: Row[], s: Settings) {
 
 export function unpaidPage(orders: Row[], s: Settings) {
   const back = `${A}/unpaid`;
-  return html`<p class="lede">Orders waiting on the deposit. Email or WhatsApp each one your payment link, mark it when the money comes in, or cancel the ones that won't happen.</p>
-  ${noLinks(s)}
+  return html`${noLinks(s)}
   ${orders.length ? html`<table class="grid"><thead><tr><th>Order</th><th>Sent</th><th>Name</th><th class="num">Deposit</th><th>Ask for it</th><th>Paid</th><th></th></tr></thead><tbody>
   ${orders.map((o) => html`<tr><td><a href="${A}/orders/${o.id}">${ref(o.id)}</a></td><td>${ago(o.created_at)}</td><td>${o.name}<br><small>${o.email}<br>${o.phone}</small></td>
     <td class="num">${shekel(o.deposit)}</td>
@@ -215,16 +217,16 @@ export function revenuePage(r: Row) {
   ${tile('Booked', shekel(r.booked), 'value of orders with a deposit')}
 </div>
 <h2>Collected by month</h2>
-<p class="legend"><i style="background:${colors[0]}"></i> Deposits <i style="background:${colors[1]}"></i> Balances</p>
-${bars(r.months.map((m: Row) => ({ label: m.month, values: [m.deposits, m.balances] })), { colors, format: shekel })}
+${r.months.length ? html`<p class="legend"><i style="background:${colors[0]}"></i> Deposits <i style="background:${colors[1]}"></i> Balances</p>` : ''}
+${bars(r.months.map((m: Row) => ({ label: monthLabel(m.month), values: [m.deposits, m.balances] })), { colors, format: shekel })}
 <div class="cols even">
   <section><h3>By cup</h3>${barList(r.byOption, { fmt: (n) => `${n} order${n === 1 ? '' : 's'}` })}</section>
   <section><h3>By method</h3>${barList(r.byMethod, { fmt: shekel })}</section>
 </div>
-<h2>Months</h2>
+${r.months.length ? html`<h2>Months</h2>
 <table class="grid"><thead><tr><th>Month</th><th class="num">Orders paid</th><th class="num">Deposits</th><th class="num">Balances</th><th class="num">Collected</th></tr></thead><tbody>
-${r.months.slice().reverse().map((m: Row) => html`<tr><td>${m.month}</td><td class="num">${m.orders}</td><td class="num">${shekel(m.deposits)}</td><td class="num">${shekel(m.balances)}</td><td class="num">${shekel(m.deposits + m.balances)}</td></tr>`)}
-</tbody></table>`;
+${r.months.slice().reverse().map((m: Row) => html`<tr><td>${monthLabel(m.month)}</td><td class="num">${m.orders}</td><td class="num">${shekel(m.deposits)}</td><td class="num">${shekel(m.balances)}</td><td class="num">${shekel(m.deposits + m.balances)}</td></tr>`)}
+</tbody></table>` : ''}`;
 }
 
 export const RANGES: [string, string][] = [['1', 'Today'], ['7', '7 days'], ['30', '30 days'], ['90', '90 days'], ['all', 'All time']];
@@ -232,15 +234,15 @@ export const RANGES: [string, string][] = [['1', 'Today'], ['7', '7 days'], ['30
 export function analyticsPage(a: Row, range: string) {
   const top = a.funnel[0][1] || 0;
   return html`
-<div class="chips">${RANGES.map(([k, l]) => html`<a class="chip ${range === k ? 'on' : ''}" href="${A}/analytics?range=${k}">${l}</a>`)}<span class="live">${a.live} on the shop now</span></div>
+<div class="chips">${RANGES.map(([k, l]) => html`<a class="chip ${range === k ? 'on' : ''}" href="${A}/analytics?range=${k}">${l}</a>`)}<span class="live ${a.live ? 'on' : ''}">${a.live} on the shop now</span></div>
 <div class="tiles">
   ${tile('Visitors', a.visitors, `${a.pageviews} page views`)}
   ${tile('Orders sent', a.orders)}
   ${tile('Deposits paid', a.paid)}
-  ${tile('Visitors who paid', top ? `${((100 * a.paid) / top).toFixed(1)}%` : '–')}
+  ${tile('Visitors who paid', top ? `${((100 * a.paid) / top).toFixed(1)}%` : 'None yet')}
 </div>
 <h2>Visitors by day</h2>
-${bars(a.byDay.map((d: Row) => ({ label: d.day.slice(5), values: [d.visitors] })))}
+${bars(a.byDay.map((d: Row) => ({ label: dayLabel(d.day), values: [d.visitors] })))}
 <h2>From visit to deposit</h2>
 <table class="grid funnel"><tbody>${a.funnel.map(([label, n]: [string, number], i: number) => html`<tr><td>${label}</td><td class="bar-cell"><span class="bl-bar"><i style="width:${top ? (100 * n) / top : 0}%"></i></span></td><td class="num">${n}</td><td class="num muted">${i && a.funnel[i - 1][1] ? `${Math.round((100 * n) / a.funnel[i - 1][1])}% of the step before` : ''}</td></tr>`)}</tbody></table>
 <div class="cols even">
@@ -278,7 +280,7 @@ export function linksPage(links: Row[], form: Row = {}) {
 ${links.length ? html`<table class="grid"><thead><tr><th>Name</th><th>Link</th><th>Tags</th><th class="num">Clicks</th><th class="num">Paid orders</th><th>QR code</th><th></th></tr></thead><tbody>
 ${links.map((l) => html`<tr><td>${l.label}</td><td><code>${SHOP_URL}/go/${l.slug}</code></td><td>${l.utm_source} / ${l.utm_medium} / ${l.utm_campaign}</td>
   <td class="num">${l.clicks}</td><td class="num">${l.paid}</td>
-  <td><a href="${P}/links/${l.id}/qr.svg" download="${l.slug}-qr.svg">SVG</a> · <a href="${P}/links/${l.id}/qr.png" download="${l.slug}-qr.png">PNG</a></td>
+  <td><a href="${P}/links/${l.id}/qr.svg" download="${l.slug}-qr.svg">SVG</a>, <a href="${P}/links/${l.id}/qr.png" download="${l.slug}-qr.png">PNG</a></td>
   <td><form method="post" action="${P}/links/${l.id}/delete"><button class="btn small ghost">Remove</button></form></td></tr>`)}
 </tbody></table>` : html`<p class="empty">No links yet.</p>`}`;
 }
@@ -353,7 +355,7 @@ export function settingsPage(s: Settings) {
 <form method="post" action="${P}/settings" class="stack wide">
   ${config.deposit_methods.map((m) => html`<label>${m} payment link<input type="url" name="pay_link_${m.toLowerCase()}" value="${s.pay_links[m] || ''}" placeholder="https://"></label>`)}
   <label>Pickup spot<input name="pickup_address" value="${s.pickup_address}" maxlength="200"></label>
-  <button class="btn">Save</button>
+  <button class="btn">Save settings</button>
 </form>
 <p class="hint">Prices, pesukim and letter colors are in src/data/cups.json in the site's repo.</p>`;
 }

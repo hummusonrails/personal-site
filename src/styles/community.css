@@ -50,9 +50,9 @@
 .gallery button:hover { color: var(--accent); }
 .community-story {
   display: grid;
-  grid-template-columns: 1fr .91fr;
+  grid-template-columns: 1.15fr 1fr;
   align-items: start;
-  gap: clamp(50px,8vw,130px);
+  gap: clamp(32px,5vw,80px);
   padding-block: clamp(72px,9.8vw,158px);
 }
 .community-story h2 {
@@ -63,7 +63,7 @@
   margin-bottom: 20px;
 }
 .community-story p {
-  font-size: clamp(18px,1.56vw,25px);
+  font-size: var(--lede);
   line-height: 1.47;
   letter-spacing: -.022em;
   text-wrap: pretty;

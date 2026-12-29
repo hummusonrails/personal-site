@@ -20,15 +20,8 @@ const talk = { ...data, date: data.date ? ymd(data.date) : '' };
     <span class="cms-breadcrumb-sep">/</span>
     <a href="/admin/talks">Talks</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">{talk.presentation}</span>
+    <h1 class="cms-breadcrumb-current">Edit talk</h1>
   </Fragment>
-
-  <div class="cms-page-header">
-    <div>
-      <h1 class="cms-page-title">Edit Talk</h1>
-      <p class="cms-page-subtitle">{talk.presentation}</p>
-    </div>
-  </div>
 
   <TalkForm mode="edit" slug={slug} sha={file.sha} talk={talk} />
 </AdminLayout>

@@ -103,7 +103,22 @@ export function mountCupsAdmin() {
   if (upload) mountUpload(upload);
   document.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-confirm]');
-    if (b && !confirm(b.dataset.confirm)) e.preventDefault();
+    if (!b) return;
+    if (b.dataset.armed) {
+      // A double click is still one decision.
+      if (Date.now() - Number(b.dataset.armed) < 500) e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    const label = b.textContent;
+    const note = document.createElement('span');
+    note.className = 'hint confirm-note';
+    note.setAttribute('role', 'alert');
+    note.textContent = b.dataset.confirm!;
+    b.parentElement!.append(note);
+    b.dataset.armed = String(Date.now());
+    b.textContent = 'Delete now';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = label; note.remove(); }, 8000);
   });
   // Drop the one-time message from the address, so a reload doesn't show it again.
   const url = new URL(location.href);

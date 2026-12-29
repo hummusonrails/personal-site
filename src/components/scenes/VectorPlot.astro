@@ -8,7 +8,7 @@ const points = [
 <section class="scene example" aria-labelledby="question" hidden>
   <div class="journal-wrap example-layout">
     <div>
-      <h2 id="question">A place to stay</h2>
+      <h2 id="question" class="bill">A place to stay</h2>
       <p>Imagine you’re in town for a conference. You need a bed. How much do you care about getting a meal there, too?</p>
       <label for="intent">Move the search between a bed and a meal.</label>
       <input id="intent" type="range" min="0" max="90" step="1" value="14" />
@@ -78,8 +78,7 @@ const points = [
 <style>
   .example { background: radial-gradient(ellipse 40% 60% at 72% 45%,#10213a,transparent), #07080d; }
   .example-layout { display: grid; align-items: center; grid-template-columns: 1fr 1.2fr; gap: 12%; padding-block: clamp(50px,7vw,112px); border-top: 1px solid var(--rule); }
-  h2 { font-size: clamp(35px,4.45vw,80px); letter-spacing: -.055em; line-height: 1.05; }
-  p, label { display: block; margin-top: 20px; color: var(--soft-ink); font-size: clamp(17px, 1.4vw, 22px); letter-spacing: -.015em; max-width: 44ch; }
+  p, label { display: block; margin-top: 20px; color: var(--soft-ink); font-size: var(--copy); letter-spacing: -.015em; max-width: 44ch; }
   .nearest, label { color: var(--ink); }
   .nearest { font-variant-numeric: tabular-nums; }
   input { width: 100%; accent-color: var(--accent); cursor: ew-resize; min-height: 44px; }

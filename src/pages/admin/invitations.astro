@@ -13,7 +13,7 @@ try {
   problem = err instanceof Error ? err.message : 'The database did not answer.';
 }
 const received = (iso: string) => new Date(iso).toLocaleString('en-US', {
-  timeZone: 'Asia/Jerusalem', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
+  timeZone: 'Asia/Jerusalem', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit',
 });
 const reply = (i: Invitation) => `mailto:${encodeURIComponent(i.email)}?subject=${encodeURIComponent(`Re: ${i.event}`)}`;
 ---
@@ -22,13 +22,11 @@ const reply = (i: Invitation) => `mailto:${encodeURIComponent(i.email)}?subject=
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">Invitations</span>
+    <h1 class="cms-breadcrumb-current">Invitations</h1>
   </Fragment>
   <Fragment slot="actions">
     <a href="/invite" target="_blank" rel="noopener" class="cms-btn cms-btn-secondary cms-btn-sm">Open the form</a>
   </Fragment>
-
-  <div class="cms-page-header"><h1 class="cms-page-title">Speaking invitations</h1></div>
 
   {problem && <p role="alert">Couldn’t load the invitations: {problem}</p>}
   {!problem && invitations.length === 0 && <p class="none">No invitations yet.</p>}
@@ -37,7 +35,7 @@ const reply = (i: Invitation) => `mailto:${encodeURIComponent(i.email)}?subject=
       <article class="cms-card">
         <header>
           <h2>{i.event}</h2>
-          <a class="cms-btn cms-btn-primary cms-btn-sm" href={reply(i)}>Reply<span class="sr-only"> to {i.name}</span></a>
+          <a class="cms-btn cms-btn-secondary cms-btn-sm" href={reply(i)}>Reply<span class="sr-only"> to {i.name}</span></a>
         </header>
         <dl>
           <dt>When</dt><dd>{i.date}</dd>

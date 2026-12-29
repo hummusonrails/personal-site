@@ -1,0 +1,7 @@
+---
+// placeholder rows shown until a list has loaded
+interface Props { label: string; rows?: number; row?: number; class?: string }
+const { label, rows = 6, row, class: cls } = Astro.props;
+---
+
+<div class:list={['cms-wait', cls]} style={row && `--row:${row}px`} role="status" aria-label={label}>{Array.from({ length: rows }, () => <i></i>)}</div>

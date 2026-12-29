@@ -115,8 +115,7 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
 
 <style>
   .invitation { padding-block: clamp(38px, 5.5vw, 90px); }
-  .invitation .interior-title h1 { margin: 0 0 24px -.02em; font: 400 clamp(50px, 7.8vw, 115px)/1.03 var(--poster); text-transform: uppercase; letter-spacing: -.018em; text-wrap: balance; }
-  .invitation header p { font-size: clamp(17px, 1.45vw, 23px); letter-spacing: -.015em; }
+  .invitation header p { font-size: var(--lede); letter-spacing: -.015em; }
   @media (min-width: 960px) {
     .invitation:has(form) { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0 7vw; }
     .invitation :is(form, .invite-problem) { grid-column: 2; }
@@ -142,7 +141,7 @@ const invalid = (name: keyof Errors) => errors[name] ? { 'aria-invalid': 'true' 
   .invite-company { position: absolute; left: -200vw; }
   .invite-form, .invite-problem { --invite-error: #ffa28f; }
   html[data-theme="light"] :is(.invite-form, .invite-problem) { --invite-error: #a32a12; }
-  .invite-error { display: block; margin-top: .35rem; color: var(--invite-error); font-weight: 400; font-size: .9rem; }
+  .invite-error { display: block; margin-top: .35rem; color: var(--invite-error); font-weight: 400; font-size: var(--small); }
   .invite-problem { max-width: 46rem; margin-bottom: 1.5rem; padding: .9rem 1rem; border: 1px solid var(--invite-error); }
   @media (max-width: 600px) { .invite-form { grid-template-columns: 1fr; } }
 </style>

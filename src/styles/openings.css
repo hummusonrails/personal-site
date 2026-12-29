@@ -21,6 +21,8 @@
   background: transparent;
   border: 0;
 }
+/* The workshop bench sits on the page column, so its nav does too. */
+.site-shell.scene-shell:has(.studio) .site-nav { padding-inline: max(calc((100% - 1320px) / 2), var(--gutter)); }
 .site-shell.scene-shell .site-nav:has([data-open="true"]),
 .site-shell.scene-shell .site-nav-links[data-open="true"] { background: var(--paper); }
 .scene {
@@ -38,7 +40,7 @@
 }
 .scene .lede {
   max-width: 39ch;
-  font-size: clamp(18px, 1.5vw, 25px);
+  font-size: var(--lede);
   line-height: 1.48;
   letter-spacing: -.015em;
   margin-top: clamp(18px, 2vw, 32px);

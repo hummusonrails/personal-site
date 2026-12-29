@@ -1,13 +1,14 @@
 ---
 import { SITE_METADATA } from '../consts';
 const year = new Date().getFullYear();
+const onInvite = Astro.url.pathname.replace(/\/$/, '') === '/invite';
 ---
 
 <footer class="site-footer">
-  <div class="site-footer-sign">
+  {!onInvite && <div class="site-footer-sign">
     <a href="/invite">Invite me to speak</a>
     <a href={`mailto:${SITE_METADATA.email}`}>{SITE_METADATA.email}</a>
-  </div>
+  </div>}
   <nav class="site-footer-links" aria-label="Social and feeds">
     <a href={SITE_METADATA.substack} target="_blank" rel="noopener noreferrer">Substack</a>
     <a href="https://www.youtube.com/@HummusOnRails" target="_blank" rel="noopener noreferrer">YouTube</a>

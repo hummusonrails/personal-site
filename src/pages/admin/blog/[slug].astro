@@ -28,9 +28,9 @@ if (!initialData) {
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <a href="/admin/blog">Blog Posts</a>
+    <a href="/admin/blog">Blog posts</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">{initialData.frontmatter.title}</span>
+    <h1 class="cms-breadcrumb-current">Edit post</h1>
   </Fragment>
 
   <BlogEditor client:load mode="edit" slug={slug} initialData={initialData} />

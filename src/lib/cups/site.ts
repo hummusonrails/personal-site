@@ -223,7 +223,7 @@ export function home(media: Row[]) {
 </section>
 
 <section class="band" id="cups">
-  <h2 class="drop">Choose your lettering</h2>
+  <h2>Choose your lettering</h2>
   <ul class="cards">${CARDS.map((c) => html`<li><a class="card" href="${c.href}">
     <span class="tile"><img src="${asset(`/share/${c.img}.jpg`)}" alt="${c.alt}" width="900" height="1100" loading="lazy"></span>
     <span class="card-name">${c.name}</span><span class="card-price">${shekel(c.price)}</span>
@@ -247,7 +247,7 @@ export function home(media: Row[]) {
 </section>
 
 <section class="band" id="pesukim">
-  <h2 class="drop">Pick a pasuk for the back</h2>
+  <h2>Pick a pasuk for the back</h2>
   <ul class="verses">${config.pesukim.map((p) => html`<li><a class="verse" href="${SHOP}/order?pasuk=${p.id}">
     <span class="tile"><b lang="he" dir="rtl">${p.he}</b></span>
     <span class="verse-en">${p.en}</span>
@@ -340,7 +340,7 @@ export function orderForm(values: Values = {}, errors: Errors = {}) {
       <legend>How can I reach you?</legend>
       <label class="field">Name<input type="text" name="name" autocomplete="name" value="${v.name || ''}" required></label>${err(errors, 'name')}
       <label class="field">Phone<input type="tel" name="phone" autocomplete="tel" value="${v.phone || ''}" required><span class="hint">I’ll text you when your cup is ready.</span></label>${err(errors, 'phone')}
-      <label class="field">Email<input type="email" name="email" autocomplete="email" value="${v.email || ''}" required><span class="hint">I’ll email you the link to pay the deposit.</span></label>${err(errors, 'email')}
+      <label class="field">Email<input type="email" name="email" autocomplete="email" value="${v.email || ''}" required></label>${err(errors, 'email')}
     </fieldset>
     <div>
       <fieldset>
@@ -355,7 +355,7 @@ export function orderForm(values: Values = {}, errors: Errors = {}) {
       </div>
       <p class="hint">${config.return_policy}</p>
       <button class="button" type="submit" data-submit>Send my order</button>
-      <p class="hint">I’ll email you a ${depositBy} link for the <span data-deposit>${shekel(half(price))}</span> deposit.</p>
+      <p class="hint">I’ll email you a ${depositBy} link for the deposit.</p>
     </div>
   </div>
   <input type="hidden" name="utm_source"><input type="hidden" name="utm_medium"><input type="hidden" name="utm_campaign"><input type="hidden" name="first_referrer">
@@ -379,7 +379,6 @@ export function orderStatus(o: Row, pickupAddress: string) {
   };
   return layout(`Order ${ref(o.id)} | Netilat yadayim cups`, html`
 <article class="status">
-  <p class="ref">Order ${ref(o.id)}</p>
   ${o.status === 'awaiting_deposit' ? html`
     <h1>Your order is in</h1>
     <p>I’ll email ${o.email} a ${depositBy} link for the ${shekel(o.deposit)} deposit, and start on your cup once it’s paid.</p>`
@@ -394,6 +393,7 @@ export function orderStatus(o: Row, pickupAddress: string) {
     <div><small>Back</small><p lang="he" dir="rtl">${o.pasuk_text}</p>${o.custom_line ? html`<p dir="auto">${o.custom_line}</p>` : ''}</div>
   </div>
   <dl class="receipt">
+    <dt>Order</dt><dd>${ref(o.id)}</dd>
     <dt>Cup</dt><dd>${shekel(o.price)}, ${config.options[o.option as 'standard' | 'custom'].name.toLowerCase()}</dd>
     <dt>Pasuk</dt><dd>${o.pasuk_source || 'Your own pasuk'}</dd>
     <dt>Letter color</dt><dd>${color.name}</dd>
@@ -404,5 +404,5 @@ export function orderStatus(o: Row, pickupAddress: string) {
 }
 
 export function notFound() {
-  return layout('Page not found', html`<div class="status"><h1>That page isn’t here</h1><a href="${SHOP}">Back to the cups</a></div>`);
+  return layout('Page not found', html`<div class="status"><h1>Page not found</h1><a href="${SHOP}">Back to the cups</a></div>`);
 }

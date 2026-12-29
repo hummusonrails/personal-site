@@ -195,11 +195,11 @@ async function examples(page) {
   const miles = await choose('miles');
   await miles.locator('.run').click();
   await expect(miles.locator('output')).toHaveText('4,817 miles');
-  await expect(miles.locator('li')).toContainText('Amsterdam → Denver');
+  await expect(miles.locator('li')).toContainText('Amsterdam to Denver');
   await miles.locator('select').selectOption({ label: 'Bengaluru' });
   await expect(miles.locator('.planned')).toHaveAttribute('d', /M.+M/);
   await miles.locator('.run').click();
-  await expect(miles.locator('li').first()).toContainText('Denver → Bengaluru');
+  await expect(miles.locator('li').first()).toContainText('Denver to Bengaluru');
   await miles.locator('select').selectOption({ label: 'Wisconsin Dells' });
   await expect(miles.locator('[role=status]')).toContainText('Bengaluru to Wisconsin Dells');
   await miles.locator('[data-reset]').click();
@@ -209,7 +209,7 @@ async function examples(page) {
   await prose.locator('textarea').fill('This is short. It is clear.');
   await expect(prose.locator('[role=status]')).toHaveText('6 words in 2 sentences');
   await prose.locator('textarea').fill('');
-  await expect(prose.locator('dd')).toHaveText(['—', '—']);
+  await expect(prose.locator('dd')).toHaveText(['', '']);
 
   const payment = await choose('x402');
   await payment.locator('input').press('Home');

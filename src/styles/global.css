@@ -245,35 +245,6 @@ html[data-theme="light"] .prose-invert {
   color: var(--text-secondary);
 }
 
-/* Modern button styles */
-.modern-button {
-  background: var(--dark-surface);
-  border: 1px solid var(--dark-border);
-  color: var(--text-primary);
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.5rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease;
-  font-family: 'Sohne', -apple-system, sans-serif;
-}
-
-.modern-button:hover {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--dark-bg);
-}
-
-.modern-button-primary {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
-  color: var(--dark-bg);
-}
-
-.modern-button-primary:hover {
-  opacity: 0.85;
-}
-
 /* Tag styles */
 .tag {
   display: inline-flex;
@@ -456,5 +427,4 @@ html[data-theme="light"] .prose-invert {
   margin: 0 auto;
   padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 4rem);
 }
-.page-title-display { margin: 0 0 1rem; }
 .page-lede { color: var(--text-secondary); font-size: 1.05rem; max-width: 40rem; }

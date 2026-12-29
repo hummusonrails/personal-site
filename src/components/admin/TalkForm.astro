@@ -20,7 +20,7 @@ const REGIONS: [string, string][] = [
   <form id="talk-form" class="cms-card tf-form" novalidate>
     <div class="cms-form-group">
       <label class="cms-label" for="presentation">Presentation title</label>
-      <input class="cms-input" type="text" id="presentation" required value={talk.presentation || ''} placeholder="My Amazing Talk" />
+      <input class="cms-input" type="text" id="presentation" required value={talk.presentation || ''} />
     </div>
     <div class="cms-form-row">
       <div class="cms-form-group">
@@ -49,7 +49,7 @@ const REGIONS: [string, string][] = [
       </div>
       <div class="cms-form-group">
         <label class="cms-label" for="link">Video or event link</label>
-        <input class="cms-input" type="url" id="link" required value={talk.link || ''} placeholder="https://youtube.com/watch?v=..." />
+        <input class="cms-input" type="url" id="link" required value={talk.link || ''} placeholder="YouTube or event page" />
       </div>
     </div>
 
@@ -63,15 +63,15 @@ const REGIONS: [string, string][] = [
           <button type="button" class="cms-btn cms-btn-ghost cms-btn-sm" id="ip-clear">Remove</button>
         </div>
         <div class="ip-tools">
-          <input class="cms-input" type="search" id="ip-search" placeholder="Search logos..." />
+          <input class="cms-input" type="search" id="ip-search" placeholder="Search logos" />
           <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="ip-upload">Upload</button>
           <input type="file" id="ip-file" accept="image/*" hidden />
         </div>
         <div class="ip-url">
-          <input class="cms-input" type="url" id="ip-url" placeholder="...or paste an image URL to fetch it" />
+          <input class="cms-input" type="url" id="ip-url" placeholder="Or paste an image URL" />
           <button type="button" class="cms-btn cms-btn-secondary cms-btn-sm" id="ip-fetch">Fetch</button>
         </div>
-        <div class="ip-grid" id="ip-grid"><div class="ip-empty">Loading logos...</div></div>
+        <div class="ip-grid" id="ip-grid"><div class="ip-empty">Loading logos</div></div>
       </div>
     </div>
 
@@ -101,16 +101,16 @@ const REGIONS: [string, string][] = [
   .tf-form:hover { border-color: var(--cms-border); }
   .tf-side { position: sticky; top: 0; }
   .tf-card { border: 1px solid var(--cms-border); border-radius: 12px; overflow: hidden; background: var(--cms-card); }
-  .tf-thumb { aspect-ratio: 16 / 9; background: var(--cms-surface) center / cover no-repeat; display: grid; place-items: center; color: var(--cms-text-muted); font-size: 12.5px; text-align: center; padding: 12px; }
+  .tf-thumb { aspect-ratio: 16 / 9; background: var(--cms-surface) center / cover no-repeat; display: grid; place-items: center; color: var(--cms-text-muted); font-size: 13px; text-align: center; padding: 12px; }
   .tf-body { padding: 12px 14px; }
   .tf-title { font-weight: 600; font-size: 15px; }
-  .tf-meta { font-size: 12.5px; color: var(--cms-text-secondary); margin-top: 4px; }
-  .tf-hint { font-size: 12px; color: var(--cms-text-muted); margin-top: 8px; }
+  .tf-meta { font-size: 13px; color: var(--cms-text-secondary); margin-top: 4px; }
+  .tf-hint { font-size: 13px; color: var(--cms-text-muted); margin-top: 8px; }
   .ip { border: 1px solid var(--cms-border); border-radius: 10px; padding: 10px; background: var(--cms-surface); display: grid; gap: 8px; }
   .ip-selected { display: flex; align-items: center; gap: 10px; }
   .ip-selected[hidden] { display: none; }
   .ip-selected img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 6px; padding: 3px; }
-  .ip-selected code { flex: 1; font-size: 12px; color: var(--cms-text-secondary); word-break: break-all; }
+  .ip-selected code { flex: 1; font-size: 13px; color: var(--cms-text-secondary); word-break: break-all; }
   .ip-tools, .ip-url { display: flex; gap: 8px; }
   .ip-tools .cms-input, .ip-url .cms-input { flex: 1; padding: 7px 10px; font-size: 13px; }
   .ip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; max-height: 230px; overflow-y: auto; }
@@ -152,7 +152,7 @@ const REGIONS: [string, string][] = [
     thumb.style.backgroundImage = id ? `url(https://img.youtube.com/vi/${id}/hqdefault.jpg)` : '';
     thumb.textContent = id ? '' : v.link ? 'Listed as an external link' : 'Add a YouTube link to show the video';
     $('tf-title').textContent = v.presentation || 'Presentation title';
-    $('tf-meta').textContent = [v.conference || 'Conference', v.city || v.region, v.date ? fmtDate(v.date) : ''].filter(Boolean).join(' • ');
+    $('tf-meta').textContent = [v.conference || 'Conference', v.city || v.region, v.date ? fmtDate(v.date) : ''].filter(Boolean).join(', ');
     const recent = v.date && new Date(v.date).getUTCFullYear() >= recentTalksFrom;
     $('tf-hint').textContent = v.date
       ? recent ? 'Shows under Recent talks.' : 'Shows in the Earlier talks list.'
@@ -217,7 +217,7 @@ const REGIONS: [string, string][] = [
     const url = $('ip-url').value.trim();
     if (!url) return;
     btn.disabled = true;
-    btn.textContent = 'Fetching...';
+    btn.textContent = 'Fetching';
     try {
       added(await api('/api/admin/assets', { json: { url, folder: 'presentations' } }));
       $('ip-url').value = '';

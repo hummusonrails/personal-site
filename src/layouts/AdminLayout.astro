@@ -36,7 +36,7 @@ const ANALYTICS = [
         --cms-border-hover: #3f3f46;
         --cms-text: #fafafa;
         --cms-text-secondary: #a1a1aa;
-        --cms-text-muted: #52525b;
+        --cms-text-muted: #8b8b95;
         --cms-primary: #10a37f;
         --cms-primary-hover: #0d8d6f;
         --cms-primary-muted: rgba(16, 163, 127, 0.12);
@@ -92,7 +92,7 @@ const ANALYTICS = [
       .cms-logo-icon {
         width: 32px;
         height: 32px;
-        background: linear-gradient(135deg, var(--cms-primary), #0d8d6f);
+        background: var(--cms-primary-hover);
         border-radius: 8px;
         display: grid;
         place-items: center;
@@ -109,7 +109,7 @@ const ANALYTICS = [
       }
 
       .cms-logo-sub {
-        font-size: 11px;
+        font-size: 13px;
         color: var(--cms-text-muted);
         font-weight: 400;
       }
@@ -139,18 +139,6 @@ const ANALYTICS = [
         font-weight: 500;
       }
 
-      .cms-nav-item.active::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 3px;
-        height: 16px;
-        background: var(--cms-primary);
-        border-radius: 0 3px 3px 0;
-      }
-
       .cms-nav-item.open { color: var(--cms-text); }
 
       .cms-nav-sub {
@@ -162,7 +150,7 @@ const ANALYTICS = [
         border-left: 1px solid var(--cms-border);
       }
 
-      .cms-nav-sub .cms-nav-item { padding: 7px 12px; font-size: 13.5px; }
+      .cms-nav-sub .cms-nav-item { padding: 7px 12px; font-size: 13px; }
 
       .cms-nav-icon {
         width: 18px;
@@ -224,11 +212,12 @@ const ANALYTICS = [
 
       .cms-breadcrumb-sep {
         color: var(--cms-text-muted);
-        font-size: 12px;
+        font-size: 13px;
       }
 
       .cms-breadcrumb-current {
         color: var(--cms-text);
+        font-size: inherit;
         font-weight: 500;
       }
 
@@ -284,8 +273,6 @@ const ANALYTICS = [
       .cms-btn-primary:hover {
         background: var(--cms-primary-hover);
         border-color: var(--cms-primary-hover);
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(16, 163, 127, 0.3);
       }
 
       .cms-btn-secondary {
@@ -324,7 +311,7 @@ const ANALYTICS = [
 
       .cms-btn-sm {
         padding: 5px 10px;
-        font-size: 12px;
+        font-size: 13px;
       }
 
       /* Cards */
@@ -356,10 +343,8 @@ const ANALYTICS = [
       }
 
       .cms-stat-label {
-        font-size: 12px;
-        color: var(--cms-text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        font-size: 13px;
+        color: var(--cms-text-secondary);
         margin-bottom: 6px;
       }
 
@@ -386,11 +371,9 @@ const ANALYTICS = [
       .cms-table th {
         text-align: left;
         padding: 12px 16px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 500;
-        color: var(--cms-text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
+        color: var(--cms-text-secondary);
         border-bottom: 1px solid var(--cms-border);
         background: var(--cms-surface);
       }
@@ -407,8 +390,13 @@ const ANALYTICS = [
 
       .cms-table tr:last-child td { border-bottom: none; }
 
-      .cms-table tr:hover td {
-        background: rgba(255, 255, 255, 0.02);
+      /* A row whose first cell is a link opens from anywhere on the row. */
+      :is(.cms-table, .cups-admin .grid) tr:has(> td:first-child > a) { position: relative; }
+      :is(.cms-table, .cups-admin .grid) td:first-child > a:first-child::after { content: ''; position: absolute; inset: 0; }
+      :is(.cms-table, .cups-admin .grid) td:not(:first-child) :is(a, button, select, input) { position: relative; z-index: 1; }
+
+      @media (hover: hover) {
+        :is(.cms-table, .cups-admin .grid) tr:has(> td:first-child > a):hover td { background: rgba(255, 255, 255, 0.04); }
       }
 
       .cms-table td:first-child {
@@ -428,7 +416,7 @@ const ANALYTICS = [
         align-items: center;
         padding: 2px 8px;
         border-radius: 999px;
-        font-size: 11px;
+        font-size: 13px;
         font-weight: 500;
         letter-spacing: 0.02em;
       }
@@ -544,16 +532,19 @@ const ANALYTICS = [
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       }
 
-      .cms-toast-success { border-left: 3px solid var(--cms-success); }
-      .cms-toast-error { border-left: 3px solid var(--cms-danger); }
-      .cms-toast-info { border-left: 3px solid var(--cms-primary); }
+      .cms-toast-error { color: #ff8f8f; border-color: var(--cms-danger); }
 
       @keyframes cms-slide-in {
         from { transform: translateX(100%); opacity: 0; }
         to { transform: translateX(0); opacity: 1; }
       }
 
-      /* Loading */
+      /* Loading, in the shape of the rows to come */
+      .cms-wait i { display: flex; align-items: center; height: var(--row, 62px); border-bottom: 1px solid var(--cms-border); padding: 0 16px; }
+      .cms-wait i:last-child { border-bottom: 0; }
+      .cms-wait i::before { content: ''; width: 38%; height: 12px; border-radius: 4px; background: var(--cms-border); }
+      .cms-wait i:nth-child(even)::before { width: 27%; }
+
       .cms-spinner {
         width: 18px;
         height: 18px;
@@ -653,15 +644,33 @@ const ANALYTICS = [
         .cms-sidebar .cms-logo, .cms-sidebar .cms-sidebar-sep { display: none; }
         .cms-sidebar .cms-sidebar-footer { flex-direction: row; margin: 0 0 0 auto; }
         .cms-nav-item { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
-        .cms-nav-item.active::before { display: none; }
         .cms-nav-item.open { display: none; }
         .cms-nav-sub { flex-direction: row; margin: 0; padding: 0; border: 0; }
         .cms-nav-sub .cms-nav-item { padding: 7px 10px; font-size: 13px; }
         .cms-topbar { padding: 10px 16px; }
         .cms-content { padding: 16px; }
-        .cms-form-row { grid-template-columns: 1fr; }
+        .cms-sidebar { scrollbar-width: none; }
+        .cms-form-row { grid-template-columns: 1fr; gap: 0; }
+
+        /* Each table row becomes a title with its details and buttons on one line below */
+        .cms-table, .cms-table tbody { display: block; }
+        .cms-table thead { display: none; }
+        .cms-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--cms-border); }
+        .cms-table tr:last-child { border-bottom: 0; }
+        .cms-table td { padding: 0; border: 0; white-space: normal; overflow-wrap: anywhere; }
+        .cms-table td:first-child { flex: 1 0 100%; }
+        .cms-table td:last-child { margin-left: auto; }
+        .cms-table td.num::after { content: ' words'; }
         .cms-stats { grid-template-columns: 1fr 1fr; }
       }
+
+      /* iOS zooms in on smaller fields */
+      @media (max-width: 768px) {
+        .cms-content input:not([type='checkbox'], [type='radio'], [type='file']), .cms-content select, .cms-content textarea { font-size: 16px !important; }
+      }
+
+      /* Delete buttons turn red once they are armed */
+      [data-delete] { min-width: 88px; justify-content: center; }
 
       /* Page animation */
       .cms-page-enter {
@@ -674,6 +683,8 @@ const ANALYTICS = [
       }
 
       /* Scrollbar */
+      html { color-scheme: dark; }
+      .cms-content { scrollbar-gutter: stable; }
       .cms-content::-webkit-scrollbar { width: 6px; }
       .cms-content::-webkit-scrollbar-track { background: transparent; }
       .cms-content::-webkit-scrollbar-thumb { background: var(--cms-border); border-radius: 3px; }
@@ -688,7 +699,7 @@ const ANALYTICS = [
         border-radius: 999px;
         border: 1px solid var(--cms-border);
         background: var(--cms-card);
-        font-size: 12px;
+        font-size: 13px;
         color: var(--cms-text-secondary);
         white-space: nowrap;
         max-width: 340px;
@@ -723,7 +734,7 @@ const ANALYTICS = [
         color: var(--cms-primary);
         padding: 3px 10px;
         border-radius: 999px;
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 500;
       }
 
@@ -767,7 +778,7 @@ const ANALYTICS = [
             <path d="M12 20h9"/>
             <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
           </svg>
-          Blog Posts
+          Blog posts
         </a>
 
         <a href="/admin/talks" class={`cms-nav-item ${activeSection === 'talks' ? 'active' : ''}`}>
@@ -828,9 +839,9 @@ const ANALYTICS = [
               <polyline points="15 3 21 3 21 9"/>
               <line x1="10" y1="14" x2="21" y2="3"/>
             </svg>
-            View Site
+            View site
           </a>
-          <button id="logout-btn" class="cms-nav-item" style="width:100%;border:none;background:none;text-align:left;font:inherit;cursor:pointer;">
+          <button id="logout-btn" class="cms-nav-item" style="width:100%;border:none;background:none;text-align:left;font-family:inherit;cursor:pointer;">
             <svg class="cms-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
               <polyline points="16 17 21 12 16 7"/>
@@ -860,7 +871,7 @@ const ANALYTICS = [
       </div>
     </div>
 
-    <div id="toast-container" class="cms-toast-container"></div>
+    <div id="toast-container" class="cms-toast-container" role="status"></div>
 
     <script is:inline>
       // keeps the current item in view where the navigation scrolls sideways
@@ -885,11 +896,7 @@ const ANALYTICS = [
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = `cms-toast cms-toast-${type}`;
-        const icon = document.createElement('span');
-        icon.textContent = type === 'success' ? '\u2713' : type === 'error' ? '\u2715' : '\u2139';
-        const text = document.createElement('span');
-        text.textContent = message;
-        toast.append(icon, text);
+        toast.textContent = message;
         container.appendChild(toast);
         setTimeout(() => {
           toast.style.opacity = '0';

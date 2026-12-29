@@ -23,13 +23,13 @@ const { view, heading, site, sites, ranges = GOOGLE_RANGES } = Astro.props;
     <span class="cms-breadcrumb-sep">/</span>
     <a href="/admin/analytics">Analytics</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">{heading}</span>
+    <h1 class="cms-breadcrumb-current">{heading}</h1>
   </Fragment>
 
   <div class="desk">
     <header class="top">
       <div class="top-inner">
-        <h1 class="brand">{heading} {!sites && <span>{site}</span>}</h1>
+        {!sites && <span class="brand">{site}</span>}
         {sites && (
           <nav class="seg sites" aria-label="Site">
             {sites.map((key, i) => (

@@ -62,7 +62,7 @@ export const prerender = true;
     margin-bottom: clamp(20px, 3svh, 60px); padding-block: 7px; border-block: 1px solid var(--rule);
   }
   .studio :global(.studio-index button) {
-    font-size: 23px; line-height: 1; flex: none; width: 44px; height: 44px; cursor: pointer;
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; cursor: pointer;
   }
   .studio :global(.studio-index button:disabled) { cursor: default; opacity: .45; }
   .studio :global(.lab-index) {
@@ -71,7 +71,7 @@ export const prerender = true;
     overflow: auto hidden; scrollbar-width: none;
   }
   .studio :global(.lab-index::-webkit-scrollbar) { display: none; }
-  .studio :global(.lab-index a) { flex: none; font-size: clamp(16px, 1.24vw, 20px); }
+  .studio :global(.lab-index a) { flex: none; font-size: var(--copy); }
   .studio :global(.lab-index a:focus-visible) { outline-offset: -2px; }
   .studio :global(.fleet-grid) { filter: drop-shadow(0 6px 22px #030711a8); }
   .studio :global(.fleet-grid button:not([data-result])) { background: #09315a6b; border-color: #88dbff7a; }
@@ -91,13 +91,14 @@ export const prerender = true;
   .studio :global(.lab-copy h2) { font-size: clamp(60px, min(8.1vw, 14svh), 140px); }
   .studio :global([data-panel="fleet"]) { width: min(100%, max(356px, 52svh), 600px); }
   .materials { padding-block: clamp(56px, 7vw, 112px); }
-  .materials-heading { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 7vw; }
-  .materials-heading img { width: 100%; aspect-ratio: 1.31; object-fit: cover; object-position: 50% 30%; }
-  .materials p { color: var(--soft-ink); max-width: 47ch; margin-top: 24px; font-size: clamp(18px, 1.6vw, 24px); letter-spacing: -.02em; }
+  .materials-heading, .materials li a { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8vw; }
+  .materials-heading { align-items: center; }
+  .materials-heading img { width: 100%; aspect-ratio: 1.31; object-fit: cover; object-position: 50% 30%; border-radius: 0; }
+  .materials p { color: var(--soft-ink); max-width: 47ch; margin-top: 24px; font-size: var(--lede); letter-spacing: -.02em; }
   .materials ul { margin-block: clamp(34px, 4vw, 60px); border-top: 1px solid var(--rule); }
-  .materials li a { padding-block: clamp(20px, 2.1vw, 36px); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8vw; align-items: baseline; border-bottom: 1px solid var(--rule); }
-  .materials h3 { font-size: clamp(24px, 2.4vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
-  .materials span { color: var(--soft-ink); max-width: 45ch; font-size: clamp(17px, 1.4vw, 21px); }
+  .materials li a { padding-block: clamp(20px, 2.1vw, 36px); align-items: baseline; border-bottom: 1px solid var(--rule); }
+  .materials h3 { font-size: var(--row); line-height: 1.15; letter-spacing: -.04em; }
+  .materials span { color: var(--soft-ink); max-width: 45ch; font-size: var(--copy); }
   .materials li a:hover h3 { color: var(--accent-ink); }
   @media (max-width: 850px), (max-aspect-ratio: 9/10) {
     .studio { padding-top: 72px; }

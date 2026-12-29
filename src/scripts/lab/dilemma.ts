@@ -24,7 +24,7 @@ export function dilemma(panel: HTMLElement, runtime: Runtime) {
     buttons.forEach(button => { button.disabled = false; });
     rounds.forEach(round => {
       round.removeAttribute('data-done');
-      round.querySelectorAll('span').forEach(side => { side.textContent = '—'; });
+      round.querySelectorAll('span').forEach(side => { side.textContent = ''; });
     });
     you.textContent = them.textContent = '0';
     status.textContent = 'Round 1 of 5. What’s your move?';

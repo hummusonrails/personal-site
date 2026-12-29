@@ -72,7 +72,7 @@ function preview(photo: typeof cover) {
     margin: 0 var(--gutter); position: relative; z-index: 1;
   }
   .kit h1 { font-size: min(12.8vw, 19svh, 215px); }
-  .kit p { max-width: 38ch; color: var(--soft-ink); font-size: clamp(18px, 1.55vw, 25px); line-height: 1.35; letter-spacing: -.017em; text-wrap: pretty; }
+  .kit p { max-width: 38ch; color: var(--soft-ink); font-size: var(--lede); line-height: 1.35; letter-spacing: -.017em; text-wrap: pretty; }
   .kit .journal-actions { margin-top: 16px; }
   .darkroom a.film {
     display: block; position: relative; height: min(57svh, 47vw, 840px); width: 100%;
@@ -88,7 +88,7 @@ function preview(photo: typeof cover) {
   .film canvas[data-render] + .proof { visibility: hidden; }
   .film-controls, .viewer-controls {
     margin: 0 auto; display: flex; gap: clamp(16px, 3vw, 62px); align-items: center; justify-content: center;
-    font-size: clamp(18px, 1.5vw, 25px); letter-spacing: -.02em;
+    font-size: var(--lede); letter-spacing: -.02em;
   }
   .film-controls p { margin: 0; }
   .film-controls span { display: block; font-size: 15px; color: var(--soft-ink); font-variant-numeric: tabular-nums; }

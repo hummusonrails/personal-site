@@ -46,21 +46,8 @@ if (isAuthenticated(Astro.request)) {
       .login-logo {
         display: flex;
         align-items: center;
-        gap: 12px;
-        margin-bottom: 40px;
+        margin-bottom: 24px;
         justify-content: center;
-      }
-
-      .login-logo-icon {
-        width: 40px;
-        height: 40px;
-        background: linear-gradient(135deg, #10a37f, #0d8d6f);
-        border-radius: 10px;
-        display: grid;
-        place-items: center;
-        font-weight: 600;
-        font-size: 15px;
-        color: white;
       }
 
       .login-logo-text {
@@ -74,20 +61,6 @@ if (isAuthenticated(Astro.request)) {
         border: 1px solid #27272a;
         border-radius: 12px;
         padding: 32px;
-      }
-
-      .login-title {
-        font-size: 18px;
-        font-weight: 600;
-        margin-bottom: 6px;
-        text-align: center;
-      }
-
-      .login-subtitle {
-        font-size: 14px;
-        color: #52525b;
-        text-align: center;
-        margin-bottom: 28px;
       }
 
       .login-field {
@@ -108,7 +81,7 @@ if (isAuthenticated(Astro.request)) {
         border: 1px solid #27272a;
         border-radius: 8px;
         padding: 11px 14px;
-        font-size: 14px;
+        font-size: 16px;
         font-family: inherit;
         color: #fafafa;
         outline: none;
@@ -124,7 +97,7 @@ if (isAuthenticated(Astro.request)) {
 
       .login-btn {
         width: 100%;
-        background: #10a37f;
+        background: #0c7d62;
         color: white;
         border: none;
         border-radius: 8px;
@@ -137,18 +110,12 @@ if (isAuthenticated(Astro.request)) {
       }
 
       .login-btn:hover {
-        background: #0d8d6f;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(16, 163, 127, 0.3);
+        background: #0a6b54;
       }
-
-      .login-btn:active { transform: translateY(0); }
 
       .login-btn:disabled {
         opacity: 0.6;
         cursor: not-allowed;
-        transform: none;
-        box-shadow: none;
       }
 
       .login-error {
@@ -164,8 +131,7 @@ if (isAuthenticated(Astro.request)) {
       .login-footer {
         text-align: center;
         margin-top: 24px;
-        font-size: 12px;
-        color: #52525b;
+        font-size: 13px;
       }
 
       .login-footer a {
@@ -174,32 +140,16 @@ if (isAuthenticated(Astro.request)) {
       }
 
       .login-footer a:hover { color: #fafafa; }
-
-      /* Ambient glow */
-      body::before {
-        content: '';
-        position: fixed;
-        top: -50%;
-        left: -50%;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle at 50% 50%, rgba(16, 163, 127, 0.04), transparent 50%);
-        pointer-events: none;
-      }
     </style>
   </head>
   <body>
     <div class="login-container">
       <div class="login-logo">
-        <div class="login-logo-icon">BG</div>
-        <div class="login-logo-text">Content Studio</div>
+        <h1 class="login-logo-text">Content Studio</h1>
       </div>
 
       <div class="login-card">
-        <h1 class="login-title">Welcome back</h1>
-        <p class="login-subtitle">Enter your password to continue</p>
-
-        <div id="login-error" class="login-error"></div>
+        <div id="login-error" class="login-error" role="alert"></div>
 
         <form id="login-form">
           <div class="login-field">
@@ -209,7 +159,6 @@ if (isAuthenticated(Astro.request)) {
               type="password"
               id="password"
               name="password"
-              placeholder="Enter your CMS password"
               autocomplete="current-password"
               autofocus
               required
@@ -235,7 +184,6 @@ if (isAuthenticated(Astro.request)) {
         const password = document.getElementById('password').value;
 
         btn.disabled = true;
-        btn.textContent = 'Signing in...';
         error.style.display = 'none';
 
         try {
@@ -248,16 +196,14 @@ if (isAuthenticated(Astro.request)) {
           if (res.ok) {
             window.location.href = '/admin';
           } else {
-            error.textContent = res.status === 429 ? 'Too many attempts. Try again in 15 minutes.' : 'Invalid password. Please try again.';
+            error.textContent = res.status === 429 ? 'Too many attempts. Try again in 15 minutes.' : 'That password isn’t right.';
             error.style.display = 'block';
             btn.disabled = false;
-            btn.textContent = 'Sign in';
           }
         } catch {
-          error.textContent = 'Connection error. Please try again.';
+          error.textContent = 'Couldn’t reach the server. Try again.';
           error.style.display = 'block';
           btn.disabled = false;
-          btn.textContent = 'Sign in';
         }
       });
     </script>

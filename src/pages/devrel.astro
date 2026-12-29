@@ -41,12 +41,11 @@ const call = 'https://calendar.google.com/appointments/schedules/AcZssZ3dnZ6Lyes
 
 <style>
   .consultancy { display: grid; grid-template-columns: .95fr 1fr; gap: 7vw; padding-block: clamp(42px, 5vw, 82px); }
-  .consultancy .interior-title h1 { font: 400 clamp(54px, 7.6vw, 112px)/1 var(--poster); text-transform: uppercase; letter-spacing: -.02em; margin-bottom: 24px; }
-  .consultancy header p { font-size: clamp(18px, 1.47vw, 22px); letter-spacing: -.02em; }
+  .consultancy header p { font-size: var(--lede); letter-spacing: -.02em; }
   .consultancy img { margin-top: clamp(28px, 4vw, 58px); width: 100%; border-radius: 0; }
   @media (max-width: 830px) { .consultancy { grid-template-columns: 1fr; gap: 0; } }
-  .devrel { display: grid; gap: 2.2rem; max-width: 46rem; padding-top: 1.5rem; border-top: 1px solid var(--ink); }
-  .devrel h2 { font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: .7rem; }
-  .devrel p { color: var(--soft-ink); font-size: 1.05rem; line-height: 1.6; }
+  .devrel { display: grid; gap: 2.2rem; max-width: 46rem; }
+  .devrel h2 { font: 400 var(--row)/1.1 var(--display); letter-spacing: -.045em; margin-bottom: .7rem; }
+  .devrel p { color: var(--soft-ink); font-size: var(--copy); line-height: 1.55; }
   .devrel p + p { margin-top: .8rem; }
 </style>

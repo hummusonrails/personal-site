@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import RootLayout from '@/layouts/RootLayout.astro';
 import Auditorium from '@/components/scenes/Auditorium.astro';
 import Credentials from '@/components/Credentials.astro';
+import Icon from '@/components/Icon.astro';
 import { OFFERED_TALKS, TOPICS } from '@/data/speaking';
 import { archiveLinkLabel, recordingId } from '@/lib/recordings';
 
@@ -17,8 +18,8 @@ const demos: Record<string, [string, string]> = {
   'confidential-battleship': ['fleet', 'Play Battleship'],
   'user-uncertainty': ['vectors', 'Search my articles'],
 };
-const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US', {
-  year: 'numeric', month: 'long', day: day ? 'numeric' : undefined, timeZone: 'UTC',
+const formatDate = (date: Date) => date.toLocaleDateString('en-US', {
+  year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC',
 });
 ---
 
@@ -52,7 +53,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
               <p>{talk.about}</p>
               <div class="journal-actions">
                 <a class="journal-link" href={`/invite?talk=${talk.id}`} aria-label={`Invite me to give this talk: ${talk.title}`}>Invite me to give this talk</a>
-                {demos[talk.id] && <a class="journal-link demo" href={`/projects#${demos[talk.id][0]}`}>{demos[talk.id][1]} <span aria-hidden="true">↗</span></a>}
+                {demos[talk.id] && <a class="journal-link demo" href={`/projects#${demos[talk.id][0]}`}>{demos[talk.id][1]}</a>}
               </div>
             </div>
           </li>
@@ -80,15 +81,15 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
               <a id="play-recording" class="talk-poster" href={first.link} data-youtube-id={first.youtubeId}
                 data-title={first.presentation} data-conference={first.conference} data-date={formatDate(first.date)}>
                 <img src={`https://i.ytimg.com/vi/${first.youtubeId}/maxresdefault.jpg`} width="1280" height="720" alt="" loading="lazy" />
-                <span class="play-label"><span aria-hidden="true">▶</span> Play recording<span class="sr-only" data-screen-name> of {first.presentation} at {first.conference}</span></span>
+                <span class="play-label"><Icon name="play" size={14} />Play recording<span class="sr-only" data-screen-name> of {first.presentation} at {first.conference}</span></span>
               </a>
             </div>
             <div id="current-talk-info" class="mt-4" aria-live="off" aria-atomic="true">
               <p id="current-talk-title">{first.presentation}</p>
               <div class="recording-meta">
-                <p id="current-talk-details">{first.conference} • {formatDate(first.date)}</p>
+                <p id="current-talk-details">{first.conference}, {formatDate(first.date)}</p>
                 <a id="recording-source" class="journal-link" href={first.link} target="_blank" rel="noopener noreferrer">
-                  Watch on YouTube <span aria-hidden="true">↗</span>
+                  Watch on YouTube<Icon name="out" size={14} />
                 </a>
               </div>
             </div>
@@ -99,21 +100,21 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
           <div class="program-list">
             {talks.map((talk) => (
               <a href={talk.link} class="talk-card" data-youtube-id={talk.youtubeId}
-                data-title={talk.presentation} data-conference={talk.conference} data-date={formatDate(talk.date, true)}>
+                data-title={talk.presentation} data-conference={talk.conference} data-date={formatDate(talk.date)}>
                 <div class="talk-preview">
                   {talk.youtubeId ? (
                     <>
                       <img src={`https://i.ytimg.com/vi/${talk.youtubeId}/hqdefault.jpg`}
                         width="480" height="360" alt="" loading="lazy" decoding="async" onerror="this.hidden=true" />
-                      <span class="play-label"><span aria-hidden="true">▶</span><span class="sr-only">Play recording</span></span>
+                      <span class="play-label"><Icon name="play" size={14} /><span class="sr-only">Play recording</span></span>
                     </>
                   ) : (
-                    <span>{archiveLinkLabel(talk.link)} <span aria-hidden="true">↗</span></span>
+                    <span class="opens">{archiveLinkLabel(talk.link)}<Icon name="out" size={12} /></span>
                   )}
                 </div>
                 <div class="track-copy"><h3>{talk.presentation}</h3>
-                <p class="text-sm text-dark-text-secondary">{talk.conference} • {talk.city ?? talk.region}</p>
-                <time datetime={talk.date.toISOString()}>{formatDate(talk.date, true)}</time></div>
+                <p>{talk.conference}, {talk.city ?? talk.region}</p>
+                <time datetime={talk.date.toISOString()}>{formatDate(talk.date)}</time></div>
               </a>
             ))}
           </div>
@@ -165,7 +166,7 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
       const { title, conference, date } = link.dataset;
       document.querySelector<HTMLAnchorElement>('#recording-source')!.href = link.href;
       document.getElementById('current-talk-title')!.textContent = title ?? '';
-      document.getElementById('current-talk-details')!.textContent = `${conference} • ${date}`;
+      document.getElementById('current-talk-details')!.textContent = `${conference}, ${date}`;
     }
 
     function suggest(recording?: HTMLAnchorElement) {
@@ -239,34 +240,22 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
   .offered, .archive, .speakers { padding-block: clamp(56px, 8vw, 142px); }
   .schedule-heading, .archive-title { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: clamp(24px, 3.6vw, 66px); }
   .offered li {
-    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px 7vw;
     padding-block: clamp(24px, 3vw, 56px);
     border-top: 1px solid var(--rule);
   }
-  .offered li::before {
-    content: "";
-    position: absolute;
-    top: -1px;
-    width: 100%;
-    height: 2px;
-    background: var(--accent-ink);
-    transform-origin: left;
-    transform: scaleX(0);
-    transition: transform .44s;
-  }
-  .offered li:is(:hover,:focus-within)::before { transform: scaleX(1); }
   .offered h3 { font-size: clamp(26px, 2.9vw, 46px); line-height: 1.09; letter-spacing: -.041em; text-wrap: balance; }
-  :is(.offered, .topics) p { color: var(--soft-ink); font-size: clamp(17px, 1.36vw, 21px); letter-spacing: -.015em; line-height: 1.55; max-width: 55ch; }
+  :is(.offered, .topics) p { color: var(--soft-ink); font-size: var(--copy); letter-spacing: -.015em; line-height: 1.55; max-width: 55ch; }
   .offered .journal-actions { margin-top: 12px; gap: 0 22px; }
   .offered li:last-child { padding-bottom: 0; }
   .topics { padding-bottom: clamp(48px, 6vw, 98px); }
   .topics > p { margin-top: 20px; }
   .topics ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 7vw; margin-top: 2rem; }
-  .topics li { padding-block: 1.4rem; border-top: 1px solid var(--rule); }
-  .topics h3 { font-weight: 500; font-size: clamp(22px, 2vw, 32px); letter-spacing: -.035em; margin-bottom: .45rem; }
+  .topics li { position: relative; padding-block: 24px; border-top: 1px solid var(--rule); }
+  .topics h3 { font-weight: 500; font-size: var(--row); line-height: 1.2; letter-spacing: -.035em; margin-bottom: 8px; }
+  .topics h3 a::after { content: ''; position: absolute; inset: 0; }
   .topics h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
   .topics h3 a:hover { color: var(--accent-ink); }
   .archive { background: radial-gradient(ellipse 65% 760px at 10% 480px, #332024 0%, transparent 83%), #07080d; }
@@ -288,18 +277,19 @@ const formatDate = (date: Date, day = false) => date.toLocaleDateString('en-US',
   }
   .talk-card { display: grid; grid-template-columns: minmax(96px, 32%) 1fr; align-items: center; gap: 18px; padding-block: 18px; border-top: 1px solid var(--rule); }
   .talk-card[aria-current] { color: var(--accent-ink); }
-  .talk-preview { position: relative; aspect-ratio: 16/10; color: var(--soft-ink); font-size: 14px; text-align: center; }
+  .talk-preview { position: relative; aspect-ratio: 16/10; color: var(--soft-ink); font-size: var(--small); text-align: center; }
+  .opens { display: inline-flex; align-items: center; gap: 6px; }
   .talk-preview:has(img) { background: #12131a; }
-  .track-copy h3 { font-size: clamp(18px, 1.35vw, 22px); color: inherit; line-height: 1.24; letter-spacing: -.022em; font-weight: 500; margin-bottom: 6px; }
-  .track-copy time { font-size: 14px; color: var(--soft-ink); }
-  #current-talk-title { font-size: clamp(23px, 2.4vw, 36px); line-height: 1.13; letter-spacing: -.036em; margin-bottom: 10px; }
+  .track-copy h3 { font-size: var(--copy); color: inherit; line-height: 1.24; letter-spacing: -.022em; font-weight: 500; margin-bottom: 6px; }
+  .track-copy :is(p, time) { font-size: var(--small); line-height: 1.45; color: var(--soft-ink); }
+  #current-talk-title { font-size: var(--row); line-height: 1.13; letter-spacing: -.036em; margin-bottom: 10px; }
   .recording-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 18px; }
   #current-talk-details { color: var(--soft-ink); }
   .talk-screen { background: #10131b url('/static/images/stage-lights.webp') center / cover; }
   .talk-screen, .talk-poster { overflow: hidden; }
   .talk-poster img, .talk-preview img { position: absolute; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   .play-label { position: relative; display: flex; align-items: center; gap: .75rem; padding: .8rem 1.2rem; border-radius: 2px; background: #09090ed9; color: white; font-weight: 600; }
-  .talk-preview .play-label { width: 2.4rem; height: 2.4rem; border-radius: 100%; justify-content: center; padding: 0 0 0 .2rem; }
+  .talk-preview .play-label { width: 2.4rem; height: 2.4rem; border-radius: 100%; justify-content: center; padding: 0 0 0 .1rem; }
   a:hover .play-label, a:focus-visible .play-label { color: #110a07; background: var(--accent); }
   .talk-card:hover h3 { text-decoration: underline; text-underline-offset: .18em; }
   @media (max-width: 940px) {

@@ -248,7 +248,7 @@ html:has(.code-view[open]) { overflow: hidden; }
 }
 .plot { margin-block: 32px 0; display: flex; gap: 4px; align-items: end; height: 100px; }
 .plot:empty { display: none; }
-.plot span { flex: 1; min-width: 0; position: relative; color: #f7f3ed; font-size: 12px; text-align: center; background: linear-gradient(#ff8b56, #ab3c2322); border-top: 1px solid #ffc993; }
+.plot span { flex: 1; min-width: 0; position: relative; color: #f7f3ed; font-size: 12px; text-align: center; background: #a8512f; }
 .plot span::before { content: attr(data-value); position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); }
 .plot + input { accent-color: var(--accent); width: 100%; min-height: 40px; }
 .lab-tools.runner { flex-wrap: nowrap; justify-content: start; }
@@ -289,7 +289,7 @@ html:has(.code-view[open]) { overflow: hidden; }
 .couplet [lang=he] { color: var(--ink); font: 400 5.6cqi/1.28 'Times New Roman', serif; }
 .couplet > div + div { margin-top: 3.5cqi; }
 .turn-page { display: flex; align-items: center; font-variant-numeric: tabular-nums; }
-.instruments .turn-page button[aria-label] { justify-content: center; text-decoration: none; width: 44px; font-size: 24px; }
+.instruments .turn-page button[aria-label] { justify-content: center; text-decoration: none; width: 44px; }
 .turn-page output { min-width: 4em; text-align: center; }
 [data-panel="pitgama"] .lab-tools { margin: 0; }
 .instruments [data-panel="pitgama"] [role="status"] { margin-top: 8px; }

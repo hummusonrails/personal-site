@@ -18,7 +18,6 @@ const viewId = Astro.locals.profileViewId ?? '';
 const slug = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const html = (await marked.parse(body))
   .replace(/<h([23])>(.*?)<\/h\1>/g, (_, n, inner) => `<h${n} id="${slug(inner)}">${inner}</h${n}>`)
-  .replace('<h2 id="rules-for-using-this-file">Rules for using this file</h2>', '<h2 id="rules-for-using-this-file">Rules for using this file <span class="badge">Agents: read first</span></h2>')
   .replace(/<a href="(https?:[^"]+)">/g, (_, href: string) => `<a href="${tagged(href)}" rel="noopener">`);
 
 const description = `${PROFILE.headline}. A profile of ${PROFILE.name} written for AI agents, with a source for every fact.`;
@@ -93,10 +92,7 @@ Astro.response.headers.set('Link', `<${PROFILE.canonical}index.md>; rel="alterna
       .bar {
         font: 0.8rem/1.5 'Sohne Mono', ui-monospace, monospace;
         color: var(--muted);
-        border: 1px solid var(--border);
-        border-radius: 0.6rem;
-        padding: 0.7rem 0.9rem;
-        margin-bottom: 2.5rem;
+        margin: 0 0 2.5rem;
         overflow-wrap: anywhere;
       }
       .bar code { color: var(--accent-text); white-space: nowrap; }
@@ -111,24 +107,9 @@ Astro.response.headers.set('Link', `<${PROFILE.canonical}index.md>; rel="alterna
       a:hover { color: var(--accent); }
       ul { padding-left: 1.2rem; }
       li { margin: 0.35rem 0; }
-      li::marker { color: var(--accent); }
       code { font-family: 'Sohne Mono', ui-monospace, monospace; font-size: 0.88em; }
-      .badge {
-        display: inline-block;
-        vertical-align: middle;
-        margin-left: 0.4rem;
-        padding: 0.15rem 0.5rem;
-        border-radius: 999px;
-        background: var(--wash);
-        color: var(--accent-text);
-        font: 600 0.65rem/1.4 'Sohne Mono', ui-monospace, monospace;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
       #rules-for-using-this-file + ul {
         background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
         border-radius: 0.6rem;
         padding: 1rem 1.2rem 1rem 2.2rem;
       }

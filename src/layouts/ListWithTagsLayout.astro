@@ -39,7 +39,7 @@ const hasDefaultSlot = Astro.slots.has("default");
 const isBlogPage = Astro.url.pathname.startsWith("/blog");
 const opening = isBlogPage && page.currentPage === 1;
 const heading = isBlogPage ? 'Articles & essays' : title;
-const pageLabel = page.currentPage > 1 ? ` — Page ${page.currentPage}` : '';
+const pageLabel = page.currentPage > 1 ? `, page ${page.currentPage}` : '';
 const archiveDescription = description || 'Ben Greenberg writes about developer relations, AI agents, vector search, and the tools developers use.';
 const pageDescription = page.currentPage > 1
   ? `Page ${page.currentPage} of ${heading.toLowerCase()} by Ben Greenberg, including “${page.data[0].data.title}”.`
@@ -69,9 +69,9 @@ const tagsCollection = await getCollection("tags");
   items={page.data.map(({ slug, data }) => ({ name: data.title, url: `/blog/${slug}` }))}>
   {opening && <Press entries={page.data} />}
   <div class="section-container animate-fade-in" id="articles">
-    <div class="max-w-7xl mx-auto">
+    <div>
       <div class="writing-title">
-        {opening ? <h2 class="bill">Archive</h2> : <h1 class="text-3xl md:text-4xl font-bold mb-3">{heading}</h1>}
+        {opening ? <h2 class="bill">Archive</h2> : <h1>{heading}</h1>}
         {isBlogPage && <a class="journal-link" href="/projects#vectors">Try the search demo</a>}
         {hasDefaultSlot && (
           <div class="prose text-dark-text-secondary py-3">
@@ -82,30 +82,29 @@ const tagsCollection = await getCollection("tags");
 
       {isBlogPage && <ArticleSearch count={page.total} />}
       <div class="flex flex-col lg:flex-row gap-8" id="article-list">
-        <!-- Sidebar -->
         <aside class="lg:w-56 shrink-0" aria-label="Writing topics">
           <div class="py-4">
             <h2 class="font-semibold mb-3 text-base">
               {isBlogPage ? (
                 <span>All posts</span>
               ) : (
-                <Link href="/blog" class="modern-link">All Posts</Link>
+                <Link href="/blog" class="modern-link">All posts</Link>
               )}
             </h2>
 
-            <div class="flex flex-wrap gap-1 lg:block">
+            <div class="flex flex-wrap gap-x-5 gap-y-1 lg:block">
               {tagsCollection.filter(({ id }) => (tagCounts[id.toLowerCase()] || 0) >= 2).map(({ id: slug, data }) => {
                 const count = tagCounts[slug.toLowerCase()];
                 return (
                   <div key={slug}>
                     {isSamePath(`/tags/${slug}`) ? (
-                      <div aria-current="page" class="text-(--text-primary) font-medium py-1.5 px-3 rounded-sm">
+                      <div aria-current="page" class="text-(--text-primary) font-medium py-1.5">
                         {data.name} ({count})
                       </div>
                     ) : (
                       <Link
                         href={`/tags/${slug}`}
-                        class="block py-1.5 px-3 text-dark-text-secondary hover:underline rounded-sm"
+                        class="block py-1.5 text-dark-text-secondary hover:underline"
                       >
                         {data.name} ({count})
                       </Link>
@@ -118,7 +117,6 @@ const tagsCollection = await getCollection("tags");
           </div>
         </aside>
 
-        <!-- Main Content -->
         <div class="flex-1 min-w-0">
           <div class="space-y-1">
             {page?.data?.map((entry) => {
@@ -126,7 +124,7 @@ const tagsCollection = await getCollection("tags");
               if (!post) return null;
 
               return (
-                <article class="group border-b border-(--dark-border) py-6 last:border-b-0" key={entry.slug}>
+                <article class="article-row border-b border-(--dark-border) py-6 last:border-b-0" key={entry.slug}>
                   <div class="space-y-3 md:grid md:grid-cols-4 md:gap-6 md:space-y-0">
                     <div class="md:col-span-1">
                       <div class="text-base text-dark-text-muted">
@@ -177,12 +175,10 @@ const tagsCollection = await getCollection("tags");
 <style>
   #article-list[hidden] { display: none; }
   .writing-title { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: space-between; align-items: center; margin-block: 34px; }
-  .writing-title h1 { text-wrap: balance; }
-  .writing-title h1:only-child { max-width: 100%; }
-  .writing-title:has(> .journal-link) h1 { font: 400 clamp(40px, 9vw, 126px)/1.07 var(--poster); letter-spacing: -.02em; text-transform: uppercase; margin-bottom: 0; }
-  article h2 { font: 400 clamp(26px, 2.44vw, 38px)/1.12 Georgia, serif; letter-spacing: -.028em; text-wrap: pretty; }
+  .section-container .writing-title h1 { max-width: 100%; margin-bottom: 0; }
+  article h2 { font: 400 var(--row)/1.12 Georgia, serif; letter-spacing: -.028em; text-wrap: pretty; }
   article h2 :global(a:hover) { color: var(--accent-ink); }
-  article p { font-size: clamp(17px, 1.3vw, 20px); }
+  article p { font-size: var(--copy); }
   @media(max-width: 759px) {
     .writing-title { margin-block: 18px; }
     article h2 { margin-bottom: 4px; }

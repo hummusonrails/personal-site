@@ -196,7 +196,7 @@ export async function action(path: string, request: Request): Promise<Response |
       if (!STATUSES[to]) return back(backTo(form, here), "That didn't work.", true);
       if (o.status === 'awaiting_deposit' && !['awaiting_deposit', 'cancelled'].includes(to)) await markDeposit(o, config.deposit_methods[0]);
       await run('UPDATE cups_orders SET status = ? WHERE id = ?', to, o.id);
-      await audit('admin', 'status', `${ref(o.id)}: ${STATUSES[o.status]} → ${STATUSES[to]}`);
+      await audit('admin', 'status', `${ref(o.id)}: ${STATUSES[o.status]} to ${STATUSES[to]}`);
       return back(backTo(form, here), `${ref(o.id)}: ${STATUSES[to]}`);
     }
     if (m[2] === 'deposit') {

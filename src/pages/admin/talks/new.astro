@@ -3,21 +3,14 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 import TalkForm from '../../../components/admin/TalkForm.astro';
 ---
 
-<AdminLayout title="New Talk" activeSection="talks">
+<AdminLayout title="New talk" activeSection="talks">
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
     <a href="/admin/talks">Talks</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">New Talk</span>
+    <h1 class="cms-breadcrumb-current">New talk</h1>
   </Fragment>
-
-  <div class="cms-page-header">
-    <div>
-      <h1 class="cms-page-title">New Talk</h1>
-      <p class="cms-page-subtitle">Add a presentation to the talks page</p>
-    </div>
-  </div>
 
   <TalkForm mode="new" />
 </AdminLayout>

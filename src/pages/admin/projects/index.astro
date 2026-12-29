@@ -1,30 +1,21 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
+import Wait from '../../../components/admin/Wait.astro';
 ---
 
 <AdminLayout title="Workshops" activeSection="projects">
   <Fragment slot="breadcrumb">
     <a href="/admin">Dashboard</a>
     <span class="cms-breadcrumb-sep">/</span>
-    <span class="cms-breadcrumb-current">Workshops</span>
+    <h1 class="cms-breadcrumb-current">Workshops</h1>
   </Fragment>
 
   <Fragment slot="actions">
-    <button type="button" id="add-btn" class="cms-btn cms-btn-primary">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      New Workshop
-    </button>
+    <button type="button" id="add-btn" class="cms-btn cms-btn-primary">New workshop</button>
   </Fragment>
 
-  <div class="cms-page-header">
-    <div>
-      <h1 class="cms-page-title">Developer Workshops</h1>
-      <p class="cms-page-subtitle" id="project-count">Shown on /projects in this order. Use the arrows to reorder.</p>
-    </div>
-  </div>
-
   <form id="w-form" class="cms-card w-form" hidden novalidate>
-    <h3 class="cms-modal-title" id="w-heading">New workshop</h3>
+    <h2 class="cms-modal-title" id="w-heading">New workshop</h2>
     <div class="cms-form-row">
       <div class="cms-form-group">
         <label class="cms-label" for="w-title">Title</label>
@@ -41,39 +32,44 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
     </div>
     <div class="cms-modal-actions">
       <button type="button" class="cms-btn cms-btn-secondary" id="w-cancel">Cancel</button>
-      <button type="submit" class="cms-btn cms-btn-primary" id="w-save">Save</button>
+      <button type="submit" class="cms-btn cms-btn-primary" id="w-save">Save workshop</button>
     </div>
   </form>
 
   <div id="projects-container">
-    <div class="cms-loading-overlay">
-      <div class="cms-spinner"></div>
-      <span>Loading workshops...</span>
-    </div>
+    <Wait label="Loading workshops" class="cms-table-wrap" row={90} />
   </div>
 
   <style>
     .w-form { margin-bottom: 16px; }
     .w-form:hover { border-color: var(--cms-border); }
     .w-form[hidden] { display: none; }
-    :global(.w-list) { display: grid; gap: 8px; }
+    :global(.w-list) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     :global(.w-item) { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--cms-card); border: 1px solid var(--cms-border); border-radius: 10px; }
-    :global(.w-pos) { width: 22px; color: var(--cms-text-muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+    :global(.w-pos) { width: 22px; color: var(--cms-text-muted); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
     :global(.w-text) { flex: 1; min-width: 0; }
     :global(.w-title) { font-weight: 500; }
     :global(.w-desc) { font-size: 13px; color: var(--cms-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    :global(.w-link) { font-size: 12px; color: var(--cms-text-muted); text-decoration: none; }
+    :global(.w-link) { font-size: 13px; color: var(--cms-text-muted); text-decoration: none; }
     :global(.w-link:hover) { color: var(--cms-primary); }
     :global(.w-move) { display: flex; flex-direction: column; }
-    :global(.w-move button) { background: none; border: 0; color: var(--cms-text-muted); cursor: pointer; font-size: 11px; line-height: 1; padding: 2px 4px; }
+    :global(.w-move button) { background: none; border: 0; color: var(--cms-text-muted); cursor: pointer; line-height: 0; padding: 4px; }
     :global(.w-move button:hover:not(:disabled)) { color: var(--cms-text); }
     :global(.w-move button:disabled) { opacity: 0.25; cursor: default; }
+    @media (max-width: 768px) {
+      :global(.w-item) { flex-wrap: wrap; }
+      :global(.w-text) { flex-basis: calc(100% - 90px); }
+      :global(.w-desc) { white-space: normal; }
+      :global(.w-link) { overflow-wrap: anywhere; }
+      :global(.w-item .cms-actions) { margin-left: auto; }
+    }
   </style>
 
   <script>
     import { api, esc, toast, watchDeploy } from '../../../scripts/admin/cms';
 
     type Workshop = { title: string; description: string; link: string };
+    const chevron = (d: string) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     let workshops: Workshop[] = [];
     let sha = '';
     let editing: number | null = null;
@@ -100,8 +96,8 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
       container.innerHTML = `<div class="w-list">${workshops.map((w, i) => `
         <div class="w-item">
           <div class="w-move">
-            <button type="button" data-move="${i}" data-to="${i - 1}" ${i === 0 || busy ? 'disabled' : ''} aria-label="Move up">▲</button>
-            <button type="button" data-move="${i}" data-to="${i + 1}" ${i === workshops.length - 1 || busy ? 'disabled' : ''} aria-label="Move down">▼</button>
+            <button type="button" data-move="${i}" data-to="${i - 1}" ${i === 0 || busy ? 'disabled' : ''} aria-label="Move up">${chevron('m6 15 6-6 6 6')}</button>
+            <button type="button" data-move="${i}" data-to="${i + 1}" ${i === workshops.length - 1 || busy ? 'disabled' : ''} aria-label="Move down">${chevron('m6 9 6 6 6-6')}</button>
           </div>
           <span class="w-pos">${i + 1}</span>
           <div class="w-text">
@@ -111,7 +107,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
           </div>
           <div class="cms-actions">
             <button type="button" class="cms-btn cms-btn-ghost cms-btn-sm" data-edit="${i}">Edit</button>
-            <button type="button" class="cms-btn cms-btn-danger cms-btn-sm" data-delete="${i}">${pending.has(i) ? 'Confirm' : 'Delete'}</button>
+            <button type="button" class="cms-btn ${pending.has(i) ? 'cms-btn-danger' : 'cms-btn-ghost'} cms-btn-sm" data-delete="${i}">${pending.has(i) ? 'Delete now' : 'Delete'}</button>
           </div>
         </div>`).join('')}</div>`;
     }

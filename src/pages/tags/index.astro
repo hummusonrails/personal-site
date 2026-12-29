@@ -14,11 +14,10 @@ const tags = (await getCollection("tags"))
 
 <RootLayout title="Articles by topic | Ben Greenberg"
   description="Explore Ben Greenberg’s writing by topic, from AI and blockchain to developer relations, careers, and hands-on tutorials." items={tags}>
-  <div class="section-container">
-
-    <h1 class="topic-heading">Articles by topic</h1>
-    <a class="journal-link" href="/blog">All articles</a>
-    <ul class="flex flex-wrap gap-3 my-8">
+  <div class="section-container simple-page">
+    <h1>Articles by topic</h1>
+    <a class="journal-link" href="/blog">All posts</a>
+    <ul>
       {tags.map(tag => (
         <li>
           <a href={tag.url} class="tag">{tag.name} ({tag.count})</a>
@@ -29,9 +28,8 @@ const tags = (await getCollection("tags"))
 </RootLayout>
 
 <style>
-  .section-container .topic-heading { font: 400 clamp(44px, 8vw, 120px)/1.05 var(--poster); text-transform: uppercase; letter-spacing: -.015em; }
-  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 244px),1fr)); gap: 0 4vw; }
+  ul { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 244px),1fr)); gap: 0 4vw; }
   li { border-top: 1px solid var(--rule); }
-  li a.tag { width: 100%; padding-block: 15px; font-size: clamp(18px, 1.5vw, 22px); color: var(--ink); text-decoration: none; letter-spacing: -.025em; }
+  li a.tag { width: 100%; padding-block: 15px; font-size: var(--copy); color: var(--ink); text-decoration: none; letter-spacing: -.025em; }
   li a.tag:hover { color: var(--accent-ink); }
 </style>

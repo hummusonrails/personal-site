@@ -1,37 +1,20 @@
 ---
 import type {Page} from "astro:content";
-
-import Link from "./Link.astro";
+import Icon from "./Icon.astro";
 
 type Props = Page;
 
 const {page: {currentPage, lastPage, url: {prev, next}}} = Astro.props;
 ---
 
-<nav class="flex flex-wrap gap-2 items-center justify-between py-6" aria-label="Article pages">
-    {!prev && (
-        <button class="journal-link opacity-50 cursor-not-allowed" disabled>
-            ← Previous
-        </button>
-    )}
-    {prev && (
-        <Link href={prev} rel="prev" class="journal-link">
-            ← Previous
-        </Link>
-    )}
-    
-    <span class="text-sm text-dark-text-muted font-mono">
-        Page {currentPage} of {lastPage}
-    </span>
-    
-    {!next && (
-        <button class="journal-link opacity-50 cursor-not-allowed" disabled>
-            Next →
-        </button>
-    )}
-    {next && (
-        <Link href={next} rel="next" class="journal-link">
-            Next →
-        </Link>
-    )}
+<nav aria-label="Article pages">
+  <div>{prev && <a href={prev} rel="prev" class="journal-link"><Icon name="left" size={18} />Previous</a>}</div>
+  <span>Page {currentPage} of {lastPage}</span>
+  <div>{next && <a href={next} rel="next" class="journal-link">Next<Icon name="right" size={18} /></a>}</div>
 </nav>
+
+<style>
+  nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding-block: 24px; }
+  nav div:last-child { justify-self: end; }
+  span { color: var(--soft-ink); font-variant-numeric: tabular-nums; }
+</style>

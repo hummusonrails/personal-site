@@ -1,34 +1,12 @@
 /* The guide and both deferred sections share the homepage stylesheet. */
-.chat-message {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 0.75rem;
-  padding: 0.75rem 0;
-}
-
-.chat-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  display: grid;
-  place-items: center;
-  font-weight: 500;
-  font-size: 0.65rem;
-}
-
-.chat-avatar-assistant {
-  background: var(--text-primary);
-  color: var(--dark-bg);
-}
-
-.chat-avatar-user {
-  background: #2f2f2f;
-  color: var(--text-primary);
-}
-
-html[data-theme="light"] .chat-avatar-user {
-  background: #ebebeb;
-  color: #0d0d0d;
+.chat-message { padding: 0.75rem 0; }
+.chat-message.is-user {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0.75rem 0 0.75rem auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 3px;
+  background: var(--panel);
 }
 
 .chat-message-content {
@@ -37,8 +15,8 @@ html[data-theme="light"] .chat-avatar-user {
 }
 
 .chat-lede {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
@@ -56,7 +34,7 @@ html[data-theme="light"] .chat-avatar-user {
 
 .chat-list-meta {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--small);
 }
 
 .chat-link {
@@ -81,7 +59,7 @@ html[data-theme="light"] .chat-avatar-user {
   padding: 0.4rem 0.75rem;
   border-radius: 3px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: var(--small);
   transition: border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -97,8 +75,7 @@ html[data-theme="light"] .chat-avatar-user {
   background: var(--dark-surface);
   border: 1px solid var(--dark-border);
   border-radius: 3px;
-  padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-  box-shadow: 0 1px 6px var(--chat-input-shadow);
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
 }
 
 .chat-input input {
@@ -113,7 +90,8 @@ html[data-theme="light"] .chat-avatar-user {
   -webkit-appearance: none;
 }
 
-.chat-input input:focus-visible { outline-offset: 1px; }
+.chat-input input:focus-visible { outline: 0; }
+.chat-input:has(input:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 1px; }
 .chat-input input::placeholder {
   color: var(--text-muted);
 }
@@ -144,19 +122,12 @@ html[data-theme="light"] .chat-avatar-user {
   opacity: 0.8;
 }
 
-.chat-disclaimer {
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  margin-top: 0.5rem;
-  text-align: center;
-}
-
 /* --- Chat widget chrome --- */
 .cw-root { width: var(--folio-width); margin: 0 auto 3rem; }
 .cw-open {
   border-bottom: 1px solid currentColor;
   min-height: 44px;
-  font-size: clamp(17px,1.56vw,24px);
+  font-size: var(--lede);
   letter-spacing: -.025em;
   cursor: pointer;
 }
@@ -192,8 +163,9 @@ html[data-theme="light"] .chat-avatar-user {
   background: none;
   border: none;
   color: var(--text-secondary);
-  font-size: 1.3rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  margin-right: -8px;
   cursor: pointer;
 }
 .cw-close:hover { color: var(--text-primary); }
@@ -205,7 +177,6 @@ html[data-theme="light"] .chat-avatar-user {
 @media (max-height: 450px) {
   .cw-panel { position: fixed; inset: 0; width: 100%; max-height: 100dvh; border-radius: 0; }
   .cw-head, .cw-input-wrap { padding-block: .25rem; }
-  .cw-root .chat-disclaimer { display: none; }
 }
 @media (scripting: none) {
   .site-shell .cw-root[data-open="true"] { display: block; width: var(--folio-width); margin: 1rem auto; position: static; }
@@ -236,7 +207,7 @@ html[data-theme="light"] .chat-avatar-user {
   margin: 0 0 16px -.02em;
 }
 .cc-lede, .yt-lede {
-  font-size: clamp(18px,1.6vw,24px);
+  font-size: var(--lede);
   letter-spacing: -.02em;
   line-height: 1.42;
   max-width: 48ch;
@@ -277,7 +248,7 @@ html[data-theme="light"] .chat-avatar-user {
   text-wrap: pretty;
 }
 .cc-card:first-child .cc-card-title { font-size: clamp(29px,2.75vw,42px); line-height: 1.08; }
-.cc-card-sub { color: var(--soft-ink); font-size: clamp(16px,1.2vw,19px); line-height: 1.38; }
+.cc-card-sub { color: var(--soft-ink); font-size: var(--copy); line-height: 1.38; }
 .cc-card-date, .yt-card-date { display: block; color: var(--soft-ink); font-size: 14px; line-height: 1.45; }
 .cc-card:hover .cc-card-title, .yt-card:hover .yt-card-title { text-decoration: underline; text-underline-offset: .16em; }
 @media (scripting: enabled) {
@@ -290,8 +261,8 @@ html[data-theme="light"] .chat-avatar-user {
 /* Give the physical book a spine and a narrow strip of paper at its edge. */
 .journal-desk {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: clamp(46px, 5.5vw, 86px);
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(32px, 5vw, 80px);
   align-items: center;
   border-top: 1px solid var(--rule);
   padding-block: clamp(54px, 6vw, 96px);
@@ -372,7 +343,6 @@ html[data-theme="light"] .chat-avatar-user {
   letter-spacing: -.005em;
 }
 @media (max-width: 1080px) {
-  .journal-desk { grid-template-columns: 1.1fr 1fr; gap: 32px; }
   .cc-card:not(:first-child) { flex-direction: column; }
   .cc-card:not(:first-child) img { aspect-ratio: 2.3; }
   .cc-card:not(:first-child) .cc-card-sub { display: none; }

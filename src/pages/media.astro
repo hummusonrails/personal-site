@@ -12,7 +12,7 @@ export const prerender = true;
   <Darkroom />
   <div class="page-frame">
     <section class="mk-section" aria-labelledby="mk-bios">
-      <h2 id="mk-bios" class="mk-heading">Bios</h2>
+      <h2 id="mk-bios" class="bill">Bios</h2>
       <div class="mk-bios">
         {bios.map((bio) => (
           <article class="mk-bio">
@@ -28,7 +28,7 @@ export const prerender = true;
     </section>
 
     <section class="mk-section" aria-labelledby="mk-photos">
-      <h2 id="mk-photos" class="mk-heading">Photos</h2>
+      <h2 id="mk-photos" class="bill">Photos</h2>
       <p class="usage">{photoUsage}</p>
       <div class="mk-photos">
         {[mediaPhotos.slice(0, 3), mediaPhotos.slice(3)].map(row => (
@@ -45,16 +45,15 @@ export const prerender = true;
     </section>
 
     <section class="mk-section" aria-labelledby="mk-facts">
-      <h2 id="mk-facts" class="mk-heading">Details</h2>
+      <h2 id="mk-facts" class="bill">Details</h2>
       <ul class="mk-facts">
         <li><b>Name</b> <span>Ben Greenberg, @hummusonrails almost everywhere</span></li>
         <li><b>Talks</b> <span>AI agents, vector search, developer experience. <a class="modern-link" href="/talks">See the talks I give now</a></span></li>
         <li><b>Formats</b> Keynotes, technical deep dives, hands-on workshops, panels</li>
         <li><b>Book</b> <span><a class="modern-link" href="/book">Vector Search with JavaScript</a>, The Pragmatic Bookshelf</span></li>
         <li><b>Travel</b> I can travel globally</li>
-        <li><b>Contact</b> <a class="modern-link" href={`mailto:${SITE_METADATA.email}`}>{SITE_METADATA.email}</a></li>
+        <li><b>Contact</b> <a class="modern-link" href={`mailto:${SITE_METADATA.email}?subject=Media%20request`}>{SITE_METADATA.email}</a></li>
       </ul>
-      <a class="journal-link request" href={`mailto:${SITE_METADATA.email}?subject=Media%20request`}>Email me about a media request</a>
     </section>
   </div>
 
@@ -84,22 +83,21 @@ export const prerender = true;
 <style>
   .page-frame { padding-bottom: 80px; }
   .mk-section { padding-top: clamp(42px, 6vw, 100px); }
-  .mk-heading { font: 400 clamp(58px, 6.9vw, 116px)/1.06 var(--poster); text-transform: uppercase; letter-spacing: -.022em; margin-bottom: 24px; }
+  .mk-section .bill { margin-bottom: 24px; }
   .mk-bio { padding: clamp(20px, 2.8vw, 46px) 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 2fr; grid-template-rows: auto 1fr; gap: 10px 5vw; align-items: baseline; }
   .mk-bio-head { display: flex; align-items: center; gap: 24px; }
-  .mk-bio-head h3 { font-size: clamp(27px, 2.8vw, 46px); letter-spacing: -.04em; line-height: 1.2; font-weight: 400; }
+  .mk-bio-head h3 { font-size: var(--row); letter-spacing: -.04em; line-height: 1.2; font-weight: 400; }
   .mk-bio .mk-hint { grid-column: 1; grid-row: 2; align-self: start; margin-top: 0; }
   .mk-bio .tile-body { grid-column: 2; grid-row: 1 / span 2; }
-  .usage { margin-bottom: 24px; color: var(--soft-ink); font-size: clamp(17px, 1.4vw, 22px); }
+  .usage { margin-bottom: 24px; color: var(--soft-ink); font-size: var(--copy); }
   .mk-copy { min-height: 44px; text-decoration: underline; text-underline-offset: .22em; cursor: pointer; }
   .mk-copy:hover { color: var(--accent-ink); }
-  .mk-hint { font-size: 14px; color: var(--soft-ink); margin-top: 14px; }
-  .tile-body { font-size: clamp(17px, 1.32vw, 20px); line-height: 1.52; letter-spacing: -.01em; }
+  .mk-hint { font-size: var(--small); color: var(--soft-ink); margin-top: 14px; }
+  .tile-body { font-size: var(--copy); line-height: 1.52; letter-spacing: -.01em; }
   .mk-photos { display: grid; gap: 26px; }
   .mk-row { display: flex; gap: clamp(16px, 2vw, 30px); }
   .mk-photo { display: block; min-width: 0; flex: var(--ratio) 1 0; }
   .mk-photo img { display: block; width: 100%; height: auto; border-radius: 0; }
-  .request { margin-top: 24px; }
   @media(max-width: 820px) {
     .mk-row { flex-wrap: wrap; gap: 14px 18px; align-items: start; }
     .mk-photos { gap: 14px; }
@@ -112,6 +110,6 @@ export const prerender = true;
     .mk-bio-head { width: 100%; justify-content: space-between; }
   }
   .mk-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; max-width: 44rem; }
-  .mk-facts li { color: var(--text-secondary); line-height: 1.5; display: grid; grid-template-columns: clamp(78px, 14vw, 132px) 1fr; font-size: clamp(16px, 1.4vw, 21px); }
+  .mk-facts li { color: var(--text-secondary); line-height: 1.5; display: grid; grid-template-columns: clamp(78px, 14vw, 132px) 1fr; font-size: var(--copy); }
   .mk-facts b { color: var(--text-primary); font-weight: 600; }
 </style>

@@ -6,7 +6,7 @@
 import { pageHref, webHref } from './desk-links';
 import {
   addDays, carryRange, compact, compactOr, country, cssVar, day0, dur, el, flag, fmtDay, language, lineChart, listState, nf, niceMax,
-  pad, parseYmd, pct, rankList, signed, svgEl, tile, tooltip, ymd, type Col as RankCol, type TileDef,
+  pad, parseYmd, pct, rankList, removeButton, signed, svgEl, tile, tooltip, ymd, type Col as RankCol, type TileDef,
 } from './desk-kit';
 import { IGNORE_KEY } from './track';
 
@@ -334,7 +334,7 @@ export function start(board: HTMLElement): () => void {
     empty?: string;
   };
   // A visit row from the report's source and landing page lists.
-  const landed = (x: Row) => [x.campaign, `→ ${x.landing}`].filter(Boolean).join(' · ');
+  const landed = (x: Row) => [x.campaign, `landed on ${x.landing}`].filter(Boolean).join(', ');
   const visitFilter = (x: Row) => ({
     ...(x.refHost ? { ref: String(x.refHost) } : { source: String(x.source) }),
     ...(x.campaign ? { campaign: String(x.campaign) } : {}),
@@ -489,11 +489,7 @@ export function start(board: HTMLElement): () => void {
       const c = el('span', 'chip');
       c.append(document.createTextNode(`${FILTER_LABEL[k]}: `));
       c.append(el('b', '', k === 'country' && v !== '(none)' ? country(v) : v));
-      const x = el('button', '', '×') as HTMLButtonElement;
-      x.type = 'button';
-      x.setAttribute('aria-label', `Remove filter ${FILTER_LABEL[k]}`);
-      x.addEventListener('click', () => { delete state.filters[k]; load(); });
-      c.append(x);
+      c.append(removeButton(`Remove filter ${FILTER_LABEL[k]}`, () => { delete state.filters[k]; load(); }));
       host.append(c);
     }
   }
@@ -567,6 +563,7 @@ export function start(board: HTMLElement): () => void {
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => list(p, r));
     map((r.countries as Row[]).filter((c) => c.key !== '(none)'));
     $('live-n').textContent = nf.format(r.live);
+    $('live').classList.toggle('on', r.live > 0);
     const notice = $('notice');
     if (!r.firstHit) {
       notice.hidden = false;

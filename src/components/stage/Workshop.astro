@@ -6,6 +6,7 @@ import Miles from './Miles.astro';
 import Pitgama from './Pitgama.astro';
 import Life from './Life.astro';
 import Navigation from './ExampleNav.astro';
+import Icon from '../Icon.astro';
 import { experiments, original } from '@/data/experiments';
 import { coordinate, lengths } from '@/scripts/lab/fleet';
 import '@/styles/scenes.css';
@@ -20,9 +21,9 @@ const sliders = ['Builds with a bug', 'Test catches a bug', 'False alarms on goo
   <div class="journal-wrap scene-layout">
     {standalone && (
       <div class="studio-index">
-        <button type="button" data-shift="-1" aria-label="Previous examples" hidden>←</button>
+        <button type="button" data-shift="-1" aria-label="Previous examples" hidden><Icon name="left" /></button>
         <Navigation />
-        <button type="button" data-shift="1" aria-label="More examples" hidden>→</button>
+        <button type="button" data-shift="1" aria-label="More examples" hidden><Icon name="right" /></button>
       </div>
     )}
     <div class="scene-copy lab-copy">
@@ -110,7 +111,7 @@ const sliders = ['Builds with a bug', 'Test catches a bug', 'False alarms on goo
           <div><dt>Opponent</dt><dd>0</dd></div>
         </dl>
         <ol class="rounds">
-          {Array.from({ length: 5 }, (_, i) => <li><span>—</span><b>Round {i + 1}</b><span>—</span></li>)}
+          {Array.from({ length: 5 }, (_, i) => <li><span></span><b>Round {i + 1}</b><span></span></li>)}
         </ol>
         <p role="status"></p>
         <div class="lab-tools">
