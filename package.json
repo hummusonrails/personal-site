@@ -26,7 +26,6 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/vercel": "^11.0.16",
-    "@chenglou/pretext": "^0.0.8",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@libsql/client": "^0.18.0",
     "@mozilla/readability": "^0.6.0",
