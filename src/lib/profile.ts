@@ -2,8 +2,8 @@
  * greenberg.md: a profile of Ben written for AI agents, served as Markdown to
  * agents and terminals and as HTML to browsers (see src/middleware.ts).
  *
- * Fixed facts come from src/data/profile.ts. Talks, posts and workshops come
- * from the site's own content, so they change with every deploy; videos and
+ * Fixed facts come from src/data/profile.ts. Talks, posts, workshops and
+ * projects come from the site's own content, so they change with every deploy; videos and
  * essays come from the YouTube and Substack feeds at request time. Every line
  * links to the page it came from.
  */
@@ -11,6 +11,7 @@
 import { getCollection } from 'astro:content';
 import { PROFILE, CURRENT_RECOGNITION, FORMER_RECOGNITION } from '@/data/profile';
 import WORKSHOPS from '@/data/workshops.json';
+import PROJECTS from '@/data/projects.json';
 import { CHANNEL, fetchChannelVideos, type YtVideo } from '@/lib/youtube';
 import { NEWSLETTER, fetchLatestPosts, type SubstackPost } from '@/lib/substack';
 
@@ -71,6 +72,7 @@ export async function buildProfile(): Promise<ProfileData> {
 
   const lastUpdated = [
     PROFILE.reviewed,
+    ...PROJECTS.map((p) => p.date),
     talks[0] && day(talks[0].data.date),
     posts[0] && day(posts[0].data.date),
     live.videos[0] && day(live.videos[0].published),
@@ -173,6 +175,12 @@ export async function buildProfile(): Promise<ProfileData> {
     `Hands-on workshops with public repositories. Source: ${link('/projects', `${SITE}/projects`)}.`,
     '',
     ...WORKSHOPS.map((w) => `- ${link(w.title, w.link)}: ${text(w.description)}`),
+    '',
+    '## Projects',
+    '',
+    `Recent apps and experiments. Each repository's license sets how the code may be used. Source: ${link('/projects', `${SITE}/projects#projects`)}.`,
+    '',
+    ...PROJECTS.map((p) => `- ${p.date}: ${link(p.title, p.live.url)}. ${sentence(p.description)} ${link('Source code', p.repo)}.`),
     '',
     '## Writing',
     '',

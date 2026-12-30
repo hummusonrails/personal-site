@@ -1,0 +1,16 @@
+[
+  {
+    "title": "ClawLens",
+    "description": "An iPhone app that brings OpenClaw to Even Realities G2 smart glasses. Check a day brief, keep your cues in sight during a talk or read a book.",
+    "date": "2026-12-29",
+    "live": { "label": "Download on the App Store", "url": "https://apps.apple.com/us/app/clawlens-for-g2/id6852341595" },
+    "repo": "https://github.com/hummusonrails/ClawLens"
+  },
+  {
+    "title": "First Blood",
+    "description": "An experiment with Blood, a brand new programming language. Blood runs as WebAssembly to see which reports a Solidity event first on Arbitrum Sepolia: Fast Feed or standard RPC.",
+    "date": "2026-12-30",
+    "live": { "label": "Open the demo", "url": "https://hummusonrails.github.io/first-blood/" },
+    "repo": "https://github.com/hummusonrails/first-blood"
+  }
+]

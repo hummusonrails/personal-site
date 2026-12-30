@@ -13,7 +13,11 @@ const { markdown, lastUpdated } = await buildProfile();
 const body = markdown.replace(/^---\n[\s\S]*?\n---\n/, '');
 // Links back to the site are tagged, so the people who click through show up
 // on the site's analytics as coming from here.
-const tagged = (href: string) => (href.startsWith(PROFILE.site) ? `${href}${href.includes('?') ? '&amp;' : '?'}ref=greenberg.md` : href);
+const tagged = (href: string) => {
+  if (!href.startsWith(PROFILE.site)) return href;
+  const [page, hash] = href.split('#');
+  return `${page}${page.includes('?') ? '&amp;' : '?'}ref=greenberg.md${hash ? `#${hash}` : ''}`;
+};
 const viewId = Astro.locals.profileViewId ?? '';
 const slug = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const html = (await marked.parse(body))

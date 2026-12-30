@@ -5,6 +5,7 @@ import { PROFILE, CURRENT_RECOGNITION, FORMER_RECOGNITION, isProfileHost } from 
 import { buildProfile } from '@/lib/profile';
 import { pageUrl, pathUrl } from '@/lib/site-url';
 import WORKSHOPS from '@/data/workshops.json';
+import PROJECTS from '@/data/projects.json';
 
 export const prerender = false;
 
@@ -37,6 +38,8 @@ export const GET: APIRoute = async ({ url }) => {
     `- [Yalla DevRel](${pageUrl('/devrel')}), his developer relations consultancy, with prices`,
     `- [Developer workshops](${pageUrl('/projects')}) and public repositories`,
     ...WORKSHOPS.map(w => `  - [${label(w.title)}](${w.link}): ${w.description}`),
+    `- [Projects](${pageUrl('/projects')}#projects), recent apps and experiments`,
+    ...PROJECTS.map(p => `  - [${label(p.title)}](${p.live.url}): ${p.description} [Source code](${p.repo})`),
     '',
     '## Writing',
     '',

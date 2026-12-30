@@ -1,6 +1,7 @@
 import { SITE_METADATA } from '@/consts';
 import { PROFILE } from '@/data/profile';
 import workshops from '@/data/workshops.json';
+import projects from '@/data/projects.json';
 
 export const suggestions = [
   'Give me a quick bio',
@@ -55,13 +56,20 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
     ], ['Share recent talks', "Sponsor Ben's work"]);
   }
 
-  if (/\b(workshops?|projects?)\b/.test(q)) {
+  if (/\b(projects?|apps?|clawlens|blood)\b/.test(q) && !/\bworkshops?\b/.test(q)) {
+    return reply('Recent projects Ben has built', projects.flatMap(p => [
+      { label: p.title, url: p.live.url, description: p.description },
+      { label: p.title + ' on GitHub', url: p.repo },
+    ]), ['List the workshops', 'Show recent blog posts', 'How can I contact Ben?']);
+  }
+
+  if (/\bworkshops?\b/.test(q)) {
     const topic = /\b(rust|stylus)\b/.test(q) ? /rust|stylus/i
       : /\b(ai search|vector|semantic)\b/.test(q) ? /vector search/i : null;
     const results = workshops.filter(w => !topic || topic.test(w.title + ' ' + w.description));
     return reply('Hands-on workshops Ben teaches', results.map(w => ({
       label: w.title, url: w.link, description: w.description,
-    })), ['Which workshop is best for AI search?', 'Show workshops on Rust', 'How can I contact Ben?']);
+    })), ['Which workshop is best for AI search?', 'Show workshops on Rust', 'Show recent projects']);
   }
 
   if (/\b(talks?|speaking|speaker|conference)\b/.test(q)) {
@@ -115,5 +123,5 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
     return reply("Ben’s public profiles", PROFILE.profiles.filter(p => p.url !== PROFILE.site)
       .map(p => ({ label: p.name, url: p.url })));
   }
-  return reply('Ask about Ben’s writing, talks, workshops, book or contact details.', []);
+  return reply('Ask about Ben’s writing, talks, workshops, projects, book or contact details.', []);
 }

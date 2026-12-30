@@ -7,6 +7,7 @@
 - `src/lib/appearances.ts` groups all visits to each city, showing the most recent YouTube talk first when available. Other appearances come after the talks. It also includes the RubyConf awards ceremony and the Caribbean Developers Conference appearance, each linked to its source. The talks archive keeps each presentation at a separate event, even when the title repeats.
 - The portrait in `src/components/stage/Portrait.astro` uses a hand-drawn clip path fitted to `public/static/images/ben.jpeg`. The original photo and media downloads stay intact. Update the clip path when replacing the portrait. The separate background is `stage-lights.webp`. Gallery crops and captions come from `src/data/gallery.ts`. Astro generates responsive AVIF files at build time in `src/pages/previews/[file].ts`.
 - After a change to the opening, run `node scripts/generate-site-og.mjs http://127.0.0.1:4321` with a local server running. This captures the 1200 × 630 sharing image with Chromium.
+- `src/data/projects.json` lists the projects on `/projects`, greenberg.md, `llms.txt` and the site guide. Each entry has a release date, a live link and a repository.
 - The public workshop directory uses `src/data/workshops.json`. Browser examples live in `src/data/experiments.ts`. Each example retains its original project link. The home page starts with Life. The workshop directory at `/projects` starts with the encrypted fleet. Both support the same fragments, such as `/#ruby` and `/projects#ruby`.
 
 ## Main sections
