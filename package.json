@@ -75,6 +75,9 @@
     "htmlparser2": "^12.0.0",
     "@mapbox/node-pre-gyp": {
       "tar": "^8.0.2"
+    },
+    "@vercel/nft": {
+      "glob": "^15.0.14"
     }
   },
   "devDependencies": {
