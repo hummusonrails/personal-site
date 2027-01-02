@@ -6,6 +6,7 @@ import projects from '@/data/projects.json';
 export const suggestions = [
   'Give me a quick bio',
   'Show recent blog posts',
+  'Show open source projects',
   'List the workshops',
   'Share recent talks',
   'How can I contact Ben?',
@@ -56,8 +57,27 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
     ], ['Share recent talks', "Sponsor Ben's work"]);
   }
 
-  if (/\b(projects?|apps?|clawlens|blood)\b/.test(q) && !/\bworkshops?\b/.test(q)) {
-    return reply('Recent projects Ben has built', projects.flatMap(p => [
+  const named = projects.filter(p => q.includes(p.title.toLowerCase()));
+  const openSource = /\bopen[- ]source\b/.test(q);
+  const blood = /\bblood\b/.test(q);
+  const technology = q.match(/\b(discord|remotion|vitest|pytest)\b/)?.[0];
+  const related = technology && !/\b(talks?|posts?|blog|articles?)\b/.test(q)
+    ? projects.filter(p => p.description.toLowerCase().includes(technology)) : [];
+  const matches = named.length ? named : related;
+  if ((matches.length || openSource || blood || /\b(projects?|apps?)\b/.test(q)) && !/\bworkshops?\b/.test(q)) {
+    if (matches.length === 1) {
+      const [p] = matches;
+      const links = [
+        { label: p.live.label, url: p.live.url },
+        { label: p.title + ' on GitHub', url: p.repo },
+        { label: p.license + ' license', url: p.repo + '/blob/main/LICENSE' },
+      ];
+      if (p.film) links.push({ label: `Watch the film (${p.film.duration})`, url: p.film.url });
+      return reply(`${p.title}. ${p.description}`, links, ['Show recent projects', 'List the workshops']);
+    }
+    const candidates = matches.length ? matches : projects.filter(p => !blood || p.language === 'Blood');
+    const selected = candidates.filter(p => !openSource || p.license === 'MIT');
+    return reply(openSource ? 'Open source projects' : 'Recent projects Ben has built', selected.flatMap(p => [
       { label: p.title, url: p.live.url, description: p.description },
       { label: p.title + ' on GitHub', url: p.repo },
     ]), ['List the workshops', 'Show recent blog posts', 'How can I contact Ben?']);

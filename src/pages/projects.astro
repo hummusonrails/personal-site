@@ -8,7 +8,7 @@ export const prerender = true;
 ---
 
 <RootLayout title="Developer workshops and projects | Ben Greenberg"
-  description="Run Ben Greenberg’s code in your browser, from encrypted Battleship to a search engine. Browse materials from recent workshops, see his latest projects or invite Ben to teach."
+  description="Try Ben Greenberg’s developer workshops and explore his open source work in Blood. Watch Bloodframe, BloodChord, BloodAssert and BloodFixture in action."
   items={[
     ...WORKSHOPS.map(({ title, link }) => ({ name: title, url: link })),
     ...PROJECTS.map(({ title, live }) => ({ name: title, url: live.url })),
@@ -44,16 +44,23 @@ export const prerender = true;
     <a class="journal-button" href="/invite?format=Workshop">Invite me to teach</a>
   </section>
   <section class="journal-wrap materials projects" id="projects">
-    <h2 class="bill">Projects</h2>
+    <div class="materials-heading">
+      <h2 class="bill">Projects</h2>
+      <p>I rendered these four films with Bloodframe. I use BloodAssert for BloodChord’s JavaScript tests and BloodFixture for its Python tests.</p>
+    </div>
     <ul>
-      {PROJECTS.map(({ title, description, live, repo }) => (
-        <li>
-          <h3>{title}</h3>
+      {PROJECTS.map(({ title, description, live, repo, film }) => (
+        <li id={repo.split('/').at(-1)?.toLowerCase()}>
+          <div>
+            <h3>{title}</h3>
+            {film && <img src={film.art} width="1600" height="320" alt="" loading="lazy" decoding="async" />}
+          </div>
           <div>
             <span>{description}</span>
             <div class="project-links">
-              <a class="journal-link" href={live.url}>{live.label}</a>
+              <a class="journal-link" href={live.url}>{live.label}<span class="sr-only"> for {title}</span></a>
               <a class="journal-link" href={repo}>GitHub<span class="sr-only"> repository for {title}</span></a>
+              {film && <a class="journal-link" href={film.url}>Watch ({film.duration})<span class="sr-only"> {title}</span></a>}
             </div>
           </div>
         </li>
@@ -122,10 +129,12 @@ export const prerender = true;
   .materials h3 { font-size: var(--row); line-height: 1.15; letter-spacing: -.04em; }
   .materials span { color: var(--soft-ink); max-width: 45ch; font-size: var(--copy); }
   #materials li a:hover h3 { color: var(--accent-ink); }
-  .projects { padding-top: 0; }
+  .projects { padding-top: 0; scroll-margin-top: -2.25rem; }
+  .projects .materials-heading p { margin-top: 0; font-size: var(--copy); }
   .projects ul { margin-bottom: 0; }
+  .projects li img { width: 100%; height: auto; margin-top: 16px; }
   .projects li span { display: block; }
-  .project-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; }
+  .project-links { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2vw, 24px); margin-top: 10px; }
   @media (max-width: 850px), (max-aspect-ratio: 9/10) {
     .studio { padding-top: 72px; }
     .studio-heading { max-width: 610px; padding-bottom: 10px; gap: 8px; }

@@ -1,4 +1,5 @@
 import { PROFILE, CURRENT_RECOGNITION } from '@/data/profile';
+import PROJECTS from '@/data/projects.json';
 import { SITE_METADATA } from '@/consts';
 import { pageUrl, pathUrl, type pageMeta } from './site-url';
 
@@ -59,6 +60,19 @@ const website = {
   inLanguage: SITE_METADATA.locale,
 };
 
+const software = PROJECTS.map(p => ({
+  '@type': 'SoftwareSourceCode',
+  '@id': p.repo,
+  name: p.title,
+  description: p.description,
+  author,
+  url: p.live.url,
+  codeRepository: p.repo,
+  programmingLanguage: p.language,
+  license: p.license ? `${p.repo}/blob/main/LICENSE` : undefined,
+  datePublished: p.date,
+}));
+
 export function personJsonLd(lastUpdated: string = PROFILE.reviewed) {
   return {
     '@context': 'https://schema.org',
@@ -69,6 +83,7 @@ export function personJsonLd(lastUpdated: string = PROFILE.reviewed) {
         url: PROFILE.canonical,
         name: PROFILE.name,
         dateModified: lastUpdated,
+        mentions: software,
         mainEntity: { '@id': person['@id'] },
       },
       person,
@@ -92,6 +107,7 @@ export function pageJsonLd(
     description,
     inLanguage: SITE_METADATA.locale,
     isPartOf: { '@id': website['@id'] },
+    mentions: path === '/projects' ? software : undefined,
     mainEntity: undefined as object | undefined,
   };
   const graph: object[] = [website, page];

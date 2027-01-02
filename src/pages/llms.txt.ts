@@ -2,7 +2,7 @@ import { TOPICS } from '@/data/speaking';
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { PROFILE, CURRENT_RECOGNITION, FORMER_RECOGNITION, isProfileHost } from '@/data/profile';
-import { buildProfile } from '@/lib/profile';
+import { buildProfile, projectMarkdown } from '@/lib/profile';
 import { pageUrl, pathUrl } from '@/lib/site-url';
 import WORKSHOPS from '@/data/workshops.json';
 import PROJECTS from '@/data/projects.json';
@@ -38,8 +38,8 @@ export const GET: APIRoute = async ({ url }) => {
     `- [Yalla DevRel](${pageUrl('/devrel')}), his developer relations consultancy, with prices`,
     `- [Developer workshops](${pageUrl('/projects')}) and public repositories`,
     ...WORKSHOPS.map(w => `  - [${label(w.title)}](${w.link}): ${w.description}`),
-    `- [Projects](${pageUrl('/projects')}#projects), recent apps and experiments`,
-    ...PROJECTS.map(p => `  - [${label(p.title)}](${p.live.url}): ${p.description} [Source code](${p.repo})`),
+    `- [Projects](${pageUrl('/projects')}#projects), including open source tools built with Blood`,
+    ...PROJECTS.map(p => `  - ${projectMarkdown(p)}`),
     '',
     '## Writing',
     '',

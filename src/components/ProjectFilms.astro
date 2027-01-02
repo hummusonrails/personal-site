@@ -1,0 +1,43 @@
+---
+import projects from '@/data/projects.json';
+const films = projects.flatMap(({ title, language, film }) =>
+  language === 'Blood' && film ? [{ title, ...film }] : []);
+---
+<section class="journal-wrap films" aria-labelledby="project-films">
+  <div class="desk-heading">
+    <h2 id="project-films">Open source in Blood</h2>
+    <a href="/projects#projects" class="journal-link">Docs and source code</a>
+  </div>
+  <p>I made these short films with Bloodframe, including the one about Bloodframe itself.</p>
+  <ul>
+    {films.map(({ title, art, url, duration, caption }) => (
+      <li>
+        <a href={url}>
+          <img src={art} width="1600" height="320" alt="" loading="lazy" decoding="async" />
+          <span class="film-title"><span class="sr-only">Watch </span>{title}</span>
+          <span class="film-time">
+            <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0l12 7-12 7z"/></svg>
+            {duration}
+          </span>
+          <span class="film-caption">{caption}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .films { border-top: 1px solid var(--ink); padding-block: clamp(48px,5vw,78px) clamp(55px,6.4vw,102px); }
+  .desk-heading { flex-wrap: wrap; gap: 0 24px; margin-bottom: 12px; }
+  .films p { color: var(--soft-ink); font-size: var(--lede); line-height: 1.4; letter-spacing: -.02em; max-width: 48ch; text-wrap: pretty; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px,3vw,46px) clamp(24px,4vw,64px); margin-top: clamp(28px,3vw,46px); }
+  li a { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  img { grid-column: 1 / -1; width: 100%; height: auto; margin-bottom: 10px; }
+  .film-title { font-size: var(--row); line-height: 1.15; letter-spacing: -.04em; }
+  .film-caption { grid-column: 1 / -1; color: var(--soft-ink); font-size: var(--copy); }
+  .film-time { display: inline-flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
+  .film-time svg, li a:hover { color: var(--accent-ink); }
+  .desk-heading h2 { text-wrap: balance; }
+  @media (max-width: 360px) { .desk-heading h2 { font-size: 30px; } }
+  @media (max-width: 680px) { ul { grid-template-columns: 1fr; } }
+</style>

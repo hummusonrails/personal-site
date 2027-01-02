@@ -5,6 +5,7 @@ import ChatWidget from "@/components/ChatWidget.astro";
 import Road from "@/components/stage/Road.astro";
 import Workshop from "@/components/stage/Workshop.astro";
 import Opening from "@/components/stage/Opening.astro";
+import ProjectFilms from "@/components/ProjectFilms.astro";
 import Community from "@/components/stage/Community.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { SITE_METADATA } from '@/consts';
@@ -67,6 +68,8 @@ const latestPosts = posts
   </div>
 
   </div>
+
+  <ProjectFilms />
 
   <YouTubeFeed server:defer>
     <YouTubeSection slot="fallback" />

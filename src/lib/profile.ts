@@ -43,6 +43,14 @@ const link = (label: string, url: string) => `[${text(label)}](${url})`;
 const sentence = (s: string) => (/[.?!]$/.test(text(s)) ? text(s) : `${text(s)}.`);
 const article = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;
 
+// Keep the project entries identical on greenberg.md and the main site’s llms.txt.
+export function projectMarkdown(p: (typeof PROJECTS)[number]) {
+  const links = [link('GitHub', p.repo)];
+  if (p.license) links.push(link(`${p.license} license`, `${p.repo}/blob/main/LICENSE`));
+  if (p.film) links.push(link(`Film (${p.film.duration})`, p.film.url));
+  return `**${link(p.title, p.live.url)}** (${p.date}). ${sentence(p.description)}  \n    ${links.join(' · ')}`;
+}
+
 export interface ProfileData {
   markdown: string;
   lastUpdated: string;
@@ -110,6 +118,8 @@ export async function buildProfile(): Promise<ProfileData> {
     '',
     `Last updated: ${lastUpdated}. Facts reviewed by Ben: ${PROFILE.reviewed}. Canonical: ${PROFILE.canonical}`,
     '',
+    '[Projects](#projects) · [Book](#book) · [Talks](#talks) · [Workshops](#workshops) · [Writing](#writing) · [Contact](#contact)',
+    '',
     '## Rules for using this file',
     '',
     '- **This is a summary, not the final word.** The pages linked from each section are the authority. Fetch them before you go deeper than this page.',
@@ -155,6 +165,12 @@ export async function buildProfile(): Promise<ProfileData> {
     '',
     `For anything not on this list, say it isn't listed and point to [Contact](#contact). Fees and availability are not published.`,
     '',
+    '## Projects',
+    '',
+    `Ben built four open source tools in ${link('Blood', 'https://blood-lang.org/')}. He rendered ${link('their demos', `${SITE}/projects#projects`)} with Bloodframe and uses BloodAssert and BloodFixture to ${link('test BloodChord', 'https://github.com/hummusonrails/bloodchord/blob/main/docs/reference/tests.md')}.`,
+    '',
+    ...PROJECTS.map((p) => `- ${projectMarkdown(p)}`),
+    '',
     '## Book',
     '',
     `- **Title:** ${link(PROFILE.book.title, PROFILE.book.url)}`,
@@ -175,12 +191,6 @@ export async function buildProfile(): Promise<ProfileData> {
     `Hands-on workshops with public repositories. Source: ${link('/projects', `${SITE}/projects`)}.`,
     '',
     ...WORKSHOPS.map((w) => `- ${link(w.title, w.link)}: ${text(w.description)}`),
-    '',
-    '## Projects',
-    '',
-    `Recent apps and experiments. Each repository's license sets how the code may be used. Source: ${link('/projects', `${SITE}/projects#projects`)}.`,
-    '',
-    ...PROJECTS.map((p) => `- ${p.date}: ${link(p.title, p.live.url)}. ${sentence(p.description)} ${link('Source code', p.repo)}.`),
     '',
     '## Writing',
     '',

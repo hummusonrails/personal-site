@@ -1,16 +1,59 @@
 [
   {
-    "title": "ClawLens",
-    "description": "An iPhone app that brings OpenClaw to Even Realities G2 smart glasses. Check a day brief, keep your cues in sight during a talk or read a book.",
-    "date": "2026-12-29",
-    "live": { "label": "Download on the App Store", "url": "https://apps.apple.com/us/app/clawlens-for-g2/id6852341595" },
-    "repo": "https://github.com/hummusonrails/ClawLens"
+    "title": "Bloodframe",
+    "description": "A video renderer for scenes written in Blood, TSX or JSON. It supports Remotion-style compositions and sequences without starting a browser.",
+    "date": "2027-01-02",
+    "language": "Blood",
+    "license": "MIT",
+    "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodframe/" },
+    "repo": "https://github.com/hummusonrails/bloodframe",
+    "film": { "url": "https://hummusonrails.github.io/bloodframe/#film", "duration": "1:06", "art": "/static/projects/bloodframe.svg", "caption": "Video renderer" }
+  },
+  {
+    "title": "BloodChord",
+    "description": "A Discord app for Mac that can unload the web page when you hide the window. Pin a conversation or return to your last channel.",
+    "date": "2027-01-02",
+    "language": "Blood",
+    "license": "MIT",
+    "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodchord/" },
+    "repo": "https://github.com/hummusonrails/bloodchord",
+    "film": { "url": "https://hummusonrails.github.io/bloodchord/#watch", "duration": "1:00", "art": "/static/projects/bloodchord.svg", "caption": "Discord for Mac" }
+  },
+  {
+    "title": "BloodAssert",
+    "description": "A test runner for JavaScript and TypeScript that works with Vitest imports. Blood schedules the files and Node.js runs each one in a fresh process.",
+    "date": "2027-01-02",
+    "language": "Blood",
+    "license": "MIT",
+    "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodassert/" },
+    "repo": "https://github.com/hummusonrails/bloodassert",
+    "film": { "url": "https://hummusonrails.github.io/bloodassert/#film", "duration": "1:00", "art": "/static/projects/bloodassert.svg", "caption": "JavaScript and TypeScript tests" }
+  },
+  {
+    "title": "BloodFixture",
+    "description": "A Python test runner that works with pytest imports. Blood handles fixture setup, reuse and teardown while CPython runs the tests.",
+    "date": "2027-01-02",
+    "language": "Blood",
+    "license": "MIT",
+    "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodfixture/" },
+    "repo": "https://github.com/hummusonrails/bloodfixture",
+    "film": { "url": "https://hummusonrails.github.io/bloodfixture/#film", "duration": "1:00", "art": "/static/projects/bloodfixture.svg", "caption": "Python tests" }
   },
   {
     "title": "First Blood",
     "description": "An experiment with Blood, a brand new programming language. Blood runs as WebAssembly to see which reports a Solidity event first on Arbitrum Sepolia: Fast Feed or standard RPC.",
     "date": "2026-12-30",
+    "language": "Blood",
+    "license": "MIT",
     "live": { "label": "Open the demo", "url": "https://hummusonrails.github.io/first-blood/" },
     "repo": "https://github.com/hummusonrails/first-blood"
+  },
+  {
+    "title": "ClawLens",
+    "description": "An iPhone app that brings OpenClaw to Even Realities G2 smart glasses. Check a day brief, keep your cues in sight during a talk or read a book.",
+    "date": "2026-12-29",
+    "license": "Noncommercial",
+    "live": { "label": "Download on the App Store", "url": "https://apps.apple.com/us/app/clawlens-for-g2/id6852341595" },
+    "repo": "https://github.com/hummusonrails/ClawLens"
   }
 ]
