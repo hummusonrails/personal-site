@@ -47,7 +47,8 @@ const article = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;
 export function projectMarkdown(p: (typeof PROJECTS)[number]) {
   const links = [link('GitHub', p.repo)];
   if (p.license) links.push(link(`${p.license} license`, `${p.repo}/blob/main/LICENSE`));
-  if (p.film) links.push(link(`Film (${p.film.duration})`, p.film.url));
+  const { duration, label, url } = p.preview;
+  links.push(link(label ?? `Film (${duration})`, url));
   return `**${link(p.title, p.live.url)}** (${p.date}). ${sentence(p.description)}  \n    ${links.join(' · ')}`;
 }
 
@@ -167,9 +168,9 @@ export async function buildProfile(): Promise<ProfileData> {
     '',
     '## Projects',
     '',
-    `Ben built four open source tools in ${link('Blood', 'https://blood-lang.org/')}. He rendered ${link('their demos', `${SITE}/projects#projects`)} with Bloodframe and uses BloodAssert and BloodFixture to ${link('test BloodChord', 'https://github.com/hummusonrails/bloodchord/blob/main/docs/reference/tests.md')}.`,
-    '',
     ...PROJECTS.map((p) => `- ${projectMarkdown(p)}`),
+    '',
+    link('View the project gallery', `${SITE}/projects#projects`),
     '',
     '## Book',
     '',

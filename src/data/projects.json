@@ -7,7 +7,7 @@
     "license": "MIT",
     "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodframe/" },
     "repo": "https://github.com/hummusonrails/bloodframe",
-    "film": { "url": "https://hummusonrails.github.io/bloodframe/#film", "duration": "1:06", "art": "/static/projects/bloodframe.svg", "caption": "Video renderer" }
+    "preview": { "url": "https://hummusonrails.github.io/bloodframe/#film", "duration": "1:06", "art": "/static/projects/bloodframe.svg", "caption": "Video renderer" }
   },
   {
     "title": "BloodChord",
@@ -17,7 +17,7 @@
     "license": "MIT",
     "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodchord/" },
     "repo": "https://github.com/hummusonrails/bloodchord",
-    "film": { "url": "https://hummusonrails.github.io/bloodchord/#watch", "duration": "1:00", "art": "/static/projects/bloodchord.svg", "caption": "Discord for Mac" }
+    "preview": { "url": "https://hummusonrails.github.io/bloodchord/#watch", "duration": "1:00", "art": "/static/projects/bloodchord.svg", "caption": "Discord for Mac" }
   },
   {
     "title": "BloodAssert",
@@ -27,7 +27,7 @@
     "license": "MIT",
     "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodassert/" },
     "repo": "https://github.com/hummusonrails/bloodassert",
-    "film": { "url": "https://hummusonrails.github.io/bloodassert/#film", "duration": "1:00", "art": "/static/projects/bloodassert.svg", "caption": "JavaScript and TypeScript tests" }
+    "preview": { "url": "https://hummusonrails.github.io/bloodassert/#film", "duration": "1:00", "art": "/static/projects/bloodassert.svg", "caption": "JavaScript and TypeScript tests" }
   },
   {
     "title": "BloodFixture",
@@ -37,23 +37,25 @@
     "license": "MIT",
     "live": { "label": "Docs", "url": "https://hummusonrails.github.io/bloodfixture/" },
     "repo": "https://github.com/hummusonrails/bloodfixture",
-    "film": { "url": "https://hummusonrails.github.io/bloodfixture/#film", "duration": "1:00", "art": "/static/projects/bloodfixture.svg", "caption": "Python tests" }
+    "preview": { "url": "https://hummusonrails.github.io/bloodfixture/#film", "duration": "1:00", "art": "/static/projects/bloodfixture.svg", "caption": "Python tests" }
   },
   {
     "title": "First Blood",
-    "description": "An experiment with Blood, a brand new programming language. Blood runs as WebAssembly to see which reports a Solidity event first on Arbitrum Sepolia: Fast Feed or standard RPC.",
+    "description": "Which reports a Solidity event first on Arbitrum Sepolia, Fast Feed or standard RPC? Run a sample in your browser with Blood compiled to WebAssembly.",
     "date": "2026-12-30",
     "language": "Blood",
     "license": "MIT",
-    "live": { "label": "Open the demo", "url": "https://hummusonrails.github.io/first-blood/" },
-    "repo": "https://github.com/hummusonrails/first-blood"
+    "live": { "label": "Guide", "url": "https://github.com/hummusonrails/first-blood/blob/main/Docs/Getting-started.md" },
+    "repo": "https://github.com/hummusonrails/first-blood",
+    "preview": { "url": "https://hummusonrails.github.io/first-blood/", "label": "Demo", "art": "/static/projects/first-blood.svg", "caption": "Fast Feed vs. standard RPC" }
   },
   {
     "title": "ClawLens",
-    "description": "An iPhone app that brings OpenClaw to Even Realities G2 smart glasses. Check a day brief, keep your cues in sight during a talk or read a book.",
+    "description": "An iPhone app that brings OpenClaw to Even Realities G2 glasses. Read your daily brief, follow speaking notes or pick up where you left off in a book.",
     "date": "2026-12-29",
     "license": "Noncommercial",
-    "live": { "label": "Download on the App Store", "url": "https://apps.apple.com/us/app/clawlens-for-g2/id6852341595" },
-    "repo": "https://github.com/hummusonrails/ClawLens"
+    "live": { "label": "App Store", "url": "https://apps.apple.com/us/app/clawlens-for-g2/id6852341595" },
+    "repo": "https://github.com/hummusonrails/ClawLens",
+    "preview": { "url": "https://yalladevrel.com/clawlens.html#view", "label": "Preview", "art": "/static/projects/clawlens.webp", "caption": "OpenClaw on smart glasses" }
   }
 ]

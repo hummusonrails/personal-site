@@ -1,0 +1,44 @@
+---
+import projects from '@/data/projects.json';
+import ProjectArtwork from './ProjectArtwork.astro';
+---
+<section class="journal-wrap project-gallery" aria-labelledby="project-films">
+  <div class="desk-heading">
+    <h2 id="project-films">Recent projects</h2>
+    <a href="/projects#projects" class="journal-link">Docs and source code</a>
+  </div>
+  <ul>
+    {projects.map(({ title, preview }) => (
+      <li>
+        <a href={preview.url}>
+          <ProjectArtwork src={preview.art} />
+          <span class="title">{preview.duration && <span class="sr-only">Watch </span>}{title}</span>
+          <span class="action">
+            {preview.duration ? (
+              <svg aria-hidden="true" width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0l12 7-12 7z"/></svg>
+            ) : (
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14 14 2M3 2h11v11"/></svg>
+            )}
+            {preview.duration ?? preview.label}
+          </span>
+          <span class="caption">{preview.caption}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .project-gallery { border-top: 1px solid var(--ink); padding-block: clamp(48px,5vw,78px) clamp(55px,6.4vw,102px); }
+  .desk-heading { flex-wrap: wrap; gap: 0 24px; margin-bottom: clamp(28px,3vw,46px); }
+  .desk-heading h2 { text-wrap: balance; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(28px,3vw,46px) clamp(24px,4vw,64px); }
+  li a { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center; }
+  li a :global(img) { grid-column: 1 / -1; margin-bottom: 10px; }
+  .title { font-size: var(--row); line-height: 1.15; letter-spacing: -.04em; }
+  .caption { grid-column: 1 / -1; color: var(--soft-ink); font-size: var(--copy); }
+  .action { display: inline-flex; align-items: center; gap: 9px; font-variant-numeric: tabular-nums; }
+  .action svg, li a:hover { color: var(--accent-ink); }
+  @media (max-width: 360px) { .desk-heading h2 { font-size: 30px; } }
+  @media (max-width: 680px) { ul { grid-template-columns: 1fr; } }
+</style>

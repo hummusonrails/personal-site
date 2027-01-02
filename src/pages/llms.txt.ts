@@ -38,7 +38,7 @@ export const GET: APIRoute = async ({ url }) => {
     `- [Yalla DevRel](${pageUrl('/devrel')}), his developer relations consultancy, with prices`,
     `- [Developer workshops](${pageUrl('/projects')}) and public repositories`,
     ...WORKSHOPS.map(w => `  - [${label(w.title)}](${w.link}): ${w.description}`),
-    `- [Projects](${pageUrl('/projects')}#projects), including open source tools built with Blood`,
+    `- [Projects](${pageUrl('/projects')}#projects)`,
     ...PROJECTS.map(p => `  - ${projectMarkdown(p)}`),
     '',
     '## Writing',

@@ -72,7 +72,8 @@ export async function guideReply(prompt: string, lists: Lists): Promise<Reply> {
         { label: p.title + ' on GitHub', url: p.repo },
         { label: p.license + ' license', url: p.repo + '/blob/main/LICENSE' },
       ];
-      if (p.film) links.push({ label: `Watch the film (${p.film.duration})`, url: p.film.url });
+      const { duration, label, url } = p.preview;
+      links.push({ label: label ?? `Watch the film (${duration})`, url });
       return reply(`${p.title}. ${p.description}`, links, ['Show recent projects', 'List the workshops']);
     }
     const candidates = matches.length ? matches : projects.filter(p => !blood || p.language === 'Blood');

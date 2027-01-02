@@ -1,0 +1,86 @@
+ClawLens panorama from https://yalladevrel.com/clawlens/panorama.webp
+
+ClawLens Noncommercial License 1.1
+
+Copyright (c) 2026 Yalla DevRel LLC and the respective contributors.
+All rights reserved except for the permissions granted below.
+
+1. Scope
+
+This license covers the original ClawLens source code, documentation,
+designs, examples and other materials supplied with it (the Work). It also
+covers the Work as incorporated into any copy, compiled build, adaptation,
+fork, derivative or larger project.
+
+2. Permission for noncommercial purposes only
+
+Each copyright holder grants you a worldwide, royalty-free, nonexclusive
+license to use, run, study, reproduce, modify, display and distribute the
+Work, in source or compiled form, solely for noncommercial purposes and
+only while you follow every condition of this license. You may contribute
+changes, maintain a public fork and share copies free of charge for those
+purposes. These permissions include hosting and collaborating on public
+source repositories using a platform such as GitHub. They also include
+uploading a copy you build to your own Even Realities account to install it
+on your own glasses, and letting Even Realities host and process that copy
+as needed to deliver it to you.
+
+3. Commercial use is prohibited
+
+Noncommercial means solely for purposes that neither seek nor provide
+direct or indirect commercial advantage, business benefit or compensation
+for you or any other person or organization. Both your purpose and the use
+you enable must be noncommercial. In particular, you may not do any of
+the following with the Work or a modified version of it.
+
+- Sell, rent, lease, license for a fee or require payment for access.
+- Use it in any business operations, including internal tools, evaluation
+  for commercial deployment, employee work or production infrastructure.
+- Use it in a product or service offered for commercial advantage, including
+  paid hosting, subscriptions, advertising, lead generation, promotions,
+  freemium offerings or a free component of a commercial product.
+- Provide paid services involving it, including consulting, customization,
+  installation, support, training or development for a client.
+- Use an intermediary or repackage the Work to avoid these restrictions.
+
+Charging nothing does not make a business use noncommercial. No organization
+has an exemption based on its legal form, funding or tax status. Personal,
+hobby, educational, research and community projects are permitted only when
+they meet the same noncommercial conditions.
+
+4. Sharing and modifications
+
+Keep all copyright and attribution notices. Include a complete copy of
+this license with every distribution, including compiled copies. Mark
+modified versions clearly and identify the changes. Distribute the Work
+and modifications to it only under this same license, free of charge.
+Do not grant recipients broader rights or impose terms that interfere
+with this license. Recipients receive their permissions directly from
+the respective copyright holders. You may not sublicense these rights.
+
+5. Separate rights
+
+This license grants no commercial rights. Commercial use requires separate
+advance written permission from all applicable rights holders. No right
+to use a trademark or imply endorsement is granted. Third-party materials
+remain subject to their own terms, including the notices in Docs/Artwork.md.
+This license does not change rights in your independent data or content,
+rights you hold under a separate agreement, or rights that applicable law
+does not allow this license to restrict. The official application delivered
+through the Apple App Store is separately licensed under its App Store terms.
+
+6. Termination
+
+Your permissions terminate automatically if you violate this license.
+You must then stop exercising the granted rights. Reinstatement requires
+written permission from the applicable rights holders. Termination does
+not end the rights of recipients who continue to comply.
+
+7. Disclaimer
+
+TO THE EXTENT PERMITTED BY LAW, THE WORK IS PROVIDED "AS IS", WITHOUT
+WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF TITLE,
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+TO THE EXTENT PERMITTED BY LAW, NO COPYRIGHT HOLDER OR CONTRIBUTOR WILL
+BE LIABLE FOR ANY CLAIM, LOSS OR DAMAGES ARISING OUT OF THE WORK OR ITS
+USE, WHETHER IN CONTRACT, TORT OR OTHERWISE.
